@@ -44,12 +44,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [isTelegram, setIsTelegram] = useState(false);
 
   const mountedRef = useRef(true);
-  const initializedRef = useRef(false);
 
   const validateAndSetUser = useCallback(async (initData: string) => {
     try {
-      
-
       const response = await fetch("/api/validate-init", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -63,11 +60,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
 
       const result = await response.json();
+      const validatedUser = result.user || result.data?.user;
 
-      const user = result.user || result.data?.user;
-
-      if (result.success && user && mountedRef.current) {
-        setUser(user);
+      if (result.success && validatedUser && mountedRef.current) {
+        setUser(validatedUser);
         return true;
       }
 
@@ -79,70 +75,92 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   }, []);
 
+  const checkExistingSession = useCallback(async () => {
+    try {
+      const response = await fetch("/api/auth/session", {
+        credentials: "include",
+      });
+      if (!response.ok) return false;
+      const result = await response.json();
+      const sessionUser = result.user || result.data?.user;
+      if (result.success && sessionUser && mountedRef.current) {
+        setUser(sessionUser);
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }, []);
+
   useEffect(() => {
-    if (initializedRef.current) return;
-    initializedRef.current = true;
+    mountedRef.current = true;
+    let cancelled = false;
 
     if (typeof window === "undefined") return;
 
     const initAuth = async () => {
       try {
         const tg = (window as any).Telegram?.WebApp;
+        const tgUser = tg?.initDataUnsafe?.user;
+        const initData = tg?.initData;
+        const hasTelegramInit = Boolean(tg && tgUser?.id && initData);
 
-        if (!tg) {
-          console.error("❌ Telegram WebApp not available");
-          setIsTelegram(false);
-          setUser(null);
+        if (mountedRef.current && !cancelled) {
+          setIsTelegram(hasTelegramInit);
+        }
+
+        if (hasTelegramInit) {
+          try {
+            tg.ready?.();
+            tg.expand?.();
+          } catch {}
+          await validateAndSetUser(initData);
           return;
         }
 
-        setIsTelegram(true);
-
-        try {
-          tg.ready?.();
-          tg.expand?.();
-        } catch {}
-
-        const tgUser = tg.initDataUnsafe?.user;
-        const initData = tg.initData;
-
-        if (!tgUser?.id || !initData) {
-          console.error("❌ Invalid Telegram initData");
+        const restored = await checkExistingSession();
+        if (!restored && mountedRef.current && !cancelled) {
           setUser(null);
-          return;
         }
-
-        
-
-        await validateAndSetUser(initData);
       } catch (error) {
         console.error("❌ Auth initialization error:", error);
-        setUser(null);
+        if (mountedRef.current && !cancelled) {
+          setUser(null);
+        }
       } finally {
-        if (mountedRef.current) {
+        if (mountedRef.current && !cancelled) {
           setLoading(false);
         }
       }
     };
 
+    if ((window as any).Telegram?.WebApp?.initData) {
+      initAuth();
+      return () => {
+        cancelled = true;
+        mountedRef.current = false;
+      };
+    }
+
     let tries = 0;
-    const maxTries = 50;
+    const maxTries = 20;
 
     const interval = setInterval(() => {
       tries++;
 
-      if ((window as any).Telegram?.WebApp) {
+      if ((window as any).Telegram?.WebApp?.initData || tries >= maxTries) {
         clearInterval(interval);
         initAuth();
-      } else if (tries >= maxTries) {
-        clearInterval(interval);
-        console.warn("⚠️ Telegram WebApp not detected");
-        setLoading(false);
       }
     }, 100);
 
-    return () => clearInterval(interval);
-  }, [validateAndSetUser]);
+    return () => {
+      cancelled = true;
+      mountedRef.current = false;
+      clearInterval(interval);
+    };
+  }, [validateAndSetUser, checkExistingSession]);
 
   const logout = useCallback(async () => {
     try {
@@ -159,12 +177,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         window.location.href = "/";
       }
     }
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      mountedRef.current = false;
-    };
   }, []);
 
   const value = useMemo(

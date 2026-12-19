@@ -13,7 +13,7 @@ import { useMemo } from "react";
 
 export default function BottomNavigation() {
   const pathname = usePathname();
-  const { cartItems } = useCart();
+  const { totalItems } = useCart();
 
   const navItems = useMemo(
     () => [
@@ -23,12 +23,12 @@ export default function BottomNavigation() {
         href: "/cart",
         icon: ShoppingCartIcon,
         label: "سبد خرید",
-        badge: cartItems.length,
+        badge: totalItems,
       },
       { id: 2, href: "/orders", icon: BellIcon, label: "سفارشات", badge: 0 },
       { id: 3, href: "/profile", icon: UserIcon, label: "پروفایل", badge: 0 },
     ],
-    [cartItems.length],
+    [totalItems],
   );
 
   const activeId = useMemo(() => {

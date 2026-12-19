@@ -3,8 +3,17 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { successResponse, errorResponse, unauthorizedResponse } from "@/lib/apiResponse";
 
-const ADMIN_TELEGRAM_ID = process.env.ADMIN_TELEGRAM_ID;
+const ADMIN_TELEGRAM_ID =
+  process.env.ADMIN_TELEGRAM_ID || process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+
+class OrderValidationError extends Error {
+  status: number;
+  constructor(message: string, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
 
 async function requireSessionAuth(): Promise<number> {
   const session = await getSession();
@@ -74,49 +83,76 @@ export async function POST(req: NextRequest) {
       return errorResponse("شماره تماس نامعتبر است", 400);
     }
 
-    const cartItems = await prisma.cartItem.findMany({
-      where: { userId },
-      include: {
-        product: {
-          select: {
-            id: true,
-            name: true,
-            brand: true,
-            price: true,
-            isActive: true,
-          },
-        },
-      },
-    });
-
-    if (cartItems.length === 0) {
-      return errorResponse("سبد خرید خالی است", 400);
-    }
-
-    for (const item of cartItems) {
-      if (!item.product || !item.product.isActive) {
-        return errorResponse(`محصول ${item.product?.name ?? ""} غیرفعال است`, 400);
-      }
-
-      if (!item.product.price || item.product.price <= 0) {
-        return errorResponse("قیمت محصول نامعتبر است", 500);
-      }
-    }
-
-    const itemsWithPrice = cartItems.map((item) => ({
-      productId: item.productId,
-      quantity: item.quantity,
-      price: item.product.price,
-      color: item.color,
-      size: item.sizeId ? String(item.sizeId) : null,
-    }));
-
-    const total = itemsWithPrice.reduce(
-      (sum, i) => sum + i.price * i.quantity,
-      0,
-    );
-
     const order = await prisma.$transaction(async (tx) => {
+      const cartItems = await tx.cartItem.findMany({
+        where: { userId },
+        include: {
+          product: {
+            select: {
+              id: true,
+              name: true,
+              brand: true,
+              price: true,
+              isActive: true,
+            },
+          },
+          size: true,
+        },
+      });
+
+      if (cartItems.length === 0) {
+        throw new OrderValidationError("سبد خرید خالی است", 400);
+      }
+
+      for (const item of cartItems) {
+        if (!item.product || !item.product.isActive) {
+          throw new OrderValidationError(
+            `محصول ${item.product?.name ?? ""} غیرفعال است`,
+            400,
+          );
+        }
+
+        if (!item.product.price || item.product.price <= 0) {
+          throw new OrderValidationError("قیمت محصول نامعتبر است", 500);
+        }
+
+        if (item.sizeId) {
+          const decremented = await tx.size.updateMany({
+            where: {
+              id: item.sizeId,
+              stock: { gte: item.quantity },
+            },
+            data: {
+              stock: { decrement: item.quantity },
+            },
+          });
+
+          if (decremented.count === 0) {
+            const currentSize = await tx.size.findUnique({
+              where: { id: item.sizeId },
+              select: { size: true, stock: true },
+            });
+            const stockMsg = currentSize
+              ? `موجودی کافی برای سایز ${currentSize.size} محصول ${item.product.name} نیست (موجودی: ${currentSize.stock})`
+              : `سایز انتخاب‌شده برای محصول ${item.product.name} یافت نشد`;
+            throw new OrderValidationError(stockMsg, 400);
+          }
+        }
+      }
+
+      const itemsWithPrice = cartItems.map((item) => ({
+        productId: item.productId,
+        quantity: item.quantity,
+        price: item.product.price,
+        color: item.color,
+        size: item.size?.size ?? null,
+      }));
+
+      const total = itemsWithPrice.reduce(
+        (sum, i) => sum + i.price * i.quantity,
+        0,
+      );
+
       const created = await tx.order.create({
         data: {
           userId,
@@ -196,6 +232,9 @@ ${itemsText}
   } catch (error: any) {
     if (error.message === "UNAUTHORIZED") {
       return unauthorizedResponse();
+    }
+    if (error instanceof OrderValidationError) {
+      return errorResponse(error.message, error.status);
     }
 
     console.error("❌ POST /api/orders error:", error);

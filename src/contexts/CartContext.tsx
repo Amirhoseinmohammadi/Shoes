@@ -18,6 +18,8 @@ import {
 // CartItem re-exported from @/types/cart
 export type { CartItem } from "@/types/cart";
 
+const GUEST_CART_KEY = "guest_cart";
+
 interface CartContextType {
   cartItems: CartItem[];
   addItem: (data: AddToCartInput) => Promise<boolean>;
@@ -25,6 +27,7 @@ interface CartContextType {
   updateItemQuantity: (cartItemId: number, qty: number) => Promise<boolean>;
   checkout: (customer: CheckoutInput) => Promise<boolean>;
   clearCart: () => Promise<void>;
+  refreshCart: () => Promise<void>;
   loading: boolean;
   totalItems: number;
   totalPrice: number;
@@ -40,6 +43,77 @@ export const useCart = () => {
   return ctx;
 };
 
+interface ApiCartItemRaw {
+  id: number;
+  productId: number;
+  sizeId?: number | null;
+  color?: string | null;
+  quantity?: number;
+  product?: {
+    id?: number;
+    name?: string;
+    brand?: string;
+    price?: number;
+    image?: string | null;
+    variants?: { color?: string; images?: { url: string }[] }[];
+  };
+  size?: { id?: number; label?: string; size?: string; stock?: number } | null;
+}
+
+function extractCartItems(data: any): ApiCartItemRaw[] | null {
+  if (Array.isArray(data?.cartItems)) return data.cartItems;
+  if (Array.isArray(data?.data?.cartItems)) return data.data.cartItems;
+  return null;
+}
+
+function normalizeApiCartItems(items: ApiCartItemRaw[]): CartItem[] {
+  return items.map((item) => {
+    const product = item.product || {};
+    const matchedVariant = item.color
+      ? product.variants?.find((v) => v.color === item.color)
+      : undefined;
+
+    return {
+      id: item.id,
+      productId: product.id ?? item.productId,
+      name: product.name ?? "محصول",
+      brand: product.brand ?? "",
+      price: Number(product.price ?? 0),
+      image:
+        matchedVariant?.images?.[0]?.url ||
+        product.variants?.[0]?.images?.[0]?.url ||
+        product.image ||
+        "/images/default-shoe.png",
+      quantity: Number(item.quantity ?? 1),
+      color: item.color ?? undefined,
+      size: item.size?.label ?? item.size?.size ?? undefined,
+      sizeId: item.sizeId ?? item.size?.id ?? undefined,
+      stock: typeof item.size?.stock === "number" ? item.size.stock : undefined,
+    };
+  });
+}
+
+function readGuestCart(): CartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(GUEST_CART_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeGuestCart(items: CartItem[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -51,10 +125,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const mountedRef = useRef(true);
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      setCartItems([]);
-    }
-  }, [isAuthenticated]);
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const handleUnauthorized = useCallback(async () => {
     showToast({
@@ -66,10 +141,34 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   }, [logout, showToast]);
 
   const fetchCart = useCallback(async () => {
-    if (!isAuthenticated || !mountedRef.current) return;
+    if (authLoading || !mountedRef.current) return;
+
+    if (!isAuthenticated) {
+      setCartItems(readGuestCart());
+      return;
+    }
 
     try {
       setLoading(true);
+
+      // Sync any guest cart items saved before login
+      const guestItems = readGuestCart();
+      if (guestItems.length > 0) {
+        for (const item of guestItems) {
+          await fetch("/api/cart", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+              productId: item.productId,
+              quantity: item.quantity,
+              color: item.color,
+              sizeId: item.sizeId,
+            }),
+          }).catch(() => null);
+        }
+        writeGuestCart([]);
+      }
 
       const res = await fetch("/api/cart", {
         credentials: "include",
@@ -83,59 +182,24 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       if (!res.ok) return;
 
       const data = await res.json();
-
-      const items = Array.isArray(data.cartItems)
-        ? data.cartItems
-        : Array.isArray(data.data?.cartItems)
-          ? data.data.cartItems
-          : null;
-
+      const items = extractCartItems(data);
       if (!items) return;
 
-      const normalized: CartItem[] = items.map((item: {
-        id: number;
-        productId: number;
-        color?: string | null;
-        quantity?: number;
-        product?: {
-          id?: number;
-          name?: string;
-          brand?: string;
-          price?: number;
-          variants?: { images?: { url: string }[] }[];
-        };
-        size?: { label?: string; size?: string } | null;
-      }) => {
-        const product = item.product || {};
-
-        return {
-          id: item.id,
-          productId: product.id ?? item.productId,
-          name: product.name ?? "محصول",
-          brand: product.brand ?? "",
-          price: Number(product.price ?? 0),
-          image:
-            product.variants?.[0]?.images?.[0]?.url ||
-            "/images/default-shoe.png",
-          quantity: Number(item.quantity ?? 1),
-          color: item.color ?? undefined,
-          size: item.size?.label ?? item.size?.size ?? undefined,
-        };
-      });
-
       if (mountedRef.current) {
-        setCartItems(normalized);
+        setCartItems(normalizeApiCartItems(items));
       }
     } catch (err) {
       console.error("fetchCart error:", err);
     } finally {
       if (mountedRef.current) setLoading(false);
     }
-  }, [isAuthenticated, handleUnauthorized]);
+  }, [authLoading, isAuthenticated, handleUnauthorized]);
 
   useEffect(() => {
-    fetchCart();
-  }, [fetchCart]);
+    if (!authLoading) {
+      fetchCart();
+    }
+  }, [authLoading, fetchCart]);
 
   const addItem = async ({
     productId,
@@ -143,6 +207,101 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     color,
     sizeId,
   }: AddToCartInput) => {
+    if (!isAuthenticated) {
+      try {
+        setLoading(true);
+        const res = await fetch(`/api/products/${productId}`);
+        if (!res.ok) {
+          showToast({ type: "error", message: "محصول یافت نشد" });
+          return false;
+        }
+        const product = await res.json();
+        if (!product || product.isActive === false) {
+          showToast({ type: "error", message: "محصول نامعتبر یا غیرفعال" });
+          return false;
+        }
+
+        let matchedSize: { id: number; size: string; stock: number } | undefined;
+        let resolvedColor = color;
+
+        if (sizeId && Array.isArray(product.variants)) {
+          for (const v of product.variants) {
+            const found = v.sizes?.find((s: any) => s.id === sizeId);
+            if (found) {
+              matchedSize = found;
+              if (!resolvedColor) resolvedColor = v.color;
+              break;
+            }
+          }
+          if (!matchedSize) {
+            showToast({ type: "error", message: "سایز انتخاب‌شده معتبر نیست" });
+            return false;
+          }
+        }
+
+        const matchedVariant = resolvedColor
+          ? product.variants?.find((v: any) => v.color === resolvedColor)
+          : undefined;
+        const image =
+          matchedVariant?.images?.[0]?.url ||
+          product.variants?.[0]?.images?.[0]?.url ||
+          product.image ||
+          "/images/default-shoe.png";
+
+        const current = readGuestCart();
+        const existingIdx = current.findIndex(
+          (i) =>
+            i.productId === productId &&
+            (i.color ?? null) === (resolvedColor ?? null) &&
+            (i.sizeId ?? null) === (sizeId ?? null),
+        );
+
+        const nextQty =
+          existingIdx >= 0 ? current[existingIdx].quantity + quantity : quantity;
+
+        if (matchedSize && nextQty > matchedSize.stock) {
+          showToast({
+            type: "error",
+            message: `موجودی کافی برای سایز موردنظر نیست. حداکثر موجودی: ${matchedSize.stock}`,
+          });
+          return false;
+        }
+
+        if (existingIdx >= 0) {
+          current[existingIdx] = {
+            ...current[existingIdx],
+            quantity: nextQty,
+            stock: matchedSize?.stock ?? current[existingIdx].stock,
+          };
+        } else {
+          current.unshift({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            productId: product.id,
+            name: product.name ?? "محصول",
+            brand: product.brand ?? "",
+            price: Number(product.price ?? 0),
+            image,
+            quantity,
+            color: resolvedColor ?? undefined,
+            size: matchedSize?.size ?? undefined,
+            sizeId: sizeId ?? undefined,
+            stock: matchedSize?.stock ?? undefined,
+          });
+        }
+
+        writeGuestCart(current);
+        if (mountedRef.current) setCartItems(current);
+        showToast({ type: "success", message: "به سبد خرید اضافه شد" });
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast({ type: "error", message: "خطای ارتباط با سرور" });
+        return false;
+      } finally {
+        if (mountedRef.current) setLoading(false);
+      }
+    }
+
     try {
       setLoading(true);
 
@@ -152,6 +311,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         credentials: "include",
         body: JSON.stringify({ productId, quantity, color, sizeId }),
       });
+
+      if (res.status === 401) {
+        await handleUnauthorized();
+        return false;
+      }
 
       const data = await res.json();
 
@@ -163,7 +327,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         return false;
       }
 
-      await fetchCart();
+      const items = extractCartItems(data);
+      if (items && mountedRef.current) {
+        setCartItems(normalizeApiCartItems(items));
+      } else {
+        await fetchCart();
+      }
 
       showToast({
         type: "success",
@@ -184,7 +353,33 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const updateItemQuantity = async (cartItemId: number, qty: number) => {
+    if (qty <= 0) {
+      return removeItem(cartItemId);
+    }
+
+    if (!isAuthenticated) {
+      const current = readGuestCart();
+      const target = current.find((i) => i.id === cartItemId);
+      if (!target) return false;
+
+      if (typeof target.stock === "number" && qty > target.stock) {
+        showToast({
+          type: "error",
+          message: `موجودی کافی برای سایز موردنظر نیست. حداکثر موجودی: ${target.stock}`,
+        });
+        return false;
+      }
+
+      const updated = current.map((i) =>
+        i.id === cartItemId ? { ...i, quantity: qty } : i,
+      );
+      writeGuestCart(updated);
+      if (mountedRef.current) setCartItems(updated);
+      return true;
+    }
+
     try {
+      setLoading(true);
       const res = await fetch("/api/cart", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -192,46 +387,110 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         body: JSON.stringify({ cartItemId, quantity: qty }),
       });
 
-      const data = await res.json();
-      if (!data.success) return false;
+      if (res.status === 401) {
+        await handleUnauthorized();
+        return false;
+      }
 
-      await fetchCart();
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showToast({
+          type: "error",
+          message: data?.error || "خطا در بروزرسانی تعداد",
+        });
+        return false;
+      }
+
+      const items = extractCartItems(data);
+      if (items && mountedRef.current) {
+        setCartItems(normalizeApiCartItems(items));
+      } else {
+        await fetchCart();
+      }
       return true;
     } catch {
+      showToast({ type: "error", message: "خطای ارتباط با سرور" });
       return false;
+    } finally {
+      if (mountedRef.current) setLoading(false);
     }
   };
 
   const removeItem = async (cartItemId: number) => {
+    if (!isAuthenticated) {
+      const updated = readGuestCart().filter((i) => i.id !== cartItemId);
+      writeGuestCart(updated);
+      if (mountedRef.current) setCartItems(updated);
+      showToast({ type: "success", message: "محصول از سبد خرید حذف شد" });
+      return true;
+    }
+
     try {
+      setLoading(true);
       const res = await fetch(`/api/cart?id=${cartItemId}`, {
         method: "DELETE",
         credentials: "include",
       });
 
-      const data = await res.json();
-      if (!data.success) return false;
+      if (res.status === 401) {
+        await handleUnauthorized();
+        return false;
+      }
 
-      await fetchCart();
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showToast({
+          type: "error",
+          message: data?.error || "خطا در حذف محصول",
+        });
+        return false;
+      }
+
+      const items = extractCartItems(data);
+      if (items && mountedRef.current) {
+        setCartItems(normalizeApiCartItems(items));
+      } else {
+        await fetchCart();
+      }
+      showToast({ type: "success", message: "محصول از سبد خرید حذف شد" });
       return true;
     } catch {
+      showToast({ type: "error", message: "خطای ارتباط با سرور" });
       return false;
+    } finally {
+      if (mountedRef.current) setLoading(false);
     }
   };
 
   const checkout = async (customer: CheckoutInput) => {
+    if (!isAuthenticated) {
+      showToast({
+        type: "error",
+        message: "برای ثبت نهایی سفارش لطفاً از طریق تلگرام وارد شوید",
+      });
+      return false;
+    }
+
     try {
       setLoading(true);
 
-      const res = await fetch("/api/checkout", {
+      const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(customer),
+        body: JSON.stringify({
+          customerName: customer.name,
+          customerPhone: customer.phone,
+        }),
       });
 
+      if (res.status === 401) {
+        await handleUnauthorized();
+        return false;
+      }
+
       const data = await res.json();
-      if (!data.success) {
+      if (!res.ok || !data.success) {
         showToast({
           type: "error",
           message: data?.error || "خطا در ثبت سفارش",
@@ -239,11 +498,15 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         return false;
       }
 
-      await fetchCart();
+      if (mountedRef.current) {
+        setCartItems([]);
+      }
 
       showToast({
         type: "success",
-        message: "سفارش ثبت شد",
+        message: data.trackingCode
+          ? `سفارش با کد پیگیری ${data.trackingCode} ثبت شد`
+          : "سفارش ثبت شد",
       });
 
       return true;
@@ -260,17 +523,31 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const clearCart = async () => {
+    if (!isAuthenticated) {
+      writeGuestCart([]);
+      if (mountedRef.current) setCartItems([]);
+      return;
+    }
+
     try {
-      const res = await fetch("/api/cart", {
-        method: "DELETE",
+      setLoading(true);
+      const res = await fetch("/api/cart/clear", {
+        method: "POST",
         credentials: "include",
       });
 
-      if (res.ok) {
+      if (res.status === 401) {
+        await handleUnauthorized();
+        return;
+      }
+
+      if (res.ok && mountedRef.current) {
         setCartItems([]);
       }
     } catch (err) {
       console.error("clearCart error:", err);
+    } finally {
+      if (mountedRef.current) setLoading(false);
     }
   };
 
@@ -284,12 +561,6 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     [cartItems],
   );
 
-  useEffect(() => {
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
   return (
     <CartContext.Provider
       value={{
@@ -299,6 +570,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         updateItemQuantity,
         checkout,
         clearCart,
+        refreshCart: fetchCart,
         loading: loading || authLoading,
         totalItems,
         totalPrice,

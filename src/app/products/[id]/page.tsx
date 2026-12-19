@@ -8,6 +8,20 @@ import { useToast } from "@/contexts/ToastContext";
 import Image from "next/image";
 import Link from "next/link";
 
+const colorMap: Record<string, string> = {
+  سفید: "#FFFFFF",
+  مشکی: "#000000",
+  کرم: "#F5F5DC",
+  آبی: "#007BFF",
+  قرمز: "#EF4444",
+  صورتی: "#EC4899",
+  سبز: "#22C55E",
+  طوسی: "#9CA3AF",
+  قهوه_ای: "#8B4513",
+  "قهوه‌ای": "#8B4513",
+  سرمه‌ای: "#1E3A8A",
+};
+
 export default function ProductPage() {
   const { id } = useParams();
   const productId = id ? parseInt(id as string, 10) : undefined;
@@ -16,13 +30,14 @@ export default function ProductPage() {
   const { addItem, loading: cartLoading } = useCart();
   const { showToast } = useToast();
 
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedSizeId, setSelectedSizeId] = useState<number | null>(null);
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [quantity] = useState(1);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const variants = product?.variants ?? [];
   const currentVariant = variants[selectedColorIndex] ?? null;
+  const availableSizes = currentVariant?.sizes ?? [];
 
   const images = useMemo(
     () =>
@@ -59,7 +74,7 @@ export default function ProductPage() {
   const displayPrice = currentVariant?.price ?? product.price ?? 0;
 
   const handleAddToCart = async () => {
-    if (!selectedSize) {
+    if (availableSizes.length > 0 && !selectedSizeId) {
       showToast({
         type: "error",
         message: "لطفاً سایز را انتخاب کنید",
@@ -71,12 +86,12 @@ export default function ProductPage() {
       productId: product.id,
       quantity,
       color: currentVariant?.color || product.color || undefined,
-      // sizeId: number  ← وقتی سایز واقعی از DB داشتی
+      sizeId: selectedSizeId ?? undefined,
     });
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-32 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 pb-40 dark:bg-gray-900">
       <div className="mx-auto max-w-2xl px-4 py-4">
         {/* Back */}
         <div className="mb-6 flex items-center justify-end">
@@ -130,18 +145,27 @@ export default function ProductPage() {
           {/* Colors */}
           {variants.length > 0 && (
             <div className="rounded-2xl bg-white p-4 shadow dark:bg-gray-800">
-              <h3 className="mb-3 font-bold">رنگ</h3>
-              <div className="flex gap-3">
+              <h3 className="mb-3 font-bold">
+                رنگ{currentVariant?.color ? `: ${currentVariant.color}` : ""}
+              </h3>
+              <div className="flex flex-wrap gap-3">
                 {variants.map((v: any, idx: number) => (
                   <button
-                    key={idx}
-                    onClick={() => setSelectedColorIndex(idx)}
-                    className={`h-10 w-10 rounded-full border-4 ${
+                    key={v.id ?? idx}
+                    type="button"
+                    onClick={() => {
+                      setSelectedColorIndex(idx);
+                      setSelectedSizeId(null);
+                      setCurrentImageIndex(0);
+                    }}
+                    className={`h-10 w-10 rounded-full border-4 transition ${
                       selectedColorIndex === idx
-                        ? "border-cyan-500"
+                        ? "scale-110 border-cyan-500 ring-2 ring-cyan-200"
                         : "border-gray-300"
                     }`}
+                    style={{ backgroundColor: colorMap[v.color] || "#ccc" }}
                     title={v.color}
+                    aria-label={`انتخاب رنگ ${v.color}`}
                   />
                 ))}
               </div>
@@ -149,38 +173,49 @@ export default function ProductPage() {
           )}
 
           {/* Sizes */}
-          <div className="rounded-2xl bg-white p-4 shadow dark:bg-gray-800">
-            <h3 className="mb-3 font-bold">سایز</h3>
-            <div className="flex flex-wrap gap-2">
-              {["35", "36", "37", "38", "39", "40", "41", "42", "43"].map(
-                (s) => (
-                  <button
-                    key={s}
-                    onClick={() => setSelectedSize(s)}
-                    className={`rounded-lg border px-3 py-1 ${
-                      selectedSize === s
-                        ? "border-cyan-500 bg-cyan-50"
-                        : "border-gray-300"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ),
-              )}
+          {availableSizes.length > 0 && (
+            <div className="rounded-2xl bg-white p-4 shadow dark:bg-gray-800">
+              <h3 className="mb-3 font-bold">سایز</h3>
+              <div className="flex flex-wrap gap-2">
+                {availableSizes.map((s: { id: number; size: string; stock: number }) => {
+                  const outOfStock = s.stock <= 0;
+                  const isSelected = selectedSizeId === s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      disabled={outOfStock}
+                      onClick={() => setSelectedSizeId(s.id)}
+                      className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
+                        outOfStock
+                          ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400 line-through dark:border-gray-700 dark:bg-gray-700/50"
+                          : isSelected
+                            ? "border-cyan-500 bg-cyan-50 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300"
+                            : "border-gray-300 hover:border-cyan-400 dark:border-gray-600"
+                      }`}
+                    >
+                      {s.size}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
       {/* Bottom Button */}
-      <div className="fixed inset-x-0 bottom-0 border-t bg-white p-4 dark:bg-gray-800">
-        <button
-          onClick={handleAddToCart}
-          disabled={cartLoading}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-cyan-500 py-3 font-bold text-white disabled:opacity-50"
-        >
-          {cartLoading ? "در حال افزودن..." : "افزودن به سبد خرید"}
-        </button>
+      <div className="fixed inset-x-0 bottom-24 z-40 border-t bg-white/95 p-4 backdrop-blur-sm dark:border-gray-700 dark:bg-gray-800/95">
+        <div className="mx-auto max-w-2xl">
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={cartLoading}
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-cyan-500 py-3 font-bold text-white transition hover:bg-cyan-600 disabled:opacity-50"
+          >
+            {cartLoading ? "در حال افزودن..." : "افزودن به سبد خرید"}
+          </button>
+        </div>
       </div>
     </div>
   );

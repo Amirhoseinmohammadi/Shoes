@@ -36,7 +36,7 @@ export default function CheckoutModal({
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { isTelegram } = useAuth();
+  const { isTelegram, isAuthenticated } = useAuth();
 
   useEffect(() => {
     if (telegramUser && isOpen) {
@@ -49,6 +49,11 @@ export default function CheckoutModal({
   if (!isOpen) return null;
 
   const handleConfirm = async () => {
+    if (!isAuthenticated) {
+      setError("برای ثبت سفارش لطفاً از طریق تلگرام وارد شوید");
+      return;
+    }
+
     if (!name.trim()) {
       setError("نام و نام خانوادگی الزامی است");
       return;
@@ -72,26 +77,7 @@ export default function CheckoutModal({
       const orderData = {
         customerName: name.trim(),
         customerPhone: phone.replace(/\s/g, "").trim(),
-        totalPrice,
-        telegramData: telegramUser?.id
-          ? {
-              telegramId: Number(telegramUser.id),
-              firstName: telegramUser.first_name || null,
-              lastName: telegramUser.last_name || null,
-              username: telegramUser.username || null,
-              isTelegramUser: true,
-            }
-          : null,
-        items: cartItems.map((item) => ({
-          productId: item.productId || item.id,
-          quantity: item.quantity || 1,
-          price: item.price,
-          color: item.color || null,
-          size: item.size || null,
-        })),
       };
-
-      
 
       const res = await fetch("/api/orders", {
         method: "POST",
@@ -102,22 +88,23 @@ export default function CheckoutModal({
 
       const result = await res.json();
 
-      
-
-      if (!result.success) {
+      if (!res.ok || !result.success) {
         throw new Error(result.error || "خطا در ثبت سفارش");
       }
 
-      // ✅ فقط داده‌های فرم رو خالی کن
+      const orderId = Number(result.orderId ?? result.data?.orderId ?? 0);
+      const trackingCode = String(
+        result.trackingCode ?? result.data?.trackingCode ?? orderId,
+      );
+
       setName("");
       setPhone("");
 
-      // ✅ به جای window.location، از onConfirm استفاده کن
       onConfirm({
         name: orderData.customerName,
         phone: orderData.customerPhone,
-        orderId: result.orderId,
-        trackingCode: result.trackingCode || result.orderId.toString(),
+        orderId,
+        trackingCode,
       });
     } catch (err: any) {
       console.error("❌ خطا در ثبت سفارش:", err);
