@@ -1,4 +1,5 @@
 "use client";
+import { validMix } from "@/lib/cartons";
 
 import { useAuth } from "@/contexts/AuthContext";
 import type { AuthUser } from "@/types/auth";
@@ -18,7 +19,7 @@ import {
 // CartItem re-exported from @/types/cart
 export type { CartItem } from "@/types/cart";
 
-const GUEST_CART_KEY = "guest_cart";
+const GUEST_CART_KEY = "guest_cart_cartons_v1";
 
 interface CartContextType {
   cartItems: CartItem[];
@@ -57,7 +58,7 @@ interface ApiCartItemRaw {
     image?: string | null;
     variants?: { color?: string; images?: { url: string }[] }[];
   };
-  size?: { id?: number; label?: string; size?: string; stock?: number } | null;
+  size?: { pairSizes?: number[]; id?: number; label?: string; size?: string; stock?: number } | null;
 }
 
 function extractCartItems(data: any): ApiCartItemRaw[] | null {
@@ -78,7 +79,7 @@ function normalizeApiCartItems(items: ApiCartItemRaw[]): CartItem[] {
       productId: product.id ?? item.productId,
       name: product.name ?? "محصول",
       brand: product.brand ?? "",
-      price: Number(product.price ?? 0),
+      price: Number(product.price ?? 0) * (item.size?.pairSizes?.length || 1),
       image:
         matchedVariant?.images?.[0]?.url ||
         product.variants?.[0]?.images?.[0]?.url ||
@@ -221,7 +222,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           return false;
         }
 
-        let matchedSize: { id: number; size: string; stock: number } | undefined;
+        let matchedSize: { pairSizes: number[]; id: number; size: string; stock: number } | undefined;
         let resolvedColor = color;
 
         if (sizeId && Array.isArray(product.variants)) {
@@ -234,11 +235,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             }
           }
           if (!matchedSize) {
-            showToast({ type: "error", message: "سایز انتخاب‌شده معتبر نیست" });
+            showToast({ type: "error", message: "کارتن انتخاب‌شده معتبر نیست" });
             return false;
           }
         }
 
+        if (!matchedSize || !validMix(matchedSize.pairSizes)) {showToast({type:"error",message:"کارتن را انتخاب کنید"}); return false;}
         const matchedVariant = resolvedColor
           ? product.variants?.find((v: any) => v.color === resolvedColor)
           : undefined;
@@ -262,7 +264,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         if (matchedSize && nextQty > matchedSize.stock) {
           showToast({
             type: "error",
-            message: `موجودی کافی برای سایز موردنظر نیست. حداکثر موجودی: ${matchedSize.stock}`,
+            message: `موجودی کافی برای کارتن انتخابی نیست. حداکثر موجودی: ${matchedSize.stock}`,
           });
           return false;
         }
@@ -279,7 +281,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             productId: product.id,
             name: product.name ?? "محصول",
             brand: product.brand ?? "",
-            price: Number(product.price ?? 0),
+            price: Number(product.price ?? 0) * matchedSize.pairSizes.length,
             image,
             quantity,
             color: resolvedColor ?? undefined,
@@ -365,7 +367,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       if (typeof target.stock === "number" && qty > target.stock) {
         showToast({
           type: "error",
-          message: `موجودی کافی برای سایز موردنظر نیست. حداکثر موجودی: ${target.stock}`,
+          message: `موجودی کافی برای کارتن انتخابی نیست. حداکثر موجودی: ${target.stock}`,
         });
         return false;
       }

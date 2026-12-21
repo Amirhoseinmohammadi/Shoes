@@ -273,7 +273,7 @@ export default function AdminOrdersPage() {
                               <span className="text-gray-400">({item.color})</span>
                             )}
                             {item.size && (
-                              <span className="text-gray-400">سایز {item.size}</span>
+                              <span className="text-gray-400">{item.size}</span>
                             )}
                             <span className="font-semibold text-cyan-600">
                               ×{item.quantity}

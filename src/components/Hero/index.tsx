@@ -1,50 +1,41 @@
-"use client";
-
-import { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
-const OnboardingHero = () => {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
-
+export default function WholesaleHero() {
   return (
-    <>
-      <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gray-200 p-6 px-4 dark:bg-gray-900">
-        <div className="animate-floating">
-          <Image
-            src="/images/hero/locatbanner.png"
-            alt="کفش ایران استپ"
-            width={300}
-            height={300}
-            className="bg-transparent drop-shadow-2xl transition-all duration-1000 ease-out"
-            priority
-          />
-        </div>
-
-        <div
-          className={`text-center transition-all delay-300 duration-1000 ${
-            isVisible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          }`}
+    <section
+      dir="rtl"
+      className="mx-auto mt-5 grid max-w-6xl items-center overflow-hidden rounded-3xl bg-[#1c1e21] text-white sm:grid-cols-2"
+    >
+      <div className="px-8 py-9 md:px-12">
+        <p className="mb-3 text-sm text-lime-300">
+          ایران استپس • فروش عمده کفش
+        </p>
+        <h1 className="text-4xl leading-snug font-black md:text-5xl">
+          هر قدم،
+          <br />
+          <span className="text-lime-300">به سبک خودت</span>
+        </h1>
+        <p className="my-5 text-gray-200">
+          کارتن‌های تک‌رنگ ۱۰ و ۱۲ جفتی با ترکیب سایز مشخص
+        </p>
+        <Link
+          href="#catalog"
+          className="inline-block rounded-xl bg-lime-300 px-5 py-3 font-bold text-black"
         >
-          <h1 className="mb-4 text-4xl leading-tight font-extrabold md:text-5xl">
-            ایران استپ
-            <br />
-            راحت و بادوام!
-          </h1>
-          <p className="mb-30 text-lg">
-            مجموعه‌ای هوشمند، جذاب و خوش‌استایل برای تو
-          </p>
-        </div>
-
-        <div className="absolute bottom-10 left-10 h-20 w-20 rounded-full bg-white/10 blur-xl"></div>
-        <div className="absolute top-20 right-10 h-16 w-16 rounded-full bg-white/10 blur-xl"></div>
-        <div className="absolute top-1/3 left-1/4 h-12 w-12 rounded-full bg-white/5 blur-lg"></div>
+          مشاهدهٔ مدل‌ها ←
+        </Link>
       </div>
-    </>
+      <div className="relative h-52 sm:h-96">
+        <Image
+          src="/images/products/jordan/jordan-kerem.webp"
+          alt="کفش جردن کرم"
+          fill
+          priority
+          sizes="(max-width:640px) 100vw, 50vw"
+          className="object-cover mix-blend-lighten"
+        />
+      </div>
+    </section>
   );
-};
-
-export default OnboardingHero;
+}

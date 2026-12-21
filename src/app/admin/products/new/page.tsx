@@ -6,7 +6,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 
+import CartonEditor, { CartonDraft, parseCartons } from "@/components/CartonEditor";
+
 interface VariantForm {
+  cartons?: CartonDraft[];
   color: string;
   images: File[];
   previewUrls: string[];
@@ -18,7 +21,6 @@ interface ProductForm {
   description: string;
   price: string;
   category: string;
-  stock: string;
 }
 
 function LoadingSkeleton() {
@@ -70,7 +72,6 @@ export default function NewProductPage() {
     description: "",
     price: "",
     category: "",
-    stock: "",
   });
   const [variants, setVariants] = useState<VariantForm[]>([
     { color: "", images: [], previewUrls: [] },
@@ -221,9 +222,9 @@ export default function NewProductPage() {
       const productData = {
         ...form,
         price: Number(form.price),
-        stock: Number(form.stock) || 0,
         variants: variants.map((variant) => ({
           color: variant.color,
+          sizes: parseCartons(variant.cartons),
           images: variant.previewUrls.map((url) => ({ url })),
         })),
       };
@@ -347,21 +348,7 @@ export default function NewProductPage() {
                   </select>
                 </div>
 
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-400">
-                    موجودی انبار
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 transition-all placeholder:text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:ring-blue-800"
-                    placeholder="تعداد موجودی"
-                    value={form.stock}
-                    onChange={(e) =>
-                      setForm({ ...form, stock: e.target.value })
-                    }
-                  />
-                </div>
+
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -382,7 +369,7 @@ export default function NewProductPage() {
 
                 <div>
                   <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-400">
-                    قیمت (تومان) *
+                    قیمت هر جفت (تومان) *
                   </label>
                   <input
                     className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 transition-all placeholder:text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder:text-gray-400 dark:focus:ring-blue-800"
@@ -422,6 +409,7 @@ export default function NewProductPage() {
                     key={variantIndex}
                     className="rounded-xl border-2 border-dashed border-gray-300 p-6 transition-colors hover:border-gray-400 dark:border-gray-600 dark:hover:border-gray-500"
                   >
+                    <CartonEditor rows={variant.cartons} onChange={rows=>updateVariant(variantIndex,"cartons",rows)} />
                     <div className="mb-6 flex items-center justify-between">
                       <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300">
                         رنگ {variantIndex + 1}

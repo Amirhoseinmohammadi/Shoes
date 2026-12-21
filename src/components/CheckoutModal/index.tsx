@@ -207,7 +207,7 @@ export default function CheckoutModal({
                 {cartItems.map((item, index) => (
                   <div key={index} className="flex justify-between">
                     <span>
-                      {item.name} × {item.quantity || 1}
+                      {item.name} • {item.color} • {item.size} × {item.quantity || 1} کارتن
                     </span>
                     <span>
                       {(

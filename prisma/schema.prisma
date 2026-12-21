@@ -89,6 +89,7 @@ model VariantImage {
 ========================= */
 
 model Size {
+  pairSizes Int[] @default([])
   id        Int     @id @default(autoincrement())
   size      String
   stock     Int     @default(0)

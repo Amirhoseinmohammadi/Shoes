@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { verifySession } from "@/src/lib/session";
+import { verifySession } from "@/lib/session";
 
 const SESSION_COOKIE_NAME = "telegram_session";
 

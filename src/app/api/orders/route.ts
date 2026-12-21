@@ -1,3 +1,4 @@
+import { validMix } from "@/lib/cartons";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
@@ -116,6 +117,7 @@ export async function POST(req: NextRequest) {
           throw new OrderValidationError("قیمت محصول نامعتبر است", 500);
         }
 
+        if (!validMix(item.size?.pairSizes)) throw new OrderValidationError("ردیف قدیمی را حذف و کارتن انتخاب کنید");
         if (item.sizeId) {
           const decremented = await tx.size.updateMany({
             where: {
@@ -143,7 +145,7 @@ export async function POST(req: NextRequest) {
       const itemsWithPrice = cartItems.map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
-        price: item.product.price,
+        price: item.product.price * item.size!.pairSizes.length,
         color: item.color,
         size: item.size?.size ?? null,
       }));
@@ -192,7 +194,7 @@ export async function POST(req: NextRequest) {
           },
         },
       });
-    });
+    }, { isolationLevel: "Serializable" });
 
     if (ADMIN_TELEGRAM_ID && BOT_TOKEN) {
       const itemsText = order.items

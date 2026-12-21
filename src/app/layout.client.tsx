@@ -33,7 +33,7 @@ export default function RootLayoutClient({ children }: RootLayoutClientProps) {
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="light"
+      defaultTheme="dark"
       enableSystem
       disableTransitionOnChange
     >

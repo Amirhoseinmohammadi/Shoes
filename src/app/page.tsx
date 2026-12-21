@@ -101,7 +101,7 @@ export default function Home() {
           </div>
         }
       >
-        <Products telegramUser={user} />
+        <div id="catalog"><Products telegramUser={user} /></div>
       </Suspense>
 
       <WelcomeToast show={showWelcome} userName={user?.first_name} />

@@ -1,3 +1,4 @@
+import { validCartons, cartonRows } from "@/lib/cartons";
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
 import { requireAuth } from "@/lib/auth-guard";
@@ -83,6 +84,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!Array.isArray(data.variants) || !data.variants.length || data.variants.some((v:any)=>!v?.color?.trim() || !validCartons(v.sizes))) return errorResponse("ترکیب یا موجودی کارتن نامعتبر است",400);
     // ✅ مرحله 4: بررسی اینکه هر واریانت حداقل یک تصویر دارد
     const hasInvalidVariants = data.variants.some(
       (v: any) => !v.color || !v.images || v.images.length === 0,
@@ -127,7 +129,7 @@ export async function POST(request: NextRequest) {
                 })),
             },
             sizes: {
-              create: [{ size: "38", stock: 1 }],
+              create: cartonRows(variant.sizes),
             },
           })),
         },

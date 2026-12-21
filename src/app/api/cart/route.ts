@@ -1,3 +1,4 @@
+import { validMix } from "@/lib/cartons";
 import { NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -47,6 +48,7 @@ async function validateSizeStock(
     select: {
       id: true,
       stock: true,
+      pairSizes: true,
       variant: {
         select: {
           productId: true,
@@ -57,7 +59,7 @@ async function validateSizeStock(
   });
 
   if (
-    !sizeRecord ||
+    !sizeRecord || !validMix(sizeRecord.pairSizes) ||
     (expectedProductId !== undefined &&
       sizeRecord.variant.productId !== expectedProductId)
   ) {
@@ -66,7 +68,7 @@ async function validateSizeStock(
 
   if (requestedQty > sizeRecord.stock) {
     throw new CartValidationError(
-      `موجودی کافی برای سایز موردنظر نیست. حداکثر موجودی: ${sizeRecord.stock}`,
+      `موجودی کافی برای کارتن انتخابی نیست. حداکثر موجودی: ${sizeRecord.stock}`,
       400,
     );
   }
@@ -125,6 +127,7 @@ export async function POST(req: NextRequest) {
       return errorResponse("داده نامعتبر", 400);
     }
 
+    if (!normalizedSizeId) return errorResponse("کارتن را انتخاب کنید",400);
     const product = await prisma.product.findUnique({
       where: { id: productId },
       select: { id: true, isActive: true },
@@ -142,7 +145,7 @@ export async function POST(req: NextRequest) {
           quantity,
           productId,
         );
-        if (!normalizedColor && sizeRecord.variant.color) {
+        if (sizeRecord.variant.color) {
           normalizedColor = sizeRecord.variant.color;
         }
       }
@@ -158,7 +161,7 @@ export async function POST(req: NextRequest) {
 
       const newQuantity = existing ? existing.quantity + quantity : quantity;
       if (newQuantity > 1000) {
-        throw new CartValidationError("حداکثر تعداد مجاز ۱۰۰۰ عدد است", 400);
+        throw new CartValidationError("حداکثر تعداد مجاز ۱۰۰۰ کارتن است", 400);
       }
 
       if (normalizedSizeId !== null) {
@@ -234,6 +237,7 @@ export async function PATCH(req: NextRequest) {
     if (quantity === 0) {
       await prisma.cartItem.delete({ where: { id: cartItemId } });
     } else {
+      if (!existingItem.sizeId) return errorResponse("ردیف قدیمی را حذف و کارتن انتخاب کنید",400);
       if (existingItem.sizeId) {
         await validateSizeStock(
           prisma,

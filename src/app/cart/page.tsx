@@ -70,7 +70,7 @@ const CartItemCard = ({
               )}
               {item.size && (
                 <span className="rounded-md bg-gray-100 px-2 py-0.5 text-gray-700 dark:bg-gray-700 dark:text-gray-200">
-                  سایز: {item.size}
+                  {item.size}
                 </span>
               )}
             </div>
@@ -276,7 +276,7 @@ const CartPage = () => {
         <div className="rounded-2xl bg-white p-6 dark:bg-gray-800">
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <span>تعداد کل اقلام</span>
+              <span>تعداد کارتن‌ها</span>
               <span>
                 {cartItems.reduce((sum, i) => sum + i.quantity, 0)} جفت
               </span>

@@ -1,4 +1,5 @@
 "use client";
+import { validMix } from "@/lib/cartons";
 
 import { useState, useMemo } from "react";
 import { useParams } from "next/navigation";
@@ -37,7 +38,7 @@ export default function ProductPage() {
 
   const variants = product?.variants ?? [];
   const currentVariant = variants[selectedColorIndex] ?? null;
-  const availableSizes = currentVariant?.sizes ?? [];
+  const availableSizes = (currentVariant?.sizes ?? []).filter((row:any)=>validMix(row.pairSizes));
 
   const images = useMemo(
     () =>
@@ -74,10 +75,10 @@ export default function ProductPage() {
   const displayPrice = currentVariant?.price ?? product.price ?? 0;
 
   const handleAddToCart = async () => {
-    if (availableSizes.length > 0 && !selectedSizeId) {
+    if (!selectedSizeId) {
       showToast({
         type: "error",
-        message: "لطفاً سایز را انتخاب کنید",
+        message: "لطفاً کارتن را انتخاب کنید",
       });
       return;
     }
@@ -138,7 +139,7 @@ export default function ProductPage() {
           <div className="rounded-2xl bg-white p-4 shadow dark:bg-gray-800">
             <h1 className="mb-2 text-2xl font-bold">{product.name}</h1>
             <p className="text-xl font-bold">
-              {displayPrice.toLocaleString()} تومان
+              {displayPrice.toLocaleString()} تومان برای هر جفت
             </p>
           </div>
 
@@ -175,9 +176,9 @@ export default function ProductPage() {
           {/* Sizes */}
           {availableSizes.length > 0 && (
             <div className="rounded-2xl bg-white p-4 shadow dark:bg-gray-800">
-              <h3 className="mb-3 font-bold">سایز</h3>
+              <h3 className="mb-3 font-bold">ترکیب کارتن</h3>
               <div className="flex flex-wrap gap-2">
-                {availableSizes.map((s: { id: number; size: string; stock: number }) => {
+                {availableSizes.map((s: { id: number; size: string; stock: number; pairSizes: number[] }) => {
                   const outOfStock = s.stock <= 0;
                   const isSelected = selectedSizeId === s.id;
                   return (
@@ -194,7 +195,7 @@ export default function ProductPage() {
                             : "border-gray-300 hover:border-cyan-400 dark:border-gray-600"
                       }`}
                     >
-                      {s.size}
+                      {s.size} • {(displayPrice * s.pairSizes.length).toLocaleString("fa-IR")} تومان
                     </button>
                   );
                 })}
@@ -210,10 +211,10 @@ export default function ProductPage() {
           <button
             type="button"
             onClick={handleAddToCart}
-            disabled={cartLoading}
+            disabled={cartLoading || !selectedSizeId}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-cyan-500 py-3 font-bold text-white transition hover:bg-cyan-600 disabled:opacity-50"
           >
-            {cartLoading ? "در حال افزودن..." : "افزودن به سبد خرید"}
+            {cartLoading ? "در حال افزودن..." : availableSizes.length ? "افزودن یک کارتن به سبد" : "کارتن برای این رنگ تعریف نشده"}
           </button>
         </div>
       </div>

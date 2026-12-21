@@ -1,3 +1,4 @@
+import { validCartons, cartonRows } from "@/lib/cartons";
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
 import { PrismaClient } from "@prisma/client";
@@ -72,6 +73,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Data missing" }, { status: 400 });
     }
 
+    if (!Array.isArray(variants) || !variants.length || variants.some((v:any)=>!v?.color?.trim() || !validCartons(v.sizes))) return errorResponse("ترکیب یا موجودی کارتن نامعتبر است",400);
     const product = await prisma.product.create({
       data: {
         name,
@@ -83,10 +85,7 @@ export async function POST(req: NextRequest) {
             color: v.color,
             images: { create: v.images.map((url: string) => ({ url })) },
             sizes: {
-              create: v.sizes.map((s: any) => ({
-                size: s.size,
-                stock: s.stock,
-              })),
+              create: cartonRows(v.sizes),
             },
           })),
         },

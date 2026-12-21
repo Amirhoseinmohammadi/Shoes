@@ -277,7 +277,7 @@ const OrdersPage = () => {
                             {item.product.name}
                           </span>
                           <div className="mt-1 flex flex-wrap gap-2 text-sm text-gray-600 dark:text-gray-400">
-                            <span>{item.quantity} عدد</span>
+                            <span>{item.quantity} {item.size?.startsWith("کارتن") ? "کارتن" : "عدد"}</span>
                             <span>•</span>
                             <span>{item.price.toLocaleString()} تومان</span>
                             {item.color && (
@@ -289,7 +289,7 @@ const OrdersPage = () => {
                             {item.size && (
                               <>
                                 <span>•</span>
-                                <span>سایز: {item.size}</span>
+                                <span>{item.size}</span>
                               </>
                             )}
                           </div>
