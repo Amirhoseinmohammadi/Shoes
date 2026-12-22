@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ShieldExclamationIcon, ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { ShieldAlert, ArrowLeft } from "lucide-react";
 
 interface AccessDeniedProps {
   title?: string;
@@ -16,22 +16,25 @@ export default function AccessDenied({
   backLabel = "بازگشت به صفحه اصلی",
 }: AccessDeniedProps) {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 py-12 text-center">
-      <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50 text-red-500 ring-8 ring-red-50/50 dark:bg-red-950/40 dark:text-red-400 dark:ring-red-950/20">
-        <ShieldExclamationIcon className="h-10 w-10" />
+    <div
+      dir="rtl"
+      className="flex min-h-[60vh] flex-col items-center justify-center bg-[var(--artman-ivory)] px-4 py-12 text-center"
+    >
+      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-[18px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]">
+        <ShieldAlert className="h-8 w-8" aria-hidden="true" />
       </div>
-      <h2 className="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
+      <h2 className="mb-2 text-2xl font-bold text-[var(--artman-ink)]">
         {title}
       </h2>
-      <p className="mb-8 max-w-md text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+      <p className="mb-7 max-w-md text-sm leading-7 text-[var(--artman-ink-muted)]">
         {message}
       </p>
       <Link
         href={backHref}
-        className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-6 py-3 text-sm font-medium text-white shadow-sm transition-all hover:bg-cyan-700 active:scale-95"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-[14px] bg-[var(--artman-forest)] px-6 py-2.5 text-sm font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)]"
       >
         <span>{backLabel}</span>
-        <ArrowLeftIcon className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
       </Link>
     </div>
   );

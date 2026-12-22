@@ -117,14 +117,6 @@ const nextConfig = {
           },
         ],
       },
-      {
-        source: "/js/telegram-web-app.js",
-        headers: [
-          { key: "Cache-Control", value: "public, max-age=86400" },
-          { key: "Access-Control-Allow-Origin", value: "*" },
-          { key: "Content-Type", value: "application/javascript" },
-        ],
-      },
     ];
   },
 

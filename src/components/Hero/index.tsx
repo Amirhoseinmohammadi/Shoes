@@ -1,40 +1,57 @@
-import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft, Store } from "lucide-react";
+import { ArtmanBadge, ProductImage } from "@/components/artman/ui";
 
 export default function WholesaleHero() {
   return (
     <section
       dir="rtl"
-      className="mx-auto mt-5 grid max-w-6xl items-center overflow-hidden rounded-3xl bg-[#1c1e21] text-white sm:grid-cols-2"
+      className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-7"
     >
-      <div className="px-8 py-9 md:px-12">
-        <p className="mb-3 text-sm text-lime-300">
-          Artmanshoes • فروش عمده کفش
-        </p>
-        <h1 className="text-4xl leading-snug font-black md:text-5xl">
-          هر قدم،
-          <br />
-          <span className="text-lime-300">به سبک خودت</span>
-        </h1>
-        <p className="my-5 text-gray-200">
-          کارتن‌های تک‌رنگ ۱۰ و ۱۲ جفتی با ترکیب سایز مشخص
-        </p>
-        <Link
-          href="#catalog"
-          className="inline-block rounded-xl bg-lime-300 px-5 py-3 font-bold text-black"
-        >
-          مشاهدهٔ مدل‌ها ←
-        </Link>
-      </div>
-      <div className="relative h-52 sm:h-96">
-        <Image
-          src="/images/products/jordan/jordan-kerem.webp"
-          alt="کفش جردن کرم"
-          fill
-          priority
-          sizes="(max-width:640px) 100vw, 50vw"
-          className="object-cover mix-blend-lighten"
-        />
+      <div className="grid grid-cols-1 items-center gap-6 rounded-[22px] border border-[var(--artman-sand-strong)]/80 bg-[var(--artman-sand-soft)] p-5 sm:p-8 lg:grid-cols-12 lg:gap-10">
+        <div className="flex flex-col gap-4 lg:col-span-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <ArtmanBadge tone="forest" label="پخش عمده کفش کارتنی" />
+            <ArtmanBadge tone="sand" label="کارتن‌های ۱۰ و ۱۲ جفتی" />
+          </div>
+          <h1 className="text-2xl font-bold leading-snug text-[var(--artman-ink)] sm:text-4xl">
+            پخش عمدهٔ کفش، روشن و بی‌دردسر
+          </h1>
+          <p className="text-sm leading-7 text-[var(--artman-ink-muted)] sm:text-base">
+            مدل‌های تک‌رنگ با ترکیب سایز مشخص و قیمت شفاف هر کارتن. سفارش را آنلاین ثبت کنید و ارسال و مرسوله را لحظه‌ای پیگیری نمایید.
+          </p>
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
+            <Link
+              href="/products"
+              className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-[16px] bg-[var(--artman-forest)] px-6 py-3 text-sm font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)] sm:text-base"
+            >
+              <Store className="h-5 w-5" aria-hidden="true" />
+              <span>مشاهدهٔ مدل‌ها</span>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <a
+              href="#catalog"
+              className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-[16px] border border-[var(--artman-sand-strong)] bg-[var(--artman-ivory-elevated)] px-6 py-3 text-sm font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand)] sm:text-base"
+            >
+              <span>مرور سریع کاتالوگ</span>
+            </a>
+          </div>
+          <p className="text-xs text-[var(--artman-ink-muted)]">
+            پرداخت خارج از اپ انجام می‌شود.
+          </p>
+        </div>
+
+        <div className="lg:col-span-6">
+          <div className="overflow-hidden rounded-[20px] border border-[var(--artman-sand-strong)]/80 bg-[var(--artman-ivory-elevated)] p-3 shadow-[var(--artman-shadow-card)] sm:p-4">
+            <ProductImage
+              src="/images/products/jordan/jordan-kerem.webp"
+              alt="کفش جردن کرم آرتمان شوز"
+              aspectClass="aspect-[4/3]"
+              priority
+              badge={<ArtmanBadge tone="forest" label="کارتن تک‌رنگ" />}
+            />
+          </div>
+        </div>
       </div>
     </section>
   );

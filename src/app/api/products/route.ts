@@ -1,6 +1,7 @@
 import { validCartons, cartonRows } from "@/lib/cartons";
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse } from "@/lib/apiResponse";
+import { getFreshSession } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(req: NextRequest) {
@@ -61,12 +62,11 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     // Admin authentication
-    const sessionUserId = await (await import("@/lib/session")).getSession().then(s => s?.userId);
-    if (!sessionUserId) {
+    const session = await getFreshSession();
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const adminUser = await prisma.user.findUnique({ where: { id: sessionUserId } });
-    if (!adminUser || adminUser.telegramId !== process.env.ADMIN_TELEGRAM_ID) {
+    if (!session.isAdmin) {
       return NextResponse.json({ error: "Forbidden - admin only" }, { status: 403 });
     }
 

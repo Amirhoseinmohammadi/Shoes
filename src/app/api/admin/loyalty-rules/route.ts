@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getFreshSession } from "@/lib/auth-server";
 import {
   successResponse,
   errorResponse,
@@ -11,7 +11,7 @@ import {
 const MAX_INT32 = 2147483647;
 
 async function requireAdmin() {
-  const session = await getSession();
+  const session = await getFreshSession();
   if (!session) return { error: unauthorizedResponse() };
   if (!session.isAdmin) {
     return { error: errorResponse("دسترسی مدیر لازم است", 403) };

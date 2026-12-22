@@ -8,16 +8,13 @@ import { CartProvider } from "@/contexts/CartContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import PageTransition from "@/components/Common/PageTransition";
 import ThemePaletteApplier from "@/components/ThemePaletteApplier";
+import ArtmanTopBar from "@/components/Header/ArtmanTopBar";
 
 const Footer = lazy(() => import("@/components/Footer"));
 const BottomNavigation = lazy(() => import("@/components/Header"));
 
-const NavigationSkeleton = () => (
-  <div className="fixed right-0 bottom-0 left-0 z-50 h-24 animate-pulse bg-gray-200 dark:bg-gray-800" />
-);
-
 const FooterSkeleton = () => (
-  <div className="h-40 animate-pulse bg-gray-200 dark:bg-gray-800" />
+  <div className="h-32 animate-pulse bg-[var(--artman-sand-soft)]" />
 );
 
 interface RootLayoutClientProps {
@@ -26,6 +23,12 @@ interface RootLayoutClientProps {
 
 export default function RootLayoutClient({ children }: RootLayoutClientProps) {
   const pathname = usePathname();
+  const isRedesignPreview = pathname?.startsWith("/redesign-preview") ?? false;
+  const isAdminRoute = pathname?.startsWith("/admin") ?? false;
+  const isLoginRoute = pathname?.startsWith("/login") ?? false;
+  const showBottomNav = !isRedesignPreview && !isAdminRoute && !isLoginRoute;
+  const showTopBar = !isRedesignPreview;
+  const showFooter = !isRedesignPreview && !isLoginRoute;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -34,28 +37,39 @@ export default function RootLayoutClient({ children }: RootLayoutClientProps) {
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="dark"
-      enableSystem
+      defaultTheme="light"
+      forcedTheme="light"
       disableTransitionOnChange
     >
       <ToastProvider>
         <AuthProvider>
           <CartProvider>
             <ThemePaletteApplier />
-            <div className="flex min-h-screen flex-col bg-white dark:bg-gray-900">
-              <main id="main-content" className="w-full flex-1 pb-24">
+            <div className="artman-surface flex min-h-screen w-full flex-col bg-[var(--artman-ivory)] text-[var(--artman-ink)]">
+              {showTopBar && <ArtmanTopBar />}
+
+              <main
+                id="main-content"
+                className={
+                  showBottomNav
+                    ? "w-full flex-1 pb-20 md:pb-0"
+                    : "w-full flex-1"
+                }
+              >
                 <PageTransition>{children}</PageTransition>
               </main>
 
-              <Suspense fallback={<FooterSkeleton />}>
-                <Footer />
-              </Suspense>
+              {showFooter && (
+                <Suspense fallback={<FooterSkeleton />}>
+                  <Footer />
+                </Suspense>
+              )}
 
-              <div className="fixed right-0 bottom-0 left-0 z-50 w-full">
-                <Suspense fallback={<NavigationSkeleton />}>
+              {showBottomNav && (
+                <Suspense fallback={null}>
                   <BottomNavigation />
                 </Suspense>
-              </div>
+              )}
             </div>
           </CartProvider>
         </AuthProvider>

@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse, successResponse } from "@/lib/apiResponse";
 import { orderService } from "@/services/order.service";
-import { getSession } from "@/lib/session";
+import { getActorLabel, getFreshSession } from "@/lib/auth-server";
 import { OrderStatus, PaymentStatus, Prisma } from "@prisma/client";
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession();
+    const session = await getFreshSession();
     if (!session) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const session = await getSession();
+    const session = await getFreshSession();
     if (!session) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
@@ -97,7 +97,7 @@ export async function PATCH(req: NextRequest) {
       return errorResponse("هیچ تغییری برای ثبت ارسال نشده است", 400);
     }
 
-    const actor = session.username ? `ادمین (@${session.username})` : "ادمین";
+    const actor = getActorLabel(session);
     const updatedOrder = await orderService.updateOrderStatus(orderId, {
       status,
       paymentStatus,

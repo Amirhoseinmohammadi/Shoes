@@ -1,19 +1,16 @@
-import { NextResponse } from "next/server";
-import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
+import { errorResponse, successResponse } from "@/lib/apiResponse";
 import { clearSessionCookie } from "@/lib/session";
 
 export async function POST() {
   try {
     await clearSessionCookie();
-
-    return successResponse({ message: "Logged out successfully", });
+    return successResponse({ message: "با موفقیت خارج شدید" });
   } catch (error) {
-    console.error("❌ POST /api/auth/logout error:", error);
-
-    return errorResponse("Logout failed", 500);
+    console.error("❌ POST /api/auth/logout error:", error instanceof Error ? error.message : "unknown");
+    return errorResponse("خروج انجام نشد", 500);
   }
 }
 
 export async function GET() {
-    return errorResponse("Method not allowed", 405);
+  return errorResponse("Method not allowed", 405);
 }

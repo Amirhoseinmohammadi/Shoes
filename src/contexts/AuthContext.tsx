@@ -18,9 +18,12 @@ export type TelegramUser = AuthUser;
 interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
+  /** @deprecated فروشگاه مستقل از تلگرام است */
   isTelegram: boolean;
   isAuthenticated: boolean;
   isAdmin: boolean;
+  refreshSession: () => Promise<AuthUser | null>;
+  setAuthenticatedUser: (nextUser: AuthUser | null) => void;
   logout: () => Promise<void>;
 }
 
@@ -41,55 +44,32 @@ interface AuthProviderProps {
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isTelegram, setIsTelegram] = useState(false);
-
   const mountedRef = useRef(true);
 
-  const validateAndSetUser = useCallback(async (initData: string) => {
-    try {
-      const response = await fetch("/api/validate-init", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ initData }),
-        credentials: "include",
-      });
-
-      if (!response.ok) {
-        console.error("❌ Validation failed:", response.status);
-        return false;
-      }
-
-      const result = await response.json();
-      const validatedUser = result.user || result.data?.user;
-
-      if (result.success && validatedUser && mountedRef.current) {
-        setUser(validatedUser);
-        return true;
-      }
-
-      console.error("❌ Validation error:", result?.error);
-      return false;
-    } catch (err) {
-      console.error("❌ Validation exception:", err);
-      return false;
-    }
-  }, []);
-
-  const checkExistingSession = useCallback(async () => {
+  const refreshSession = useCallback(async (): Promise<AuthUser | null> => {
     try {
       const response = await fetch("/api/auth/session", {
         credentials: "include",
+        cache: "no-store",
       });
-      if (!response.ok) return false;
-      const result = await response.json();
-      const sessionUser = result.user || result.data?.user;
-      if (result.success && sessionUser && mountedRef.current) {
-        setUser(sessionUser);
-        return true;
+      if (!response.ok) {
+        if (mountedRef.current) setUser(null);
+        return null;
       }
-      return false;
+      const result = await response.json();
+      const sessionUser: AuthUser | null =
+        result?.user || result?.data?.user || null;
+
+      if (result?.success && sessionUser?.id) {
+        if (mountedRef.current) setUser(sessionUser);
+        return sessionUser;
+      }
+
+      if (mountedRef.current) setUser(null);
+      return null;
     } catch {
-      return false;
+      if (mountedRef.current) setUser(null);
+      return null;
     }
   }, []);
 
@@ -97,37 +77,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     mountedRef.current = true;
     let cancelled = false;
 
-    if (typeof window === "undefined") return;
-
-    const initAuth = async () => {
+    const init = async () => {
       try {
-        const tg = (window as any).Telegram?.WebApp;
-        const tgUser = tg?.initDataUnsafe?.user;
-        const initData = tg?.initData;
-        const hasTelegramInit = Boolean(tg && tgUser?.id && initData);
-
-        if (mountedRef.current && !cancelled) {
-          setIsTelegram(hasTelegramInit);
-        }
-
-        if (hasTelegramInit) {
-          try {
-            tg.ready?.();
-            tg.expand?.();
-          } catch {}
-          await validateAndSetUser(initData);
-          return;
-        }
-
-        const restored = await checkExistingSession();
-        if (!restored && mountedRef.current && !cancelled) {
-          setUser(null);
-        }
-      } catch (error) {
-        console.error("❌ Auth initialization error:", error);
-        if (mountedRef.current && !cancelled) {
-          setUser(null);
-        }
+        await refreshSession();
       } finally {
         if (mountedRef.current && !cancelled) {
           setLoading(false);
@@ -135,36 +87,22 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
     };
 
-    if ((window as any).Telegram?.WebApp?.initData) {
-      initAuth();
-      return () => {
-        cancelled = true;
-        mountedRef.current = false;
-      };
-    }
-
-    let tries = 0;
-    const maxTries = 20;
-
-    const interval = setInterval(() => {
-      tries++;
-
-      if ((window as any).Telegram?.WebApp?.initData || tries >= maxTries) {
-        clearInterval(interval);
-        initAuth();
-      }
-    }, 100);
+    init();
 
     return () => {
       cancelled = true;
       mountedRef.current = false;
-      clearInterval(interval);
     };
-  }, [validateAndSetUser, checkExistingSession]);
+  }, [refreshSession]);
+
+  const setAuthenticatedUser = useCallback((nextUser: AuthUser | null) => {
+    if (mountedRef.current) {
+      setUser(nextUser);
+    }
+  }, []);
 
   const logout = useCallback(async () => {
     try {
-      
       await fetch("/api/auth/logout", {
         method: "POST",
         credentials: "include",
@@ -183,12 +121,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     () => ({
       user,
       loading,
-      isTelegram,
-      isAuthenticated: !!user?.id,
+      isTelegram: false,
+      isAuthenticated: Boolean(user?.id),
       isAdmin: user?.isAdmin ?? false,
+      refreshSession,
+      setAuthenticatedUser,
       logout,
     }),
-    [user, loading, isTelegram, logout],
+    [user, loading, refreshSession, setAuthenticatedUser, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

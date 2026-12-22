@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { PaymentStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getFreshSession } from "@/lib/auth-server";
 import {
   successResponse,
   errorResponse,
@@ -14,7 +14,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const session = await getSession();
+    const session = await getFreshSession();
     if (!session || typeof session.userId !== "number") {
       return unauthorizedResponse();
     }

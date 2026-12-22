@@ -1,0 +1,118 @@
+/* Artman Shoes — Production Global Design System
+ * Warm ivory (#FCFAF4), sand (#E8E2D6), ink (#202720), forest (#245747).
+ */
+
+:root,
+.artman-surface {
+  color-scheme: light;
+  --artman-ivory: #fcfaf4;
+  --artman-ivory-elevated: #fffdf9;
+  --artman-sand: #e8e2d6;
+  --artman-sand-soft: #f3efe7;
+  --artman-sand-strong: #d5cbb8;
+  --artman-ink: #202720;
+  --artman-ink-muted: #51584d;
+  --artman-forest: #245747;
+  --artman-forest-hover: #1b4336;
+  --artman-forest-soft: #e4ede8;
+  --artman-forest-border: #b6cbc0;
+
+  /* Status tokens (high contrast >= 4.5:1) */
+  --artman-status-pending-bg: #f6eed9;
+  --artman-status-pending-fg: #6b4c08;
+  --artman-status-pending-border: #e1cf9f;
+
+  --artman-status-confirmed-bg: #e3ebf3;
+  --artman-status-confirmed-fg: #1f4263;
+  --artman-status-confirmed-border: #b6c9dd;
+
+  --artman-status-processing-bg: #ebe7de;
+  --artman-status-processing-fg: #3a4037;
+  --artman-status-processing-border: #d0c9ba;
+
+  --artman-status-shipped-bg: #e1eee7;
+  --artman-status-shipped-fg: #1b4a3b;
+  --artman-status-shipped-border: #aecabd;
+
+  --artman-status-delivered-bg: #e4ece4;
+  --artman-status-delivered-fg: #214624;
+  --artman-status-delivered-border: #b4cbb5;
+
+  --artman-status-danger-bg: #f5e5e3;
+  --artman-status-danger-fg: #7e261f;
+  --artman-status-danger-border: #dfbbb6;
+
+  /* Spacing rhythm: 4 / 8 / 16 / 24 / 32px */
+  --artman-radius-sm: 10px;
+  --artman-radius-md: 14px;
+  --artman-radius-lg: 18px;
+  --artman-radius-xl: 20px;
+
+  --artman-shadow-soft: 0 2px 10px rgba(32, 39, 32, 0.05);
+  --artman-shadow-card: 0 8px 24px rgba(32, 39, 32, 0.07);
+}
+
+.artman-surface {
+  background-color: var(--artman-ivory);
+  color: var(--artman-ink);
+  font-family: "Shabnam", "Vazirmatn", system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+.artman-surface *,
+.artman-surface *::before,
+.artman-surface *::after {
+  box-sizing: border-box;
+}
+
+.artman-surface .artman-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.artman-surface .artman-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+.artman-surface :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--artman-forest);
+  outline-offset: 2px;
+}
+
+.artman-surface .artman-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--artman-sand-strong) transparent;
+}
+
+.artman-surface .artman-admin-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .artman-surface .artman-admin-workspace {
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.artman-surface .artman-catalog-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .artman-surface .artman-catalog-workspace {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+  }
+}

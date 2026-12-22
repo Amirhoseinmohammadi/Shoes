@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import AccessDenied from "@/components/Common/AccessDenied";
 import LoadingSkeleton from "@/components/Common/LoadingSkeleton";
 import StatusBadge from "@/components/Common/StatusBadge";
+import {
+  ArtmanCard,
+  formatFaNumber,
+  formatToman,
+} from "@/components/artman/ui";
+import type { OrderStatus } from "@/types/order";
 import {
   CubeIcon,
   ClipboardDocumentListIcon,
@@ -15,6 +21,9 @@ import {
   ShoppingBagIcon,
   ArrowTrendingUpIcon,
   ClockIcon,
+  KeyIcon,
+  ArrowLeftIcon,
+  ArrowPathIcon,
 } from "@heroicons/react/24/outline";
 
 interface DashboardStats {
@@ -31,7 +40,7 @@ interface RecentActivity {
     id: number;
     customerName: string;
     total: number;
-    status: any;
+    status: OrderStatus;
     createdAt: string;
     user?: {
       firstName?: string | null;
@@ -44,45 +53,56 @@ interface RecentActivity {
     firstName?: string | null;
     lastName?: string | null;
     username?: string | null;
+    authPhone?: string | null;
+    authEmail?: string | null;
+    telegramId?: string | null;
+    role?: "CUSTOMER" | "ADMIN";
     createdAt: string;
   }[];
 }
 
 const adminNavCards = [
   {
-    href: "/admin/products",
-    title: "مدیریت محصولات",
-    description: "افزودن، ویرایش، حذف و مدیریت موجودی کفش‌ها",
-    icon: <CubeIcon className="h-8 w-8 text-cyan-400" />,
-    gradient: "from-cyan-900/40 via-cyan-800/20 to-gray-900 border-cyan-500/20 hover:border-cyan-500/50",
-  },
-  {
     href: "/admin/orders",
     title: "مدیریت سفارشات و ارسال",
     description: "ثبت حمل‌کننده، کد مرسوله، وضعیت سفارش و پرداخت نقدی",
-    icon: <ClipboardDocumentListIcon className="h-8 w-8 text-blue-400" />,
-    gradient: "from-blue-900/40 via-blue-800/20 to-gray-900 border-blue-500/20 hover:border-blue-500/50",
+    icon: ClipboardDocumentListIcon,
+    highlight: true,
   },
   {
     href: "/admin/checks",
     title: "صف بررسی چک‌ها",
     description: "بررسی مدارک چک مشتریان، تأیید یا رد با دلیل و تاریخچه",
-    icon: <BanknotesIcon className="h-8 w-8 text-lime-400" />,
-    gradient: "from-lime-900/40 via-lime-800/20 to-gray-900 border-lime-500/20 hover:border-lime-500/50",
+    icon: BanknotesIcon,
+    highlight: false,
+  },
+  {
+    href: "/admin/products",
+    title: "مدیریت محصولات",
+    description: "افزودن، ویرایش، حذف و مدیریت موجودی کارتن کفش‌ها",
+    icon: CubeIcon,
+    highlight: false,
   },
   {
     href: "/admin/users",
     title: "مشتریان و اعتبار",
     description: "احراز هویت، سقف اعتبار، قواعد خرید موفق و گردش اعتبار",
-    icon: <UserGroupIcon className="h-8 w-8 text-emerald-400" />,
-    gradient: "from-emerald-900/40 via-emerald-800/20 to-gray-900 border-emerald-500/20 hover:border-emerald-500/50",
+    icon: UserGroupIcon,
+    highlight: false,
+  },
+  {
+    href: "/admin/recovery",
+    title: "بازیابی و تعارض حساب‌ها",
+    description: "بررسی درخواست‌های اتصال حساب‌های قدیمی و رفع تعارض موبایل/ایمیل",
+    icon: KeyIcon,
+    highlight: false,
   },
   {
     href: "/admin/settings",
     title: "تنظیمات فروشگاه",
-    description: "پیکربندی بات تلگرام، ارسال پیام و مشخصات عمومی",
-    icon: <Cog6ToothIcon className="h-8 w-8 text-purple-400" />,
-    gradient: "from-purple-900/40 via-purple-800/20 to-gray-900 border-purple-500/20 hover:border-purple-500/50",
+    description: "پیکربندی فروشگاه، پالت رنگ و اعلان‌های اختیاری",
+    icon: Cog6ToothIcon,
+    highlight: false,
   },
 ];
 
@@ -91,33 +111,46 @@ export default function AdminPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [activities, setActivities] = useState<RecentActivity | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchDashboardData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const [statsRes, activityRes] = await Promise.all([
+        fetch("/api/admin/stats", { credentials: "include" }).then((r) =>
+          r.json(),
+        ),
+        fetch("/api/admin/activity", { credentials: "include" }).then((r) =>
+          r.json(),
+        ),
+      ]);
+
+      if (statsRes?.success) setStats(statsRes.stats);
+      if (activityRes?.success) setActivities(activityRes.activities);
+      if (!statsRes?.success && !activityRes?.success) {
+        setError("بارگذاری بخشی از اطلاعات پیشخوان با خطا مواجه شد.");
+      }
+    } catch (err) {
+      console.error("Dashboard data load error:", err);
+      setError("خطا در دریافت اطلاعات پیشخوان. لطفاً دوباره تلاش کنید.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (isAdmin) {
-      const fetchDashboardData = async () => {
-        try {
-          const [statsRes, activityRes] = await Promise.all([
-            fetch("/api/admin/stats").then((r) => r.json()),
-            fetch("/api/admin/activity").then((r) => r.json()),
-          ]);
-
-          if (statsRes.success) setStats(statsRes.stats);
-          if (activityRes.success) setActivities(activityRes.activities);
-        } catch (err) {
-          console.error("Dashboard data load error:", err);
-        } finally {
-          setLoading(false);
-        }
-      };
-
       fetchDashboardData();
     }
-  }, [isAdmin]);
+  }, [isAdmin, fetchDashboardData]);
 
   if (authLoading) {
     return (
-      <div className="container mx-auto px-4 py-12">
-        <LoadingSkeleton type="card" count={4} />
+      <div className="min-h-[60vh] bg-[var(--artman-ivory)] px-4 py-12">
+        <div className="mx-auto max-w-[1280px]">
+          <LoadingSkeleton type="card" count={4} />
+        </div>
       </div>
     );
   }
@@ -127,122 +160,236 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-gray-950 py-8">
-      <div className="container mx-auto max-w-6xl px-4">
-        {/* Welcome Banner */}
-        <div className="mb-8 rounded-3xl bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-700 p-6 sm:p-8 text-white shadow-xl shadow-cyan-950/10">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-md mb-3">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                پنل مدیریت فروشگاه
+    <div
+      dir="rtl"
+      className="min-h-screen bg-[var(--artman-ivory)] py-6 text-[var(--artman-ink)] sm:py-8"
+    >
+      <div className="mx-auto w-full max-w-[1280px] px-3 sm:px-5 lg:px-6">
+        {/* Welcome Editorial Banner */}
+        <section
+          aria-label="خوش‌آمدگویی پنل مدیریت"
+          className="mb-6 rounded-[20px] border border-[var(--artman-forest-border)] bg-[var(--artman-forest-soft)] p-5 shadow-[var(--artman-shadow-soft)] sm:mb-8 sm:p-7"
+        >
+          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div className="min-w-0">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--artman-forest-border)] bg-[var(--artman-ivory-elevated)] px-3 py-1 text-xs font-medium text-[var(--artman-forest)]">
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full bg-[var(--artman-forest)]"
+                  aria-hidden="true"
+                />
+                پنل مدیریت عمده‌فروشی آرتمن
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold">
-                سلام، {user?.first_name || "مدیر گرامی"} 👋
+              <h1 className="text-xl font-bold leading-snug text-[var(--artman-ink)] sm:text-2xl lg:text-3xl">
+                سلام، {user?.first_name || "مدیر گرامی"}
               </h1>
-              <p className="mt-1 text-xs sm:text-sm text-cyan-100 max-w-xl">
-                به پیشخوان مدیریت فروشگاه کفش Artmanshoes خوش آمدید. آمار و وضعیت جاری در زیر قابل مشاهده است.
+              <p className="mt-1.5 max-w-2xl text-xs leading-6 text-[var(--artman-ink-muted)] sm:text-sm">
+                مرور سریع سفارش‌های جاری، موجودی محصولات و صف بررسی چک‌های
+                فروشگاه کفش Artmanshoes.
               </p>
             </div>
-          </div>
-        </div>
 
-        {/* Stats Grid */}
-        <div className="mb-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-            <div className="flex items-center justify-between text-cyan-600 dark:text-cyan-400">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">کل محصولات</span>
-              <CubeIcon className="h-6 w-6" />
-            </div>
-            <div className="mt-3 text-2xl font-bold text-gray-900 dark:text-white">
-              {loading ? "..." : (stats?.totalProducts ?? 0).toLocaleString("fa-IR")}
-            </div>
-            <div className="mt-1 text-[11px] text-gray-400">
-              {stats?.activeProducts ?? 0} محصول فعال
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-            <div className="flex items-center justify-between text-blue-600 dark:text-blue-400">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">کل سفارشات</span>
-              <ShoppingBagIcon className="h-6 w-6" />
-            </div>
-            <div className="mt-3 text-2xl font-bold text-gray-900 dark:text-white">
-              {loading ? "..." : (stats?.totalOrders ?? 0).toLocaleString("fa-IR")}
-            </div>
-            <div className="mt-1 text-[11px] text-emerald-500 font-medium">
-              +{stats?.todayOrders ?? 0} سفارش امروز
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                href="/admin/orders"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] bg-[var(--artman-forest)] px-5 py-2.5 text-sm font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-forest)]"
+              >
+                <ClipboardDocumentListIcon
+                  className="h-5 w-5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>مدیریت سفارش‌ها و ارسال</span>
+              </Link>
+              <button
+                type="button"
+                onClick={fetchDashboardData}
+                disabled={loading}
+                aria-label="به‌روزرسانی آمار"
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[14px] border border-[var(--artman-forest-border)] bg-[var(--artman-ivory-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand-soft)] disabled:opacity-60"
+              >
+                <ArrowPathIcon
+                  className={`h-4 w-4 shrink-0 ${loading ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+                <span>به‌روزرسانی</span>
+              </button>
             </div>
           </div>
+        </section>
 
-          <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-            <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">مجموع درآمد</span>
-              <BanknotesIcon className="h-6 w-6" />
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] px-4 py-3 text-xs font-medium text-[var(--artman-status-danger-fg)] sm:text-sm"
+          >
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={fetchDashboardData}
+              className="cursor-pointer underline underline-offset-4"
+            >
+              تلاش مجدد
+            </button>
+          </div>
+        )}
+
+        {/* Stats Strip */}
+        <section
+          aria-label="آمار کلیدی فروشگاه"
+          className="mb-6 grid grid-cols-2 gap-3 sm:mb-8 sm:gap-4 lg:grid-cols-4"
+        >
+          <ArtmanCard tone="ivory" className="min-w-0 p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[var(--artman-ink-muted)]">
+                کل محصولات
+              </span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--artman-sand-soft)] text-[var(--artman-forest)]">
+                <CubeIcon className="h-5 w-5" aria-hidden="true" />
+              </span>
             </div>
-            <div className="mt-3 text-xl font-bold text-gray-900 dark:text-white truncate">
-              {loading ? "..." : `${(stats?.totalRevenue ?? 0).toLocaleString("fa-IR")} ت`}
+            <div className="artman-tabular mt-3 text-xl font-bold text-[var(--artman-ink)] sm:text-2xl">
+              {loading ? "—" : formatFaNumber(stats?.totalProducts ?? 0)}
             </div>
-            <div className="mt-1 text-[11px] text-gray-400">
+            <div className="artman-tabular mt-1 text-[11px] text-[var(--artman-ink-muted)]">
+              {loading
+                ? "در حال دریافت..."
+                : `${formatFaNumber(stats?.activeProducts ?? 0)} محصول فعال`}
+            </div>
+          </ArtmanCard>
+
+          <ArtmanCard tone="ivory" className="min-w-0 p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[var(--artman-ink-muted)]">
+                کل سفارشات
+              </span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--artman-forest-soft)] text-[var(--artman-forest)]">
+                <ShoppingBagIcon className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </div>
+            <div className="artman-tabular mt-3 text-xl font-bold text-[var(--artman-ink)] sm:text-2xl">
+              {loading ? "—" : formatFaNumber(stats?.totalOrders ?? 0)}
+            </div>
+            <div className="artman-tabular mt-1 text-[11px] font-medium text-[var(--artman-forest)]">
+              {loading
+                ? "در حال دریافت..."
+                : `+${formatFaNumber(stats?.todayOrders ?? 0)} سفارش امروز`}
+            </div>
+          </ArtmanCard>
+
+          <ArtmanCard tone="ivory" className="min-w-0 p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[var(--artman-ink-muted)]">
+                مجموع درآمد
+              </span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--artman-sand-soft)] text-[var(--artman-forest)]">
+                <BanknotesIcon className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </div>
+            <div className="artman-tabular mt-3 break-words text-base font-bold leading-snug text-[var(--artman-ink)] sm:text-xl">
+              {loading ? "—" : formatFaNumber(stats?.totalRevenue ?? 0)}
+              {!loading && (
+                <span className="mr-1 text-xs font-medium text-[var(--artman-ink-muted)]">
+                  تومان
+                </span>
+              )}
+            </div>
+            <div className="mt-1 text-[11px] text-[var(--artman-ink-muted)]">
               فروش خالص تا اکنون
             </div>
-          </div>
+          </ArtmanCard>
 
-          <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-            <div className="flex items-center justify-between text-purple-600 dark:text-purple-400">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">کاربران ثبت‌نامی</span>
-              <UserGroupIcon className="h-6 w-6" />
+          <ArtmanCard tone="ivory" className="min-w-0 p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[var(--artman-ink-muted)]">
+                کاربران ثبت‌نامی
+              </span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--artman-sand-soft)] text-[var(--artman-forest)]">
+                <UserGroupIcon className="h-5 w-5" aria-hidden="true" />
+              </span>
             </div>
-            <div className="mt-3 text-2xl font-bold text-gray-900 dark:text-white">
-              {loading ? "..." : (stats?.totalUsers ?? 0).toLocaleString("fa-IR")}
+            <div className="artman-tabular mt-3 text-xl font-bold text-[var(--artman-ink)] sm:text-2xl">
+              {loading ? "—" : formatFaNumber(stats?.totalUsers ?? 0)}
             </div>
-            <div className="mt-1 text-[11px] text-gray-400">
+            <div className="mt-1 text-[11px] text-[var(--artman-ink-muted)]">
               مشتریان ثبت شده
             </div>
+          </ArtmanCard>
+        </section>
+
+        {/* Navigation Cards Grid */}
+        <section aria-label="بخش‌های مدیریت" className="mb-8 sm:mb-10">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-[var(--artman-ink)]">
+              بخش‌های مدیریت
+            </h2>
+            <span className="text-xs text-[var(--artman-ink-muted)]">
+              دسترسی سریع به عملیات روزانه
+            </span>
           </div>
-        </div>
 
-        {/* Action Navigation Cards */}
-        <div className="mb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {adminNavCards.map((card) => (
-            <Link
-              key={card.href}
-              href={card.href}
-              className={`group flex flex-col justify-between rounded-2xl border bg-gradient-to-b p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg dark:bg-gray-900 ${card.gradient}`}
-            >
-              <div>
-                <div className="mb-4 inline-flex rounded-xl bg-white/10 p-2.5 backdrop-blur-md">
-                  {card.icon}
-                </div>
-                <h3 className="text-base font-bold text-gray-900 dark:text-white group-hover:text-cyan-400 transition-colors">
-                  {card.title}
-                </h3>
-                <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                  {card.description}
-                </p>
-              </div>
-              <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-cyan-600 dark:text-cyan-400">
-                <span>ورود به بخش</span>
-                <span className="transition-transform group-hover:-translate-x-1">←</span>
-              </div>
-            </Link>
-          ))}
-        </div>
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {adminNavCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <Link
+                  key={card.href}
+                  href={card.href}
+                  className={`group flex min-h-[144px] min-w-0 flex-col justify-between rounded-[18px] border p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--artman-shadow-card)] ${
+                    card.highlight
+                      ? "border-[var(--artman-forest-border)] bg-[var(--artman-forest-soft)]/60 hover:border-[var(--artman-forest)]"
+                      : "border-[var(--artman-sand-strong)]/80 bg-[var(--artman-ivory-elevated)] hover:border-[var(--artman-forest)]"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div
+                      className={`mb-3.5 inline-flex h-11 w-11 items-center justify-center rounded-[14px] border ${
+                        card.highlight
+                          ? "border-[var(--artman-forest-border)] bg-[var(--artman-ivory-elevated)] text-[var(--artman-forest)]"
+                          : "border-[var(--artman-sand)] bg-[var(--artman-sand-soft)] text-[var(--artman-forest)]"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="text-base font-bold text-[var(--artman-ink)] transition-colors group-hover:text-[var(--artman-forest)]">
+                      {card.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-6 text-[var(--artman-ink-muted)]">
+                      {card.description}
+                    </p>
+                  </div>
 
-        {/* Recent Activities Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--artman-forest)]">
+                    <span>ورود به بخش</span>
+                    <ArrowLeftIcon
+                      className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Recent Activities */}
+        <section
+          aria-label="فعالیت‌های اخیر"
+          className="grid grid-cols-1 gap-5 lg:grid-cols-2"
+        >
           {/* Recent Orders */}
-          <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800 mb-4">
-              <div className="flex items-center gap-2">
-                <ClockIcon className="h-5 w-5 text-blue-500" />
-                <h3 className="font-bold text-sm text-gray-900 dark:text-white">
+          <ArtmanCard tone="ivory" className="min-w-0">
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--artman-sand)] pb-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <ClockIcon
+                  className="h-5 w-5 shrink-0 text-[var(--artman-forest)]"
+                  aria-hidden="true"
+                />
+                <h2 className="truncate text-sm font-bold text-[var(--artman-ink)]">
                   آخرین سفارشات
-                </h3>
+                </h2>
               </div>
               <Link
                 href="/admin/orders"
-                className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
+                className="inline-flex min-h-[36px] shrink-0 items-center text-xs font-semibold text-[var(--artman-forest)] hover:underline underline-offset-4"
               >
                 مشاهده همه
               </Link>
@@ -251,44 +398,53 @@ export default function AdminPage() {
             {loading ? (
               <LoadingSkeleton type="line" count={4} />
             ) : activities?.recentOrders?.length ? (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {activities.recentOrders.map((ord) => (
-                  <div
+                  <Link
                     key={ord.id}
-                    className="flex items-center justify-between rounded-xl bg-gray-50 p-3 text-xs dark:bg-gray-800/50"
+                    href="/admin/orders"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--artman-sand)] bg-[var(--artman-sand-soft)]/70 p-3 text-xs transition-colors hover:border-[var(--artman-forest-border)] hover:bg-[var(--artman-forest-soft)]/40"
                   >
-                    <div>
-                      <div className="font-semibold text-gray-900 dark:text-white">
-                        {ord.customerName}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="artman-tabular font-semibold text-[var(--artman-forest)]">
+                          #{formatFaNumber(ord.id)}
+                        </span>
+                        <span className="truncate font-semibold text-[var(--artman-ink)]">
+                          {ord.customerName}
+                        </span>
                       </div>
-                      <div className="text-gray-400 mt-0.5">
+                      <div className="artman-tabular mt-1 text-[var(--artman-ink-muted)]">
                         {new Date(ord.createdAt).toLocaleDateString("fa-IR")} ·{" "}
-                        {ord.total.toLocaleString("fa-IR")} تومان
+                        {formatToman(ord.total)}
                       </div>
                     </div>
                     <StatusBadge status={ord.status} size="sm" />
-                  </div>
+                  </Link>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-gray-400 text-center py-6">
+              <p className="py-8 text-center text-xs text-[var(--artman-ink-muted)]">
                 هنوز سفارشی ثبت نشده است.
               </p>
             )}
-          </div>
+          </ArtmanCard>
 
           {/* Recent Registered Users */}
-          <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800 mb-4">
-              <div className="flex items-center gap-2">
-                <ArrowTrendingUpIcon className="h-5 w-5 text-emerald-500" />
-                <h3 className="font-bold text-sm text-gray-900 dark:text-white">
+          <ArtmanCard tone="ivory" className="min-w-0">
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-[var(--artman-sand)] pb-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <ArrowTrendingUpIcon
+                  className="h-5 w-5 shrink-0 text-[var(--artman-forest)]"
+                  aria-hidden="true"
+                />
+                <h2 className="truncate text-sm font-bold text-[var(--artman-ink)]">
                   کاربران جدید
-                </h3>
+                </h2>
               </div>
               <Link
                 href="/admin/users"
-                className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
+                className="inline-flex min-h-[36px] shrink-0 items-center text-xs font-semibold text-[var(--artman-forest)] hover:underline underline-offset-4"
               >
                 مشاهده همه
               </Link>
@@ -297,38 +453,52 @@ export default function AdminPage() {
             {loading ? (
               <LoadingSkeleton type="line" count={4} />
             ) : activities?.recentUsers?.length ? (
-              <div className="space-y-3">
-                {activities.recentUsers.map((u) => (
-                  <div
-                    key={u.id}
-                    className="flex items-center justify-between rounded-xl bg-gray-50 p-3 text-xs dark:bg-gray-800/50"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-600 font-bold text-[11px] text-white">
-                        {(u.firstName || "ک").slice(0, 1)}
-                      </div>
-                      <div>
-                        <div className="font-semibold text-gray-900 dark:text-white">
-                          {[u.firstName, u.lastName].filter(Boolean).join(" ") || "کاربر ناشناس"}
+              <div className="space-y-2.5">
+                {activities.recentUsers.map((u) => {
+                  const contact =
+                    u.authPhone ||
+                    u.authEmail ||
+                    (u.username ? `@${u.username}` : null);
+                  const displayName =
+                    [u.firstName, u.lastName].filter(Boolean).join(" ") ||
+                    "کاربر ناشناس";
+                  return (
+                    <div
+                      key={u.id}
+                      className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--artman-sand)] bg-[var(--artman-sand-soft)]/70 p-3 text-xs"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--artman-forest)] text-xs font-bold text-[#FCFAF4]">
+                          {(u.firstName || "ک").slice(0, 1)}
                         </div>
-                        <div className="text-gray-400 mt-0.5">
-                          {u.username ? `@${u.username}` : "عضو تلگرام"}
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate font-semibold text-[var(--artman-ink)]">
+                            {displayName}
+                          </div>
+                          <div
+                            className={`mt-0.5 break-all text-[var(--artman-ink-muted)] ${
+                              contact ? "artman-ltr artman-tabular" : ""
+                            }`}
+                            dir={contact ? "ltr" : undefined}
+                          >
+                            {contact || "کاربر قدیمی"}
+                          </div>
                         </div>
                       </div>
+                      <span className="artman-tabular shrink-0 text-[11px] text-[var(--artman-ink-muted)]">
+                        {new Date(u.createdAt).toLocaleDateString("fa-IR")}
+                      </span>
                     </div>
-                    <span className="text-[11px] text-gray-400">
-                      {new Date(u.createdAt).toLocaleDateString("fa-IR")}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
-              <p className="text-xs text-gray-400 text-center py-6">
+              <p className="py-8 text-center text-xs text-[var(--artman-ink-muted)]">
                 هنوز کاربری ثبت نشده است.
               </p>
             )}
-          </div>
-        </div>
+          </ArtmanCard>
+        </section>
       </div>
     </div>
   );

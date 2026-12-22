@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getFreshSession } from "@/lib/auth-server";
 
 async function requireSessionAuth(): Promise<number | null> {
-  const session = await getSession();
+  const session = await getFreshSession();
 
   if (session && typeof session.userId === "number") {
     return session.userId;

@@ -213,7 +213,7 @@ export default function AdminSettingsPage() {
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  آیدی ربات تلگرام
+                  آیدی ربات تلگرام (اعلان اختیاری)
                 </label>
                 <input
                   type="text"
@@ -235,27 +235,30 @@ export default function AdminSettingsPage() {
             </div>
 
             <div className="space-y-4">
-              <div className="flex items-center justify-between py-2">
+              <div className="flex items-center justify-between gap-3 py-2">
                 <div>
                   <div className="text-sm font-semibold text-gray-900 dark:text-white">
-                    ارسال اعلان سفارش به ربات تلگرام
+                    ارسال اعلان اختیاری سفارش به ربات تلگرام
                   </div>
                   <div className="text-xs text-gray-500 dark:text-[#afb1b8]">
-                    هنگام ثبت سفارش جدید پیامی به ربات ادمین ارسال می‌شود.
+                    اعلان‌های تلگرام فقط هشدارهای خارجی اختیاری هستند؛ ثبت سفارش
+                    و فرآیند خرید هرگز به تلگرام وابسته نیست.
                   </div>
                 </div>
                 <input
                   type="checkbox"
                   checked={orderNotifications}
                   onChange={(e) => setOrderNotifications(e.target.checked)}
-                  className="h-5 w-5 accent-lime-400"
+                  className="h-5 w-5 shrink-0 accent-lime-400"
                 />
               </div>
 
-              <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+              <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
                 <ShieldCheckIcon className="h-5 w-5 shrink-0" />
                 <span>
-                  توکن و سکرت‌های تلگرام به‌صورت امن در متغیرهای محیطی (.env) نگهداری می‌شوند.
+                  توکن اعلان تلگرام و تنظیمات ارائه‌دهندگان پیامک و ایمیل (OTP)
+                  به‌صورت امن فقط در متغیرهای محیطی سرور (.env) مدیریت می‌شوند و
+                  در مرورگر یا پایگاه داده ذخیره نمی‌شوند.
                 </span>
               </div>
             </div>

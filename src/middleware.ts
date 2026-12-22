@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { verifySession } from "@/lib/session";
-
-const SESSION_COOKIE_NAME = "telegram_session";
+import {
+  LEGACY_SESSION_COOKIE_NAME,
+  SESSION_COOKIE_NAME,
+  verifySession,
+} from "@/lib/session";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -13,11 +15,14 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/api/admin")
   ) {
     try {
-      const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+      const primaryToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+      const legacyToken =
+        process.env.LEGACY_TELEGRAM_AUTH_ENABLED === "true"
+          ? request.cookies.get(LEGACY_SESSION_COOKIE_NAME)?.value
+          : undefined;
+      const token = primaryToken || legacyToken;
 
       if (!token) {
-        console.warn(`❌ Unauthorized ${pathname} - missing session cookie`);
-
         return new NextResponse(
           JSON.stringify({
             success: false,
@@ -33,8 +38,6 @@ export async function middleware(request: NextRequest) {
       const session = await verifySession(token);
 
       if (!session || typeof session.userId !== "number") {
-        console.warn(`❌ Unauthorized ${pathname} - invalid session`);
-
         return new NextResponse(
           JSON.stringify({
             success: false,
@@ -52,6 +55,10 @@ export async function middleware(request: NextRequest) {
       requestHeaders.set(
         "x-session-is-admin",
         session.isAdmin ? "true" : "false",
+      );
+      requestHeaders.set(
+        "x-session-role",
+        session.role ?? (session.isAdmin ? "ADMIN" : "CUSTOMER"),
       );
 
       if (session.username) {

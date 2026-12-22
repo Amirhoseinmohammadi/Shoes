@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { getSession } from "@/lib/session";
+import { getFreshSession } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import {
   errorResponse,
@@ -9,7 +9,7 @@ import {
 } from "@/lib/apiResponse";
 
 export async function POST(request: Request) {
-  const session = await getSession();
+  const session = await getFreshSession();
   if (!session) return unauthorizedResponse();
   if (!session.isAdmin) return errorResponse("دسترسی مدیر لازم است", 403);
   const body = await request.json().catch(() => null);

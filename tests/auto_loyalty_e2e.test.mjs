@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import net from "node:net";
-import { mkdtempSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { execFileSync, spawn } from "node:child_process";
 import { createRequire } from "node:module";
 
@@ -34,29 +35,14 @@ function getFreePort() {
   });
 }
 
-function buildTelegramInitData(userObj, botToken) {
-  const authDate = String(Math.floor(Date.now() / 1000));
-  const userJson = JSON.stringify(userObj);
-  const fields = {
-    auth_date: authDate,
-    query_id: "AAHdF6IQAAAAAN0XohDhrOrc",
-    user: userJson,
-  };
-  const dataCheckString = Object.keys(fields)
-    .sort()
-    .map((k) => `${k}=${fields[k]}`)
-    .join("\n");
-  const secretKey = crypto
-    .createHmac("sha256", Buffer.from("WebAppData"))
-    .update(botToken)
-    .digest();
-  const hash = crypto
-    .createHmac("sha256", secretKey)
-    .update(dataCheckString, "utf8")
-    .digest("hex");
-
-  const params = new URLSearchParams({ ...fields, hash });
-  return params.toString();
+function readLatestOtp(outboxFile, channel, identifier) {
+  if (!existsSync(outboxFile)) return null;
+  const lines = readFileSync(outboxFile, "utf8").trim().split("\n").filter(Boolean);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const rec = JSON.parse(lines[i]);
+    if (rec.channel === channel && rec.identifier === identifier) return rec;
+  }
+  return null;
 }
 
 function extractSessionToken(res) {
@@ -65,10 +51,10 @@ function extractSessionToken(res) {
       ? res.headers.getSetCookie()
       : [res.headers.get("set-cookie")].filter(Boolean);
   for (const header of setCookies) {
-    const m = header.match(/telegram_session=([^;]+)/);
+    const m = header.match(/app_session=([^;]+)/);
     if (m && m[1]) return m[1];
   }
-  throw new Error("Missing telegram_session Set-Cookie header");
+  throw new Error("Missing app_session Set-Cookie header");
 }
 
 class ChromeCDP {
@@ -232,15 +218,15 @@ class ChromeCDP {
   async setSessionCookie(tokenValue) {
     await this.send("Network.clearBrowserCookies");
     const res = await this.send("Network.setCookie", {
-      name: "telegram_session",
+      name: "app_session",
       value: tokenValue,
       domain: "127.0.0.1",
       path: "/",
       httpOnly: true,
       secure: false,
-      sameSite: "Strict",
+      sameSite: "Lax",
     });
-    assert.equal(res.success, true, "Failed to set telegram_session cookie");
+    assert.equal(res.success, true, "Failed to set app_session cookie");
   }
 
   async goto(url) {
@@ -323,9 +309,10 @@ test("auto loyalty discount rules & coupons E2E (API + DB + Chrome CDP 360px)", 
 
   const pgPort = await getFreePort();
   const appPort = await getFreePort();
-  const botToken = "test-bot-token-auto-loyalty-e2e";
-  const sessionSecret = "test-session-secret-auto-loyalty-e2e";
-  const adminTelegramId = "999888777";
+  const sessionSecret = crypto.randomBytes(24).toString("hex");
+  const outboxDir = mkdtempSync("/tmp/shoes-auto-loyalty-otp-");
+  const outboxFile = path.join(outboxDir, "otps.jsonl");
+  writeFileSync(outboxFile, "", { encoding: "utf8", mode: 0o600 });
 
   try {
     let dbUrl = process.env.TEST_DATABASE_URL;
@@ -348,10 +335,15 @@ test("auto loyalty discount rules & coupons E2E (API + DB + Chrome CDP 360px)", 
     const appEnv = {
       ...process.env,
       DATABASE_URL: dbUrl,
-      TELEGRAM_BOT_TOKEN: botToken,
       SESSION_SECRET: sessionSecret,
-      ADMIN_TELEGRAM_ID: adminTelegramId,
-      NEXT_PUBLIC_ADMIN_USER_ID: adminTelegramId,
+      SESSION_COOKIE_SECURE: "false",
+      NEXT_PUBLIC_APP_URL: `http://127.0.0.1:${appPort}`,
+      OTP_SMS_PROVIDER: "mock",
+      OTP_EMAIL_PROVIDER: "mock",
+      OTP_ALLOW_TEST_OUTBOX: "1",
+      OTP_TEST_OUTBOX_FILE: outboxFile,
+      OTP_REAL_SEND_ENABLED: "false",
+      LEGACY_TELEGRAM_AUTH_ENABLED: "false",
       NODE_ENV: "production",
     };
 
@@ -362,6 +354,17 @@ test("auto loyalty discount rules & coupons E2E (API + DB + Chrome CDP 360px)", 
 
     const { PrismaClient } = require("@prisma/client");
     prisma = new PrismaClient({ datasources: { db: { url: dbUrl } } });
+
+    // Seed standalone ADMIN account (no Telegram dependency)
+    await prisma.user.create({
+      data: {
+        authPhone: "09120000099",
+        phoneVerifiedAt: new Date(),
+        firstName: "مدیر",
+        lastName: "اصلی",
+        role: "ADMIN",
+      },
+    });
 
     server = spawn(
       "node",
@@ -381,7 +384,7 @@ test("auto loyalty discount rules & coupons E2E (API + DB + Chrome CDP 360px)", 
     let serverReady = false;
     for (let i = 0; i < 60; i++) {
       try {
-        const res = await fetch(`${base}/products`);
+        const res = await fetch(`${base}/auth/config`);
         if (res.ok) {
           serverReady = true;
           break;
@@ -393,29 +396,58 @@ test("auto loyalty discount rules & coupons E2E (API + DB + Chrome CDP 360px)", 
 
     browser = await ChromeCDP.launch({ width: 360, height: 800 });
 
+    const phoneMap = new Map([
+      [999888777, "09120000099"],
+      [111222333, "09123456789"],
+      [444555666, "09121112233"],
+      [777888111, "09122223344"],
+      [222333444, "09123334455"],
+      [555666777, "09124445566"],
+    ]);
+
     async function loginUser(tgUser) {
-      const initData = buildTelegramInitData(tgUser, botToken);
-      const res = await fetch(`${base}/validate-init`, {
+      const phone = phoneMap.get(Number(tgUser.id));
+      assert.ok(phone, `No mapped phone for test user ${tgUser.id}`);
+      const reqRes = await fetch(`${base}/auth/otp/request`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ initData }),
+        body: JSON.stringify({ channel: "PHONE", identifier: phone, purpose: "LOGIN" }),
       });
-      assert.equal(res.status, 200);
+      assert.equal(reqRes.status, 200, `OTP request failed for ${phone}`);
+      let rec = null;
+      for (let i = 0; i < 20; i++) {
+        rec = readLatestOtp(outboxFile, "PHONE", phone);
+        if (rec?.code) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      assert.ok(rec?.code, `OTP not found in outbox for ${phone}`);
+      const res = await fetch(`${base}/auth/otp/verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          channel: "PHONE",
+          identifier: phone,
+          purpose: "LOGIN",
+          code: rec.code,
+        }),
+      });
+      assert.equal(res.status, 200, `OTP verify failed for ${phone}`);
       const json = await res.json();
+      const user = json.user ?? json.data?.user;
       const token = extractSessionToken(res);
       return {
-        user: json.user,
+        user,
         token,
-        cookieHeader: `telegram_session=${token}`,
+        cookieHeader: `app_session=${token}`,
         headers: {
           "content-type": "application/json",
-          cookie: `telegram_session=${token}`,
+          cookie: `app_session=${token}`,
         },
       };
     }
 
     const admin = await loginUser({
-      id: Number(adminTelegramId),
+      id: 999888777,
       first_name: "مدیر",
       last_name: "اصلی",
       username: "shop_admin",
@@ -804,7 +836,8 @@ test("auto loyalty discount rules & coupons E2E (API + DB + Chrome CDP 360px)", 
         assert.equal(profRes.status, 200);
         const profJson = await profRes.json();
         assert.equal(profJson.profile.id, cust1.user.id);
-        assert.equal(profJson.profile.telegramId, cust1.user.telegramId);
+        assert.equal(profJson.profile.authPhone, cust1.user.authPhone);
+        assert.equal(profJson.profile.telegramId, null);
         assert.equal(profJson.profile.successfulOrdersCount, 2);
         assert.equal(profJson.loyalty.ordersRemaining, 1);
         assert.equal(profJson.loyalty.reachedHighestTier, false);
@@ -812,7 +845,7 @@ test("auto loyalty discount rules & coupons E2E (API + DB + Chrome CDP 360px)", 
         assert.equal(profJson.loyaltyCoupons.length, 0);
         // Ensure no leakage of cust2 details
         const serialized = JSON.stringify(profJson);
-        assert.equal(serialized.includes(cust2.user.telegramId), false);
+        assert.equal(serialized.includes(cust2.user.authPhone), false);
         assert.equal(serialized.includes("ali_test"), false);
 
         // Open /profile in Chrome 360px
@@ -1360,5 +1393,6 @@ test("auto loyalty discount rules & coupons E2E (API + DB + Chrome CDP 360px)", 
     await prisma?.$disconnect().catch(() => {});
     await pg?.stop().catch(() => {});
     if (tempDbDir) rmSync(tempDbDir, { recursive: true, force: true });
+    if (outboxDir) rmSync(outboxDir, { recursive: true, force: true });
   }
 });

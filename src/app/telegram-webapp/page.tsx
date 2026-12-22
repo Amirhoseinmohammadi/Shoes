@@ -1,113 +1,88 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect } from "react";
-import Script from "next/script";
+import { useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api-client";
-import { AuthUser } from "@/types/auth";
+import { useAuth } from "@/contexts/AuthContext";
 
+/**
+ * مسیر اختیاری مهاجرت کاربران قدیمی تلگرام.
+ * تنها زمانی فعال است که LEGACY_TELEGRAM_AUTH_ENABLED=true باشد.
+ */
 export default function TelegramWebApp() {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+  const { setAuthenticatedUser } = useAuth();
+  const [status, setStatus] = useState<"loading" | "disabled" | "missing" | "done" | "error">("loading");
+  const [message, setMessage] = useState("در حال بررسی امکان انتقال نشست قدیمی...");
 
   useEffect(() => {
-    const initTelegram = async () => {
+    const run = async () => {
       try {
-        const tg = (window as any).Telegram?.WebApp;
-        if (!tg) {
-          console.warn("⚠️ Telegram WebApp not found.");
-          setLoading(false);
+        const cfg = await fetch("/api/auth/config").then((r) => r.json()).catch(() => null);
+        if (!cfg?.legacyTelegramEnabled) {
+          setStatus("disabled");
+          setMessage("ورود مستقیم از تلگرام غیرفعال شده است. لطفاً با شماره موبایل یا ایمیل وارد شوید.");
           return;
         }
 
-        
-        tg.ready();
-        tg.expand();
-        tg.enableClosingConfirmation(false);
-
-        const initData = tg?.initDataUnsafe || tg?.initData;
-        
-
-        if (initData && Object.keys(initData).length > 0) {
-          await validateUser(tg.initData);
-        } else {
-          console.warn("⚠️ No initData found, skipping validation.");
+        const tg = (window as unknown as { Telegram?: { WebApp?: { initData?: string; ready?: () => void; expand?: () => void } } }).Telegram?.WebApp;
+        if (!tg?.initData) {
+          setStatus("missing");
+          setMessage("اطلاعات نشست تلگرام در دسترس نیست. لطفاً از طریق ورود وب با موبایل یا ایمیل ادامه دهید.");
+          return;
         }
-      } catch (error) {
-        console.error("❌ Telegram initialization error:", error);
-      } finally {
-        setLoading(false);
+
+        tg.ready?.();
+        tg.expand?.();
+
+        const response = await apiClient.telegram.validateInit(tg.initData);
+        if (response.success && response.user) {
+          setAuthenticatedUser(response.user);
+          setStatus("done");
+          setMessage("نشست قدیمی شما با موفقیت بازیابی شد. اکنون می‌توانید شماره موبایل یا ایمیل خود را در پروفایل متصل کنید.");
+        } else {
+          setStatus("error");
+          setMessage("اعتبارسنجی نشست تلگرام ناموفق بود.");
+        }
+      } catch {
+        setStatus("error");
+        setMessage("ورود از طریق تلگرام در دسترس نیست. لطفاً از صفحه ورود استفاده کنید.");
       }
     };
 
-    initTelegram();
-  }, []);
-
-  const validateUser = async (initData: string) => {
-    try {
-      setLoading(true);
-      const response = await apiClient.telegram.validateInit(initData);
-      
-
-      if (response.success && response.user) {
-        setUser(response.user);
-        localStorage.setItem(
-          "telegramUser",
-          JSON.stringify(response.user),
-        );
-      } else {
-        console.warn("🚫 Invalid initData", response);
-      }
-    } catch (error) {
-      console.error("❌ Error validating Telegram user:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCheckout = () => {
-    const tg = (window as any).Telegram?.WebApp;
-    if (tg) {
-      tg.sendData(JSON.stringify({ action: "checkout" }));
-      
-    }
-  };
+    run();
+  }, [setAuthenticatedUser]);
 
   return (
-    <>
-      <Script
-        src="https://telegram.org/js/telegram-web-app.js"
-        strategy="beforeInteractive"
-      />
-      <main style={{ padding: 16 }}>
-        <h1>🛍 فروشگاه تلگرام</h1>
+    <main dir="rtl" className="flex min-h-[70vh] items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm dark:border-[#34363a] dark:bg-[#1c1e21]">
+        <h1 className="mb-3 text-lg font-bold text-gray-900 dark:text-white">
+          انتقال حساب قدیمی تلگرام
+        </h1>
+        <p className="mb-5 text-sm leading-relaxed text-gray-600 dark:text-[#afb1b8]">
+          {message}
+        </p>
 
-        {loading && <p>در حال شناسایی کاربر...</p>}
-        {!loading && !user && <p>❌ خطا در شناسایی کاربر تلگرام</p>}
-
-        {user && (
-          <div>
-            <p>
-              خوش اومدی، <b>{user.first_name}</b>
-              {user.username && ` (@${user.username})`}
-            </p>
-
-            <button
-              onClick={handleCheckout}
-              style={{
-                padding: "10px 20px",
-                backgroundColor: "#0088cc",
-                color: "white",
-                border: "none",
-                borderRadius: "8px",
-                cursor: "pointer",
-                marginTop: "10px",
-              }}
-            >
-              ارسال سبد خرید
-            </button>
-          </div>
+        {status === "done" ? (
+          <button
+            type="button"
+            onClick={() => router.push("/profile")}
+            className="w-full rounded-xl bg-[#c4fa62] px-5 py-3 text-sm font-bold text-[#111111]"
+          >
+            رفتن به پروفایل برای اتصال موبایل یا ایمیل
+          </button>
+        ) : status === "loading" ? (
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-4 border-lime-400 border-t-transparent" />
+        ) : (
+          <Link
+            href="/login"
+            className="inline-block w-full rounded-xl bg-[#c4fa62] px-5 py-3 text-sm font-bold text-[#111111]"
+          >
+            رفتن به صفحه ورود / ثبت‌نام
+          </Link>
         )}
-      </main>
-    </>
+      </div>
+    </main>
   );
 }

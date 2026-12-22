@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
 import { userService } from "@/services/user.service";
-import { getSession } from "@/lib/session";
+import { getFreshSession } from "@/lib/auth-server";
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session?.isAdmin) {
-    return unauthorizedResponse();
-    }
+    const session = await getFreshSession();
+    if (!session) return unauthorizedResponse();
+    if (!session.isAdmin) return errorResponse("دسترسی مدیر لازم است", 403);
 
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search") || undefined;

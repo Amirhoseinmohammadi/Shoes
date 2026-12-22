@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import RootLayoutClient from "./layout.client";
 import "@/styles/index.css";
+import "@/styles/artman.css";
 import FontLoader from "@/components/FontLoader.client";
 
 // ✅ SEO Metadata (بدون تغییر)
@@ -47,8 +47,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#1f2937" },
+    { media: "(prefers-color-scheme: light)", color: "#FCFAF4" },
+    { media: "(prefers-color-scheme: dark)", color: "#FCFAF4" },
   ],
 };
 
@@ -79,7 +79,6 @@ export default function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
-        <link rel="dns-prefetch" href="https://api.telegram.org" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
         <link
           rel="preconnect"
@@ -92,27 +91,12 @@ export default function RootLayout({
         <noscript>
           <link href={SHABNAM_FONT_CSS_URL} rel="stylesheet" />
         </noscript>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                const theme = localStorage.getItem('theme') || 
-                              (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                if (theme === 'dark') document.documentElement.classList.add('dark');
-              } catch (e) {}
-            `,
-          }}
-        />
       </head>
-      <body className="font-shabnam bg-white antialiased transition-colors dark:bg-gray-900">
+      <body className="font-shabnam artman-surface bg-[var(--artman-ivory)] text-[var(--artman-ink)] antialiased">
         <a href="#main-content" className="sr-only focus:not-sr-only">
           رفتن به محتوای اصلی
         </a>
         <RootLayoutClient>{children}</RootLayoutClient>
-        <Script
-          src="https://telegram.org/js/telegram-web-app.js"
-          strategy="beforeInteractive"
-        />
       </body>
     </html>
   );

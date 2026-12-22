@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getActorLabel, getFreshSession } from "@/lib/auth-server";
 import {
   successResponse,
   errorResponse,
@@ -39,6 +40,11 @@ const userAdminInclude = {
 
 function mapUserForAdmin<
   T extends {
+    telegramId: string | null;
+    authPhone: string | null;
+    phoneVerifiedAt: Date | null;
+    authEmail: string | null;
+    emailVerifiedAt: Date | null;
     loyaltyCoupons?: Array<{
       id: number;
       code: string;
@@ -57,8 +63,22 @@ function mapUserForAdmin<
     }>;
   },
 >(user: T) {
+  const hasVerifiedContact = Boolean(
+    (user.authPhone && user.phoneVerifiedAt) ||
+      (user.authEmail && user.emailVerifiedAt),
+  );
+  const isLegacyAccount = Boolean(user.telegramId);
+  const migrationStatus = isLegacyAccount
+    ? hasVerifiedContact
+      ? "MIGRATED"
+      : "LEGACY_PENDING"
+    : "WEB_ONLY";
+
   return {
     ...user,
+    isLegacyAccount,
+    hasVerifiedContact,
+    migrationStatus,
     loyaltyCoupons: (user.loyaltyCoupons ?? []).map((c) => ({
       id: c.id,
       code: c.code,
@@ -75,7 +95,7 @@ function mapUserForAdmin<
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession();
+    const session = await getFreshSession();
     if (!session) {
       return unauthorizedResponse();
     }
@@ -85,18 +105,45 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search")?.trim() || undefined;
+    const migrationFilter = searchParams.get("migrationStatus")?.trim() || "ALL";
+
+    const conditions: Prisma.UserWhereInput[] = [];
+    if (search) {
+      conditions.push({
+        OR: [
+          { firstName: { contains: search, mode: "insensitive" } },
+          { lastName: { contains: search, mode: "insensitive" } },
+          { username: { contains: search, mode: "insensitive" } },
+          { phone: { contains: search, mode: "insensitive" } },
+          { authPhone: { contains: search, mode: "insensitive" } },
+          { authEmail: { contains: search, mode: "insensitive" } },
+          { telegramId: { contains: search, mode: "insensitive" } },
+        ],
+      });
+    }
+
+    if (migrationFilter === "LEGACY_PENDING") {
+      conditions.push({
+        telegramId: { not: null },
+        AND: [
+          { OR: [{ authPhone: null }, { phoneVerifiedAt: null }] },
+          { OR: [{ authEmail: null }, { emailVerifiedAt: null }] },
+        ],
+      });
+    } else if (migrationFilter === "MIGRATED") {
+      conditions.push({
+        telegramId: { not: null },
+        OR: [
+          { AND: [{ authPhone: { not: null } }, { phoneVerifiedAt: { not: null } }] },
+          { AND: [{ authEmail: { not: null } }, { emailVerifiedAt: { not: null } }] },
+        ],
+      });
+    } else if (migrationFilter === "WEB_ONLY") {
+      conditions.push({ telegramId: null });
+    }
 
     const users = await prisma.user.findMany({
-      where: search
-        ? {
-            OR: [
-              { firstName: { contains: search, mode: "insensitive" } },
-              { lastName: { contains: search, mode: "insensitive" } },
-              { username: { contains: search, mode: "insensitive" } },
-              { phone: { contains: search, mode: "insensitive" } },
-            ],
-          }
-        : undefined,
+      where: conditions.length ? { AND: conditions } : undefined,
       include: userAdminInclude,
       orderBy: { createdAt: "desc" },
       take: 100,
@@ -111,7 +158,7 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const session = await getSession();
+    const session = await getFreshSession();
     if (!session) {
       return unauthorizedResponse();
     }
@@ -147,7 +194,7 @@ export async function PATCH(req: NextRequest) {
       return errorResponse("تغییر دستی سقف اعتبار نیازمند ثبت دلیل است", 400);
     }
 
-    const actor = session.username ? `ادمین (@${session.username})` : "ادمین";
+    const actor = getActorLabel(session);
 
     const updated = await prisma.$transaction(async (tx) => {
       const existing = await tx.user.findUnique({ where: { id: userId } });
