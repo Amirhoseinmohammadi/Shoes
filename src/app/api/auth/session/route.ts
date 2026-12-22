@@ -1,24 +1,18 @@
 import { NextResponse } from "next/server";
-import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
-import { getSession } from "@/lib/session";
+import { errorResponse, successResponse } from "@/lib/apiResponse";
+import { getFreshSession } from "@/lib/auth-server";
 
 export async function GET() {
   try {
-    const session = await getSession();
+    const session = await getFreshSession();
 
-    if (!session || typeof session.userId !== "number") {
-    return errorResponse("No active session", 401);
+    if (!session) {
+      return errorResponse("No active session", 401);
     }
 
-    return successResponse({ user: {
-        id: session.userId,
-        first_name: session.firstName ?? null,
-        last_name: session.lastName ?? null,
-        username: session.username ?? null,
-        isAdmin: session.isAdmin ?? false,
-      }, });
+    return successResponse({ user: session.user });
   } catch (error) {
-    console.error("❌ GET /api/auth/session error:", error);
+    console.error("❌ GET /api/auth/session error:", error instanceof Error ? error.message : "unknown");
     return errorResponse("Failed to read session", 500);
   }
 }
@@ -32,3 +26,5 @@ export async function POST() {
     { status: 405 },
   );
 }
+
+export const dynamic = "force-dynamic";

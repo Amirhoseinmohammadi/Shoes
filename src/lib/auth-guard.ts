@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { getFreshSession } from "@/lib/auth-server";
 
 export interface AuthenticatedRequest extends NextRequest {
   userId?: number;
@@ -10,23 +11,19 @@ export async function requireAuth(
   request: NextRequest,
   requireAdmin: boolean = false,
 ): Promise<AuthenticatedRequest | null> {
-  const userId = request.headers.get("x-session-user-id");
-  const isAdmin = request.headers.get("x-session-is-admin") === "true";
-  const username = request.headers.get("x-session-username") || undefined;
+  const session = await getFreshSession();
 
-  if (!userId) {
-    console.warn("❌ Unauthorized: missing user id");
+  if (!session) {
     return null;
   }
 
-  if (requireAdmin && !isAdmin) {
-    console.warn(`❌ Forbidden: user ${userId} is not admin`);
+  if (requireAdmin && !session.isAdmin) {
     return null;
   }
 
-  (request as AuthenticatedRequest).userId = Number(userId);
-  (request as AuthenticatedRequest).isAdmin = isAdmin;
-  (request as AuthenticatedRequest).username = username;
+  (request as AuthenticatedRequest).userId = session.userId;
+  (request as AuthenticatedRequest).isAdmin = session.isAdmin;
+  (request as AuthenticatedRequest).username = session.username;
 
   return request as AuthenticatedRequest;
 }

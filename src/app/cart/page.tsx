@@ -1,11 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart, CartItem } from "@/contexts/CartContext";
 import { useToast } from "@/contexts/ToastContext";
-import Image from "next/image";
-import Link from "next/link";
 import CheckoutModal, { summarizeCartons } from "@/components/CheckoutModal";
+import {
+  ArtmanBadge,
+  ArtmanButton,
+  ArtmanCard,
+  ArtmanEmptyState,
+  ProductImage,
+  SizeMixTable,
+  formatFaNumber,
+  formatMillionsLabel,
+  formatToman,
+} from "@/components/artman/ui";
 
 const calculateTotal = (items: CartItem[]) =>
   items.reduce((total, item) => {
@@ -32,116 +44,134 @@ const CartItemCard = ({
     !item.isPresale &&
     typeof item.stock === "number" &&
     itemQuantity >= item.stock;
-  const pairsCount = item.pairSizes?.length
-    ? item.pairSizes.length * itemQuantity
+  const hasPairSizes =
+    Array.isArray(item.pairSizes) && item.pairSizes.length > 0;
+  const pairsCount = hasPairSizes
+    ? item.pairSizes!.length * itemQuantity
     : null;
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-[#34363a] dark:bg-[#1c1e21]">
-      <div className="mb-4 flex gap-3 sm:gap-4">
-        <Image
-          src={item.image || "/images/default-shoe.png"}
-          alt={item.name}
-          width={80}
-          height={80}
-          className="h-20 w-20 shrink-0 rounded-xl object-cover"
-        />
+    <ArtmanCard className="space-y-3 p-3.5 sm:p-4">
+      <div className="flex items-start gap-3">
+        <div className="w-20 shrink-0">
+          <Link href={`/products/${item.productId}`} className="block">
+            <ProductImage
+              src={item.image}
+              alt={item.name}
+              aspectClass="aspect-square"
+              className="rounded-[12px]"
+            />
+          </Link>
+        </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 space-y-1.5">
           <Link
             href={`/products/${item.productId}`}
-            className="block truncate text-sm font-bold text-gray-900 hover:text-lime-600 dark:text-white dark:hover:text-[#c4fa62]"
+            className="block text-sm leading-snug font-bold break-words text-[var(--artman-ink)] transition-colors hover:text-[var(--artman-forest)]"
           >
             {item.name}
           </Link>
+
           {item.brand && (
-            <p className="mt-1 text-xs text-gray-500 dark:text-[#afb1b8]">
+            <p className="text-xs text-[var(--artman-ink-muted)]">
               برند: {item.brand}
             </p>
           )}
-          {(item.color || item.size) && (
-            <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
+
+          {(item.color || item.size || item.isPresale) && (
+            <div className="flex flex-wrap gap-1.5 text-xs">
               {item.color && (
-                <span className="rounded-md bg-gray-100 px-2 py-0.5 text-gray-700 dark:bg-[#141518] dark:text-[#fafafa]">
-                  رنگ: {item.color}
-                </span>
+                <ArtmanBadge tone="sand" label={`رنگ: ${item.color}`} className="px-2 py-0.5 text-[11px]" />
               )}
               {item.size && (
-                <span className="rounded-md bg-gray-100 px-2 py-0.5 break-words text-gray-700 dark:bg-[#141518] dark:text-[#afb1b8]">
+                <span className="rounded-full border border-[var(--artman-sand-strong)]/70 bg-[var(--artman-sand-soft)] px-2 py-0.5 text-[11px] break-words text-[var(--artman-ink-muted)]">
                   {item.size}
                 </span>
               )}
               {item.isPresale && item.presaleLeadTime && (
-                <span className="rounded-md bg-lime-100 px-2 py-0.5 text-lime-900 dark:bg-lime-300/15 dark:text-[#c4fa62]">
-                  پیش‌فروش • {item.presaleLeadTime}
-                </span>
+                <ArtmanBadge
+                  tone="forest"
+                  label={`پیش‌فروش • ${item.presaleLeadTime}`}
+                  className="px-2 py-0.5 text-[11px]"
+                />
               )}
             </div>
           )}
-          <p className="mt-1 text-xs text-gray-500 dark:text-[#afb1b8]">
-            قیمت هر کارتن: {itemPrice.toLocaleString("fa-IR")} تومان
-          </p>
-        </div>
 
-        <div className="shrink-0 text-left">
-          <p className="font-bold text-gray-900 dark:text-[#c4fa62]">
-            {itemTotal.toLocaleString("fa-IR")} تومان
-          </p>
-          <p className="text-xs text-gray-500 dark:text-[#afb1b8]">
-            {itemQuantity.toLocaleString("fa-IR")} کارتن
-            {pairsCount !== null
-              ? ` (${pairsCount.toLocaleString("fa-IR")} جفت)`
-              : ""}
+          <p className="artman-tabular text-xs text-[var(--artman-ink-muted)]">
+            هر کارتن: {formatToman(itemPrice)}
           </p>
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-gray-100 pt-3 dark:border-[#34363a]">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={loading || itemQuantity <= 1}
-            onClick={() =>
-              onUpdateQuantity(item.id, Math.max(1, itemQuantity - 1))
-            }
-            aria-label="کاهش تعداد"
-            className="h-8 w-8 rounded-lg bg-gray-100 font-bold transition hover:bg-gray-200 disabled:opacity-40 dark:bg-[#141518] dark:text-white dark:hover:bg-gray-700"
-          >
-            −
-          </button>
-          <span className="min-w-[2rem] text-center font-bold dark:text-white">
-            {itemQuantity.toLocaleString("fa-IR")}
-          </span>
-          <button
-            type="button"
-            disabled={loading || atMaxStock}
-            onClick={() => onUpdateQuantity(item.id, itemQuantity + 1)}
-            aria-label="افزایش تعداد"
-            className="h-8 w-8 rounded-lg bg-gray-100 font-bold transition hover:bg-gray-200 disabled:opacity-40 dark:bg-[#141518] dark:text-white dark:hover:bg-gray-700"
-          >
-            +
-          </button>
-          {typeof item.stock === "number" && !item.isPresale && (
-            <span className="mr-1 text-xs text-gray-400">
-              (موجودی: {item.stock.toLocaleString("fa-IR")})
+      {hasPairSizes && (
+        <SizeMixTable
+          pairSizes={item.pairSizes!}
+          capacity={item.pairSizes!.length}
+          compact
+        />
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--artman-sand)] pt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-sand-soft)] p-0.5">
+            <button
+              type="button"
+              disabled={loading || itemQuantity <= 1}
+              onClick={() =>
+                onUpdateQuantity(item.id, Math.max(1, itemQuantity - 1))
+              }
+              aria-label="کاهش تعداد"
+              className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[var(--artman-ivory-elevated)] text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand)] disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Minus className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <span className="artman-tabular min-w-[32px] text-center text-sm font-bold text-[var(--artman-ink)]">
+              {formatFaNumber(itemQuantity)}
             </span>
+            <button
+              type="button"
+              disabled={loading || atMaxStock}
+              onClick={() => onUpdateQuantity(item.id, itemQuantity + 1)}
+              aria-label="افزایش تعداد"
+              className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[var(--artman-ivory-elevated)] text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand)] disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => onRemove(item.id)}
+            aria-label={`حذف ${item.name} از سبد خرید`}
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-[12px] px-2.5 text-xs font-medium text-[var(--artman-status-danger-fg)] transition-colors hover:bg-[var(--artman-status-danger-bg)] disabled:opacity-50"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            حذف
+          </button>
+        </div>
+
+        <div className="artman-tabular text-left">
+          <p className="text-sm font-bold text-[var(--artman-forest)] sm:text-base">
+            {formatToman(itemTotal)}
+          </p>
+          <p className="text-xs text-[var(--artman-ink-muted)]">
+            {formatFaNumber(itemQuantity)} کارتن
+            {pairsCount !== null ? ` (${formatFaNumber(pairsCount)} جفت)` : ""}
+          </p>
+          {typeof item.stock === "number" && !item.isPresale && (
+            <p className="text-[11px] text-[var(--artman-ink-muted)]">
+              موجودی: {formatFaNumber(item.stock)} کارتن
+            </p>
           )}
         </div>
-
-        <button
-          type="button"
-          disabled={loading}
-          onClick={() => onRemove(item.id)}
-          className="text-sm font-medium text-red-500 transition hover:text-red-600 disabled:opacity-50"
-        >
-          حذف
-        </button>
       </div>
-    </div>
+    </ArtmanCard>
   );
 };
 
-const CartPage = () => {
+const CartPageContent = () => {
   const {
     cartItems,
     removeItem,
@@ -154,7 +184,25 @@ const CartPage = () => {
   } = useCart();
 
   const { showToast } = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [modalOpen, setModalOpen] = useState(false);
+  const autoOpenedCheckoutRef = useRef(false);
+
+  const shouldAutoOpenCheckout = searchParams.get("checkout") === "1";
+
+  useEffect(() => {
+    if (
+      shouldAutoOpenCheckout &&
+      !autoOpenedCheckoutRef.current &&
+      isAuthenticated &&
+      !loading &&
+      cartItems.length > 0
+    ) {
+      autoOpenedCheckoutRef.current = true;
+      setModalOpen(true);
+    }
+  }, [shouldAutoOpenCheckout, isAuthenticated, loading, cartItems.length]);
 
   const handleRemove = (itemId: number) => {
     showToast({
@@ -205,8 +253,13 @@ const CartPage = () => {
   const handleOpenCheckout = () => {
     if (!isAuthenticated) {
       showToast({
-        type: "error",
-        message: "برای ثبت نهایی سفارش، لطفاً از طریق تلگرام وارد شوید",
+        type: "warning",
+        message: "برای ثبت نهایی سفارش، لطفاً وارد حساب خود شوید",
+        action: () => {
+          router.push("/login?next=/cart?checkout=1");
+        },
+        actionLabel: "ورود به حساب",
+        cancelLabel: "بعداً",
       });
       return;
     }
@@ -215,10 +268,13 @@ const CartPage = () => {
 
   if (loading && cartItems.length === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-[#101113]">
+      <div
+        dir="rtl"
+        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-ivory)] px-4"
+      >
         <div className="text-center">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-lime-400 border-t-transparent" />
-          <p className="text-sm text-gray-600 dark:text-[#afb1b8]">
+          <div className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-forest)] border-t-transparent" />
+          <p className="text-sm font-medium text-[var(--artman-ink-muted)]">
             در حال بارگذاری سبد خرید...
           </p>
         </div>
@@ -228,19 +284,24 @@ const CartPage = () => {
 
   if (cartItems.length === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-[#101113]">
-        <div className="text-center">
-          <h1 className="mb-4 text-2xl font-bold dark:text-white">
-            سبد خرید خالی است
-          </h1>
-          <Link
-            href="/products"
-            style={{ backgroundColor: "var(--brand-accent, #c4fa62)" }}
-            className="inline-block rounded-full px-6 py-3 font-bold text-[#111111] transition hover:brightness-95"
-          >
-            مشاهده محصولات
-          </Link>
-        </div>
+      <div
+        dir="rtl"
+        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-ivory)] px-4 py-10"
+      >
+        <ArtmanEmptyState
+          className="w-full max-w-md"
+          icon={<ShoppingBag className="h-6 w-6" aria-hidden="true" />}
+          title="سبد خرید خالی است"
+          description="هنوز کارتن کفشی به سبد خرید اضافه نکرده‌اید. می‌توانید از کاتالوگ عمده مدل دلخواه خود را انتخاب کنید."
+          action={
+            <Link
+              href="/products"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--artman-forest)] px-6 py-2.5 text-sm font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)]"
+            >
+              مشاهده محصولات
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -249,72 +310,99 @@ const CartPage = () => {
   const summary = summarizeCartons(cartItems);
 
   return (
-    <div dir="rtl" className="min-h-screen bg-gray-100 dark:bg-[#101113]">
-      <div className="mx-auto max-w-2xl space-y-3 px-4 py-4 pb-8">
-        <div className="flex items-center justify-between px-1">
-          <h1 className="text-lg font-bold dark:text-white">
-            سبد خرید ({cartItems.length.toLocaleString("fa-IR")})
+    <div
+      dir="rtl"
+      className="min-h-screen overflow-x-clip bg-[var(--artman-ivory)] px-3 py-5 pb-10 sm:px-6 sm:py-6"
+    >
+      <div className="mx-auto max-w-2xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+          <h1 className="text-xl font-bold text-[var(--artman-ink)] sm:text-2xl">
+            سبد خرید ({formatFaNumber(cartItems.length)})
           </h1>
           <button
             type="button"
             disabled={loading}
             onClick={handleClearCart}
-            className="text-sm font-medium text-red-500 transition hover:text-red-600 disabled:opacity-50"
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[12px] px-3 text-xs font-medium text-[var(--artman-status-danger-fg)] transition-colors hover:bg-[var(--artman-status-danger-bg)] disabled:opacity-50 sm:text-sm"
           >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
             پاک کردن سبد خرید
           </button>
         </div>
 
         {!isAuthenticated && (
-          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-            سبد خرید شما به‌صورت موقت ذخیره شده است. برای ثبت نهایی سفارش، لطفاً برنامه را از طریق تلگرام باز کنید.
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--artman-status-pending-border)] bg-[var(--artman-status-pending-bg)] p-3.5 text-[var(--artman-status-pending-fg)]">
+            <p className="min-w-0 flex-1 text-xs leading-relaxed font-medium">
+              سبد خرید شما به‌صورت موقت ذخیره شده است. برای ثبت نهایی سفارش،
+              لطفاً وارد حساب خود شوید.
+            </p>
+            <Link
+              href="/login?next=/cart?checkout=1"
+              className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-[12px] bg-[var(--artman-forest)] px-4 py-2 text-xs font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)]"
+            >
+              ورود / ثبت‌نام
+            </Link>
           </div>
         )}
 
-        {cartItems.map((item) => (
-          <CartItemCard
-            key={item.id}
-            item={item}
-            loading={loading}
-            onUpdateQuantity={handleUpdateQuantity}
-            onRemove={handleRemove}
-          />
-        ))}
+        <div className="space-y-3">
+          {cartItems.map((item) => (
+            <CartItemCard
+              key={item.id}
+              item={item}
+              loading={loading}
+              onUpdateQuantity={handleUpdateQuantity}
+              onRemove={handleRemove}
+            />
+          ))}
+        </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-[#34363a] dark:bg-[#1c1e21]">
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between text-gray-600 dark:text-[#afb1b8]">
+        {/* Summary Card */}
+        <ArtmanCard tone="forest" className="space-y-4">
+          <div className="artman-tabular space-y-2.5 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--artman-ink-muted)]">
               <span>جمع کارتن و جفت</span>
-              <span className="font-semibold text-gray-900 dark:text-white">
+              <span className="font-bold text-[var(--artman-ink)]">
                 {summary.summaryLabel}
               </span>
             </div>
-            <div className="flex justify-between border-t border-gray-100 pt-2 text-lg font-bold dark:border-[#34363a]">
-              <span className="dark:text-white">مبلغ قابل پرداخت</span>
-              <span className="text-gray-900 dark:text-[#c4fa62]">
-                {total.toLocaleString("fa-IR")} تومان
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--artman-forest-border)] pt-3">
+              <span className="text-base font-bold text-[var(--artman-ink)]">
+                مبلغ قابل پرداخت
               </span>
+              <div className="text-left">
+                <span className="block text-lg font-bold text-[var(--artman-forest)] sm:text-xl">
+                  {formatToman(total)}
+                </span>
+                <span className="block text-xs font-medium text-[var(--artman-ink-muted)]">
+                  {formatMillionsLabel(total)}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="mt-4 flex gap-3">
+          <p className="rounded-[12px] border border-[var(--artman-forest-border)] bg-[var(--artman-ivory-elevated)] px-3 py-2 text-xs font-medium text-[var(--artman-ink-muted)]">
+            پرداخت خارج از اپ انجام می‌شود.
+          </p>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <Link
               href="/products"
-              className="flex-1 rounded-full border border-gray-300 py-3 text-center font-medium transition hover:bg-gray-50 dark:border-[#34363a] dark:text-white dark:hover:bg-[#141518]"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-ivory-elevated)] px-4 py-2.5 text-sm font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand-soft)]"
             >
               خرید بیشتر
             </Link>
-            <button
-              type="button"
+            <ArtmanButton
+              size="lg"
+              fullWidth
               disabled={loading}
               onClick={handleOpenCheckout}
-              style={{ backgroundColor: "var(--brand-accent, #c4fa62)" }}
-              className="flex-1 rounded-full py-3 font-bold text-[#111111] transition hover:brightness-95 disabled:opacity-50"
             >
               تکمیل سفارش
-            </button>
+            </ArtmanButton>
           </div>
-        </div>
+        </ArtmanCard>
       </div>
 
       <CheckoutModal
@@ -328,5 +416,25 @@ const CartPage = () => {
     </div>
   );
 };
+
+const CartPage = () => (
+  <Suspense
+    fallback={
+      <div
+        dir="rtl"
+        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-ivory)] px-4"
+      >
+        <div className="text-center">
+          <div className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-forest)] border-t-transparent" />
+          <p className="text-sm font-medium text-[var(--artman-ink-muted)]">
+            در حال بارگذاری سبد خرید...
+          </p>
+        </div>
+      </div>
+    }
+  >
+    <CartPageContent />
+  </Suspense>
+);
 
 export default CartPage;

@@ -6,7 +6,7 @@ import {
 import { NextRequest } from "next/server";
 import { PaymentMethod, PaymentStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getFreshSession } from "@/lib/auth-server";
 import {
   successResponse,
   errorResponse,
@@ -27,7 +27,7 @@ class OrderValidationError extends Error {
 }
 
 async function requireSessionAuth(): Promise<number> {
-  const session = await getSession();
+  const session = await getFreshSession();
 
   if (!session || typeof session.userId !== "number") {
     throw new Error("UNAUTHORIZED");
@@ -491,15 +491,23 @@ export async function POST(req: NextRequest) {
 
     const { order, subtotal } = txResult;
 
+    // Optional non-blocking Telegram admin notification (never fails order creation)
     if (ADMIN_TELEGRAM_ID && BOT_TOKEN) {
-      const itemsText = order.items
-        .map(
-          (i) =>
-            `• ${i.product.name} (${i.quantity}x) - ${(i.price * i.quantity).toLocaleString()} ت`,
-        )
-        .join("\n");
+      prisma.storeSetting
+        .findUnique({
+          where: { id: 1 },
+          select: { orderNotifications: true },
+        })
+        .then((setting) => {
+          if (setting && !setting.orderNotifications) return;
+          const itemsText = order.items
+            .map(
+              (i) =>
+                `• ${i.product.name} (${i.quantity}x) - ${(i.price * i.quantity).toLocaleString()} ت`,
+            )
+            .join("\n");
 
-      const message = `
+          const message = `
 ✅ سفارش جدید
 🆔 ${order.trackingCode}
 👤 ${order.customerName}
@@ -509,16 +517,19 @@ export async function POST(req: NextRequest) {
 
 📦 اقلام:
 ${itemsText}
-      `.trim();
+          `.trim();
 
-      fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: ADMIN_TELEGRAM_ID,
-          text: message,
-        }),
-      }).catch(() => {});
+          return fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: ADMIN_TELEGRAM_ID,
+              text: message,
+            }),
+            signal: AbortSignal.timeout(5_000),
+          });
+        })
+        .catch(() => {});
     }
 
     return successResponse({

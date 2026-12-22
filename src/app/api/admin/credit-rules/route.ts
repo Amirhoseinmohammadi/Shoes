@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getFreshSession } from "@/lib/auth-server";
 import {
   successResponse,
   errorResponse,
@@ -9,9 +9,12 @@ import {
 
 export async function GET() {
   try {
-    const session = await getSession();
-    if (!session?.isAdmin) {
+    const session = await getFreshSession();
+    if (!session) {
       return unauthorizedResponse();
+    }
+    if (!session.isAdmin) {
+      return errorResponse("دسترسی مدیر لازم است", 403);
     }
 
     const rules = await prisma.creditTierRule.findMany({
@@ -27,9 +30,12 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session?.isAdmin) {
+    const session = await getFreshSession();
+    if (!session) {
       return unauthorizedResponse();
+    }
+    if (!session.isAdmin) {
+      return errorResponse("دسترسی مدیر لازم است", 403);
     }
 
     const body = await req.json().catch(() => null);
@@ -63,9 +69,12 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session?.isAdmin) {
+    const session = await getFreshSession();
+    if (!session) {
       return unauthorizedResponse();
+    }
+    if (!session.isAdmin) {
+      return errorResponse("دسترسی مدیر لازم است", 403);
     }
 
     const id = Number(new URL(req.url).searchParams.get("id"));

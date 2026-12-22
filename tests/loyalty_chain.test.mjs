@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { mkdtempSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { execFileSync, spawn } from "node:child_process";
 import { createRequire } from "node:module";
 
@@ -19,29 +20,14 @@ async function loadEmbeddedPostgres() {
   }
 }
 
-function buildTelegramInitData(userObj, botToken) {
-  const authDate = String(Math.floor(Date.now() / 1000));
-  const userJson = JSON.stringify(userObj);
-  const fields = {
-    auth_date: authDate,
-    query_id: "AAHdF6IQAAAAAN0XohDhrOrc",
-    user: userJson,
-  };
-  const dataCheckString = Object.keys(fields)
-    .sort()
-    .map((k) => `${k}=${fields[k]}`)
-    .join("\n");
-  const secretKey = crypto
-    .createHmac("sha256", Buffer.from("WebAppData"))
-    .update(botToken)
-    .digest();
-  const hash = crypto
-    .createHmac("sha256", secretKey)
-    .update(dataCheckString, "utf8")
-    .digest("hex");
-
-  const params = new URLSearchParams({ ...fields, hash });
-  return params.toString();
+function readLatestOtp(outboxFile, channel, identifier) {
+  if (!existsSync(outboxFile)) return null;
+  const lines = readFileSync(outboxFile, "utf8").trim().split("\n").filter(Boolean);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const rec = JSON.parse(lines[i]);
+    if (rec.channel === channel && rec.identifier === identifier) return rec;
+  }
+  return null;
 }
 
 function extractSessionCookie(res) {
@@ -50,13 +36,13 @@ function extractSessionCookie(res) {
       ? res.headers.getSetCookie()
       : [res.headers.get("set-cookie")].filter(Boolean);
   for (const header of setCookies) {
-    const m = header.match(/telegram_session=([^;]+)/);
-    if (m && m[1]) return `telegram_session=${m[1]}`;
+    const m = header.match(/app_session=([^;]+)/);
+    if (m && m[1]) return `app_session=${m[1]}`;
   }
-  throw new Error("Missing telegram_session Set-Cookie header");
+  throw new Error("Missing app_session Set-Cookie header");
 }
 
-test("end-to-end validate-init -> delivery count -> credit rule -> 10% loyalty coupon -> order", async (t) => {
+test("end-to-end standalone OTP -> delivery count -> credit rule -> 10% loyalty coupon -> order", async (t) => {
   const Pg = await loadEmbeddedPostgres();
   if (!Pg && !process.env.TEST_DATABASE_URL) {
     t.skip("embedded-postgres and TEST_DATABASE_URL are unavailable");
@@ -70,9 +56,10 @@ test("end-to-end validate-init -> delivery count -> credit rule -> 10% loyalty c
 
   const pgPort = 55489;
   const appPort = 34389;
-  const botToken = "test-bot-token-for-hmac-verification";
-  const sessionSecret = "test-session-secret-loyalty-chain";
-  const adminTelegramId = "999888777";
+  const sessionSecret = crypto.randomBytes(24).toString("hex");
+  const outboxDir = mkdtempSync("/tmp/shoes-loyalty-otp-");
+  const outboxFile = path.join(outboxDir, "otps.jsonl");
+  writeFileSync(outboxFile, "", { encoding: "utf8", mode: 0o600 });
 
   try {
     let dbUrl = process.env.TEST_DATABASE_URL;
@@ -95,10 +82,15 @@ test("end-to-end validate-init -> delivery count -> credit rule -> 10% loyalty c
     const appEnv = {
       ...process.env,
       DATABASE_URL: dbUrl,
-      TELEGRAM_BOT_TOKEN: botToken,
       SESSION_SECRET: sessionSecret,
-      ADMIN_TELEGRAM_ID: adminTelegramId,
-      NEXT_PUBLIC_ADMIN_USER_ID: adminTelegramId,
+      SESSION_COOKIE_SECURE: "false",
+      NEXT_PUBLIC_APP_URL: `http://127.0.0.1:${appPort}`,
+      OTP_SMS_PROVIDER: "mock",
+      OTP_EMAIL_PROVIDER: "mock",
+      OTP_ALLOW_TEST_OUTBOX: "1",
+      OTP_TEST_OUTBOX_FILE: outboxFile,
+      OTP_REAL_SEND_ENABLED: "false",
+      LEGACY_TELEGRAM_AUTH_ENABLED: "false",
       NODE_ENV: "production",
     };
 
@@ -110,6 +102,17 @@ test("end-to-end validate-init -> delivery count -> credit rule -> 10% loyalty c
     const { PrismaClient } = require("@prisma/client");
     prisma = new PrismaClient({ datasources: { db: { url: dbUrl } } });
 
+    // Seed standalone ADMIN account (no Telegram dependency)
+    await prisma.user.create({
+      data: {
+        authPhone: "09120000099",
+        phoneVerifiedAt: new Date(),
+        firstName: "مدیر",
+        lastName: "آرتمان",
+        role: "ADMIN",
+      },
+    });
+
     server = spawn(
       "node",
       ["node_modules/next/dist/bin/next", "start", "-p", String(appPort), "-H", "127.0.0.1"],
@@ -119,54 +122,57 @@ test("end-to-end validate-init -> delivery count -> credit rule -> 10% loyalty c
     const base = `http://127.0.0.1:${appPort}/api`;
     for (let i = 0; i < 60; i++) {
       try {
-        const res = await fetch(`${base}/products`);
+        const res = await fetch(`${base}/auth/config`);
         if (res.ok) break;
       } catch {}
       await new Promise((r) => setTimeout(r, 200));
     }
 
-    // 1. Validate initData for configured admin, customer 1, and customer 2
-    const adminInit = buildTelegramInitData(
-      { id: Number(adminTelegramId), first_name: "مدیر", username: "shop_admin" },
-      botToken,
-    );
-    const cust1Init = buildTelegramInitData(
-      { id: 111222333, first_name: "سارا", last_name: "احمدی", username: "sara_test" },
-      botToken,
-    );
-    const cust2Init = buildTelegramInitData(
-      { id: 444555666, first_name: "علی", last_name: "رضایی", username: "ali_test" },
-      botToken,
-    );
-
-    const adminLoginRes = await fetch(`${base}/validate-init`, {
+    // Legacy Telegram endpoint must remain disabled (410)
+    const legacyDisabled = await fetch(`${base}/validate-init`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ initData: adminInit }),
+      body: JSON.stringify({ initData: "test" }),
     });
-    assert.equal(adminLoginRes.status, 200);
-    const adminLoginJson = await adminLoginRes.json();
-    assert.equal(adminLoginJson.user.isAdmin, true);
-    const adminCookie = extractSessionCookie(adminLoginRes);
+    assert.equal(legacyDisabled.status, 410);
 
-    const cust1LoginRes = await fetch(`${base}/validate-init`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ initData: cust1Init }),
-    });
-    assert.equal(cust1LoginRes.status, 200);
-    const cust1LoginJson = await cust1LoginRes.json();
-    assert.equal(cust1LoginJson.user.isAdmin, false);
-    const cust1Id = cust1LoginJson.user.id;
-    const cust1Cookie = extractSessionCookie(cust1LoginRes);
+    async function otpLogin(phone) {
+      const reqRes = await fetch(`${base}/auth/otp/request`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ channel: "PHONE", identifier: phone, purpose: "LOGIN" }),
+      });
+      assert.equal(reqRes.status, 200, `OTP request failed for ${phone}`);
+      let rec = null;
+      for (let i = 0; i < 20; i++) {
+        rec = readLatestOtp(outboxFile, "PHONE", phone);
+        if (rec?.code) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      assert.ok(rec?.code, `OTP missing in outbox for ${phone}`);
+      const verRes = await fetch(`${base}/auth/otp/verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ channel: "PHONE", identifier: phone, purpose: "LOGIN", code: rec.code }),
+      });
+      assert.equal(verRes.status, 200, `OTP verify failed for ${phone}`);
+      const json = await verRes.json();
+      const user = json.user ?? json.data?.user;
+      return { user, cookie: extractSessionCookie(verRes) };
+    }
 
-    const cust2LoginRes = await fetch(`${base}/validate-init`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ initData: cust2Init }),
-    });
-    assert.equal(cust2LoginRes.status, 200);
-    const cust2Cookie = extractSessionCookie(cust2LoginRes);
+    // 1. Standalone OTP login for admin, customer 1, and customer 2
+    const adminLogin = await otpLogin("09120000099");
+    assert.equal(adminLogin.user.isAdmin, true);
+    const adminCookie = adminLogin.cookie;
+
+    const cust1Login = await otpLogin("09123456789");
+    assert.equal(cust1Login.user.isAdmin, false);
+    const cust1Id = cust1Login.user.id;
+    const cust1Cookie = cust1Login.cookie;
+
+    const cust2Login = await otpLogin("09121112233");
+    const cust2Cookie = cust2Login.cookie;
 
     const adminHeaders = { "content-type": "application/json", cookie: adminCookie };
     const cust1Headers = { "content-type": "application/json", cookie: cust1Cookie };
@@ -341,5 +347,6 @@ test("end-to-end validate-init -> delivery count -> credit rule -> 10% loyalty c
     await prisma?.$disconnect().catch(() => {});
     await pg?.stop().catch(() => {});
     if (tempDir) rmSync(tempDir, { recursive: true, force: true });
+    if (outboxDir) rmSync(outboxDir, { recursive: true, force: true });
   }
 });

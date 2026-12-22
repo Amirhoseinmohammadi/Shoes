@@ -3,7 +3,7 @@ import { canPurchaseVariantCarton } from "@/lib/pricing";
 import { NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getFreshSession } from "@/lib/auth-server";
 import {
   successResponse,
   errorResponse,
@@ -19,7 +19,7 @@ class CartValidationError extends Error {
 }
 
 async function requireSessionAuth(): Promise<number | null> {
-  const session = await getSession();
+  const session = await getFreshSession();
   return typeof session?.userId === "number" ? session.userId : null;
 }
 

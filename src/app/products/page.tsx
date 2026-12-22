@@ -8,16 +8,15 @@ const ProductsPage = () => {
 
   if (loading) {
     return (
-      <section className="min-h-screen bg-gray-100 py-12 dark:bg-[#101113]">
-        <div className="container mx-auto px-4">
-          <div className="flex min-h-96 items-center justify-center">
-            <div className="text-center">
-              <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-lime-300 border-t-transparent" />
-              <p className="text-gray-600 dark:text-[#afb1b8]">
-                در حال بررسی دسترسی...
-              </p>
-            </div>
-          </div>
+      <section
+        dir="rtl"
+        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-ivory)] px-4 py-12"
+      >
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[var(--artman-forest)] border-t-transparent" />
+          <p className="text-sm font-medium text-[var(--artman-ink-muted)]">
+            در حال بررسی دسترسی...
+          </p>
         </div>
       </section>
     );

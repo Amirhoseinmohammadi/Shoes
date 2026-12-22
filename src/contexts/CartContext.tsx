@@ -151,11 +151,17 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const { user: telegramUser, loading: authLoading, logout } = useAuth();
+  const {
+    user: telegramUser,
+    loading: authLoading,
+    setAuthenticatedUser,
+  } = useAuth();
   const isAuthenticated = Boolean(telegramUser?.id);
   const { showToast } = useToast();
 
   const mountedRef = useRef(true);
+  const syncingGuestRef = useRef(false);
+  const syncPromiseRef = useRef<Promise<boolean> | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -169,9 +175,79 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       type: "error",
       message: "جلسه شما منقضی شده است",
     });
-    setCartItems([]);
-    await logout();
-  }, [logout, showToast]);
+    if (mountedRef.current) {
+      setCartItems([]);
+      setAuthenticatedUser(null);
+    }
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    }).catch(() => null);
+  }, [setAuthenticatedUser, showToast]);
+
+  const syncGuestCartIfNeeded = useCallback(async (): Promise<boolean> => {
+    if (syncPromiseRef.current) {
+      return syncPromiseRef.current;
+    }
+    if (syncingGuestRef.current) {
+      return true;
+    }
+
+    const guestItems = readGuestCart();
+    if (guestItems.length === 0) {
+      return true;
+    }
+
+    syncingGuestRef.current = true;
+    const promise = (async () => {
+      const remainingItems: CartItem[] = [];
+      let hitUnauthorized = false;
+
+      for (const item of guestItems) {
+        if (hitUnauthorized) {
+          remainingItems.push(item);
+          continue;
+        }
+        try {
+          const res = await fetch("/api/cart", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+              productId: item.productId,
+              quantity: item.quantity,
+              color: item.color,
+              sizeId: item.sizeId,
+            }),
+          });
+          if (res.status === 401) {
+            hitUnauthorized = true;
+            remainingItems.push(item);
+            continue;
+          }
+          if (res.status >= 500) {
+            remainingItems.push(item);
+          }
+        } catch {
+          remainingItems.push(item);
+        }
+      }
+
+      writeGuestCart(remainingItems);
+
+      if (hitUnauthorized) {
+        await handleUnauthorized();
+        return false;
+      }
+      return true;
+    })().finally(() => {
+      syncingGuestRef.current = false;
+      syncPromiseRef.current = null;
+    });
+
+    syncPromiseRef.current = promise;
+    return promise;
+  }, [handleUnauthorized]);
 
   const fetchCart = useCallback(async () => {
     if (authLoading || !mountedRef.current) return;
@@ -184,24 +260,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     try {
       setLoading(true);
 
-      // Sync any guest cart items saved before login
-      const guestItems = readGuestCart();
-      if (guestItems.length > 0) {
-        for (const item of guestItems) {
-          await fetch("/api/cart", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({
-              productId: item.productId,
-              quantity: item.quantity,
-              color: item.color,
-              sizeId: item.sizeId,
-            }),
-          }).catch(() => null);
-        }
-        writeGuestCart([]);
-      }
+      // Wait for guest cart sync to finish once before reading /api/cart
+      const syncOk = await syncGuestCartIfNeeded();
+      if (!syncOk || !mountedRef.current) return;
 
       const res = await fetch("/api/cart", {
         credentials: "include",
@@ -226,7 +287,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       if (mountedRef.current) setLoading(false);
     }
-  }, [authLoading, isAuthenticated, handleUnauthorized]);
+  }, [authLoading, isAuthenticated, handleUnauthorized, syncGuestCartIfNeeded]);
 
   useEffect(() => {
     if (!authLoading) {
@@ -518,7 +579,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     if (!isAuthenticated) {
       showToast({
         type: "error",
-        message: "برای ثبت نهایی سفارش لطفاً از طریق تلگرام وارد شوید",
+        message: "برای ثبت نهایی سفارش لطفاً وارد حساب خود شوید",
       });
       return false;
     }

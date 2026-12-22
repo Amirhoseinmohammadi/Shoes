@@ -1,60 +1,46 @@
 import { NextRequest, NextResponse } from "next/server";
-import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
 import axios from "axios";
 
 export async function POST(request: NextRequest) {
   try {
-    const update = await request.json();
-    
-
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
-    if (!botToken) {
-      console.error("❌ TELEGRAM_BOT_TOKEN not found in env");
-      return NextResponse.json({ ok: false, error: "Bot token missing" });
+    if (!botToken || process.env.TELEGRAM_BOT_WEBHOOK_ENABLED !== "true") {
+      return NextResponse.json({ ok: true, disabled: true });
     }
 
+    const update = await request.json().catch(() => null);
     const response = NextResponse.json({ ok: true });
 
-    (async () => {
-      const chatId = update.message?.chat?.id;
-      const text = update.message?.text;
+    const chatId = update?.message?.chat?.id;
+    const text = update?.message?.text;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "";
 
-      if (!chatId) {
-        console.warn("⚠️ Update has no chatId:", update);
-        return;
-      }
+    if (chatId) {
+      const replyText =
+        text === "/start"
+          ? appUrl
+            ? `سلام! فروشگاه Artmanshoes به‌صورت وب‌اپ مستقل فعال است:\n${appUrl}`
+            : "سلام! فروشگاه Artmanshoes به‌صورت وب‌اپ مستقل فعال است."
+          : "برای ورود به فروشگاه از لینک مستقیم وب‌سایت استفاده کنید.";
 
-      try {
-        if (text === "/start") {
-          
-
-          await axios.post(
-            `https://api.telegram.org/bot${botToken}/sendMessage`,
-            {
-              chat_id: chatId,
-              text: "👋 سلام! به فروشگاه کفش خوش اومدی! (تست بدون دکمه – بعداً اضافه می‌شه)",
-            },
-          );
-        } else {
-          await axios.post(
-            `https://api.telegram.org/bot${botToken}/sendMessage`,
-            {
-              chat_id: chatId,
-              text: "برای شروع، /start بزن!",
-            },
-          );
-        }
-      } catch (err: any) {
-        console.error(
-          "❌ Telegram sendMessage error:",
-          err.response?.data || err.message,
-        );
-      }
-    })();
+      axios
+        .post(
+          `https://api.telegram.org/bot${botToken}/sendMessage`,
+          {
+            chat_id: chatId,
+            text: replyText,
+          },
+          { timeout: 5_000 },
+        )
+        .catch(() => {});
+    }
 
     return response;
-  } catch (err: any) {
-    console.error("❌ Bot handler fatal error:", err.stack || err.message);
+  } catch (err: unknown) {
+    console.error(
+      "❌ Bot handler fatal error:",
+      err instanceof Error ? err.message : "unknown",
+    );
     return NextResponse.json({ ok: true });
   }
 }

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { CheckStatus, OrderStatus, PaymentStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getActorLabel, getFreshSession } from "@/lib/auth-server";
 import {
   successResponse,
   errorResponse,
@@ -10,9 +10,12 @@ import {
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session?.isAdmin) {
+    const session = await getFreshSession();
+    if (!session) {
       return unauthorizedResponse();
+    }
+    if (!session.isAdmin) {
+      return errorResponse("دسترسی مدیر لازم است", 403);
     }
 
     const { searchParams } = new URL(req.url);
@@ -62,9 +65,12 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session?.isAdmin) {
+    const session = await getFreshSession();
+    if (!session) {
       return unauthorizedResponse();
+    }
+    if (!session.isAdmin) {
+      return errorResponse("دسترسی مدیر لازم است", 403);
     }
 
     const body = await req.json().catch(() => null);
@@ -86,7 +92,7 @@ export async function PATCH(req: NextRequest) {
       return errorResponse("ثبت دلیل رد چک الزامی است", 400);
     }
 
-    const actor = session.username ? `اپراتور (@${session.username})` : "اپراتور";
+    const actor = getActorLabel(session);
 
     const result = await prisma.$transaction(
       async (tx) => {

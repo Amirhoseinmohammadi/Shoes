@@ -13,12 +13,10 @@ const API_BASE = process.env.NEXT_PUBLIC_APP_URL || "";
 
 class ApiClient {
   public getBase() {
-    return (
-      API_BASE ||
-      (typeof window !== "undefined"
-        ? window.location.origin
-        : "http://localhost:3000")
-    );
+    if (typeof window !== "undefined" && window.location?.origin) {
+      return window.location.origin;
+    }
+    return API_BASE || "http://localhost:3000";
   }
 
   public async request<T = unknown>(

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getFreshSession } from "@/lib/auth-server";
 import {
   successResponse,
   errorResponse,
@@ -22,9 +22,12 @@ async function ensureStoreSetting() {
 
 export async function GET() {
   try {
-    const session = await getSession();
-    if (!session?.isAdmin) {
+    const session = await getFreshSession();
+    if (!session) {
       return unauthorizedResponse();
+    }
+    if (!session.isAdmin) {
+      return errorResponse("دسترسی مدیر لازم است", 403);
     }
 
     const setting = await ensureStoreSetting();
@@ -45,9 +48,12 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session?.isAdmin) {
+    const session = await getFreshSession();
+    if (!session) {
       return unauthorizedResponse();
+    }
+    if (!session.isAdmin) {
+      return errorResponse("دسترسی مدیر لازم است", 403);
     }
 
     const body = await req.json().catch(() => null);

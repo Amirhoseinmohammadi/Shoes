@@ -12,29 +12,22 @@ import LoadingSkeleton from "@/components/Common/LoadingSkeleton";
 
 const Hero = dynamic(() => import("@/components/Hero"), {
   loading: () => (
-    <div className="h-96 w-full animate-pulse bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800" />
+    <div className="mx-auto mt-5 h-72 max-w-7xl animate-pulse rounded-[22px] bg-[var(--artman-sand-soft)]" />
   ),
   ssr: true,
 });
 
 const Products = dynamic(() => import("@/components/Products"), {
   loading: () => (
-    <div className="container mx-auto px-4 py-12">
+    <div className="mx-auto max-w-7xl px-4 py-12">
       <LoadingSkeleton type="productGrid" count={8} />
     </div>
   ),
   ssr: true,
 });
 
-const ThemeToggler = dynamic(() => import("@/components/Header/ThemeToggler"), {
-  loading: () => (
-    <div className="h-10 w-10 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700" />
-  ),
-  ssr: false,
-});
-
 export default function Home() {
-  const { user, loading, isTelegram } = useAuth();
+  const { user, loading } = useAuth();
   const [showWelcome, setShowWelcome] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -69,39 +62,27 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-white dark:bg-gray-900 transition-colors">
-      <div
-        className="fixed top-4 right-4 z-50"
-        role="region"
-        aria-label="theme switcher"
-      >
-        <Suspense
-          fallback={
-            <div className="h-10 w-10 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700" />
-          }
-        >
-          <ThemeToggler />
-        </Suspense>
-      </div>
-
+    <div className="min-h-screen w-full bg-[var(--artman-ivory)] text-[var(--artman-ink)]">
       <Suspense
         fallback={
-          <div className="h-96 w-full animate-pulse bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800" />
+          <div className="mx-auto mt-5 h-72 max-w-7xl animate-pulse rounded-[22px] bg-[var(--artman-sand-soft)]" />
         }
       >
         <Hero />
       </Suspense>
 
-      <TelegramStatus isTelegram={isTelegram} loading={loading} user={user} />
+      <TelegramStatus loading={loading} user={user} />
 
       <Suspense
         fallback={
-          <div className="container mx-auto px-4 py-12">
+          <div className="mx-auto max-w-7xl px-4 py-12">
             <LoadingSkeleton type="productGrid" count={8} />
           </div>
         }
       >
-        <div id="catalog"><Products telegramUser={user} /></div>
+        <div id="catalog">
+          <Products telegramUser={user} />
+        </div>
       </Suspense>
 
       <WelcomeToast show={showWelcome} userName={user?.first_name} />

@@ -14,17 +14,26 @@ datasource db {
 model User {
   id                    Int      @id @default(autoincrement())
 
-  telegramId            String   @unique
+  telegramId            String?  @unique
   username              String?
+  role                  UserRole @default(CUSTOMER)
 
   firstName             String?
   lastName              String?
   phone                 String?
 
+  authPhone             String?  @unique
+  phoneVerifiedAt       DateTime?
+  authEmail             String?  @unique
+  emailVerifiedAt       DateTime?
+  sessionVersion        Int      @default(0)
+  lastLoginAt           DateTime?
+  legacyMigratedAt      DateTime?
+
   isVerified            Boolean  @default(false)
   creditLimit           Float    @default(0)
   creditUsed            Float    @default(0)
-  loyaltyCoupons LoyaltyCoupon[]
+  loyaltyCoupons        LoyaltyCoupon[]
   successfulOrdersCount Int      @default(0)
 
   createdAt             DateTime @default(now())
@@ -34,8 +43,65 @@ model User {
   orders                Order[]
   checks                CheckSubmission[]
   creditLedger          CreditLedger[]
+  authOtps              AuthOtp[]
+  recoveryRequested     AccountRecoveryRequest[] @relation("RecoveryRequester")
+  recoveryTargeted      AccountRecoveryRequest[] @relation("RecoveryTarget")
+  recoveryReviewed      AccountRecoveryRequest[] @relation("RecoveryReviewer")
 
   @@map("users")
+}
+
+model AuthOtp {
+  id           Int         @id @default(autoincrement())
+  channel      AuthChannel
+  identifier   String
+  purpose      OtpPurpose  @default(LOGIN)
+  targetUserId Int?
+  codeHash     String
+  salt         String
+  attempts     Int         @default(0)
+  maxAttempts  Int         @default(5)
+  expiresAt    DateTime
+  consumedAt   DateTime?
+  requestIp    String?
+  userAgent    String?
+  createdAt    DateTime    @default(now())
+
+  targetUser   User?       @relation(fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@index([channel, identifier, createdAt])
+  @@index([identifier, purpose, consumedAt])
+  @@index([expiresAt])
+  @@map("auth_otps")
+}
+
+model AccountRecoveryRequest {
+  id                   Int            @id @default(autoincrement())
+  requesterUserId      Int?
+  targetUserId         Int?
+  channel              AuthChannel
+  identifier           String
+  identifierVerifiedAt DateTime?
+  claimedName          String?
+  claimedTelegram      String?
+  lastOrderRef         String?
+  note                 String?
+  status               RecoveryStatus @default(PENDING)
+  conflictType         String?
+  resolutionNote       String?
+  reviewedByUserId     Int?
+  reviewedByLabel      String?
+  reviewedAt           DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  requesterUser        User?          @relation("RecoveryRequester", fields: [requesterUserId], references: [id], onDelete: SetNull)
+  targetUser           User?          @relation("RecoveryTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+  reviewedBy           User?          @relation("RecoveryReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([channel, identifier])
+  @@map("account_recovery_requests")
 }
 
 /* =========================
@@ -307,6 +373,28 @@ model StoreSetting {
 /* =========================
    ENUM
 ========================= */
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum AuthChannel {
+  PHONE
+  EMAIL
+}
+
+enum OtpPurpose {
+  LOGIN
+  LINK
+}
+
+enum RecoveryStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RESOLVED
+}
 
 enum DiscountType {
   PERCENT

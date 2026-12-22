@@ -63,6 +63,17 @@ export const adminService = {
       prisma.user.findMany({
         take: limit,
         orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          username: true,
+          authPhone: true,
+          authEmail: true,
+          telegramId: true,
+          role: true,
+          createdAt: true,
+        },
       }),
     ]);
 

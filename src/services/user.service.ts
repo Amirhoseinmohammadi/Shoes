@@ -25,6 +25,18 @@ export const userService = {
     });
   },
 
+  async getUserByAuthPhone(authPhone: string) {
+    return prisma.user.findUnique({
+      where: { authPhone },
+    });
+  },
+
+  async getUserByAuthEmail(authEmail: string) {
+    return prisma.user.findUnique({
+      where: { authEmail },
+    });
+  },
+
   async getAllUsers(params?: { search?: string; limit?: number; offset?: number }) {
     const where: Record<string, unknown> = {};
 
@@ -34,6 +46,8 @@ export const userService = {
         { lastName: { contains: params.search, mode: "insensitive" } },
         { username: { contains: params.search, mode: "insensitive" } },
         { phone: { contains: params.search, mode: "insensitive" } },
+        { authPhone: { contains: params.search, mode: "insensitive" } },
+        { authEmail: { contains: params.search, mode: "insensitive" } },
       ];
     }
 

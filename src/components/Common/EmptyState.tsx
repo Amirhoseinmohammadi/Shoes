@@ -19,32 +19,31 @@ export default function EmptyState({
   onAction,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/50 p-8 text-center dark:border-gray-800 dark:bg-gray-800/30">
+    <div className="flex flex-col items-center justify-center rounded-[18px] border border-dashed border-[var(--artman-sand-strong)] bg-[var(--artman-sand-soft)] p-8 text-center">
       {icon && (
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-gray-500 dark:bg-gray-700/50 dark:text-gray-400">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--artman-sand)] text-[var(--artman-ink-muted)]">
           {icon}
         </div>
       )}
-      <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-        {title}
-      </h3>
+      <h3 className="text-base font-bold text-[var(--artman-ink)]">{title}</h3>
       {description && (
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 max-w-sm">
+        <p className="mt-1.5 max-w-sm text-sm text-[var(--artman-ink-muted)]">
           {description}
         </p>
       )}
       {actionHref && actionLabel && (
         <Link
           href={actionHref}
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-cyan-700 transition"
+          className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-[14px] bg-[var(--artman-forest)] px-5 py-2.5 text-sm font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)]"
         >
           {actionLabel}
         </Link>
       )}
       {!actionHref && onAction && actionLabel && (
         <button
+          type="button"
           onClick={onAction}
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-cyan-700 transition"
+          className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[14px] bg-[var(--artman-forest)] px-5 py-2.5 text-sm font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)]"
         >
           {actionLabel}
         </button>

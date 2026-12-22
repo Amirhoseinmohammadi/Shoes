@@ -1,16 +1,19 @@
 import { NextResponse } from "next/server";
 import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
 import { adminService } from "@/services/admin.service";
-import { getSession } from "@/lib/session";
+import { getFreshSession } from "@/lib/auth-server";
 
 export async function GET() {
   try {
-    const session = await getSession();
-    if (!session?.isAdmin) {
+    const session = await getFreshSession();
+    if (!session) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 },
       );
+    }
+    if (!session.isAdmin) {
+      return errorResponse("دسترسی مدیر لازم است", 403);
     }
 
     const stats = await adminService.getDashboardStats();
