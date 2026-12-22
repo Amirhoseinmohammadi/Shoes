@@ -1,0 +1,77 @@
+import { NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/session";
+import {
+  successResponse,
+  errorResponse,
+  unauthorizedResponse,
+} from "@/lib/apiResponse";
+import { sanitizeCheckSubmission } from "@/lib/credit";
+
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const session = await getSession();
+    if (!session || typeof session.userId !== "number") {
+      return unauthorizedResponse();
+    }
+
+    const { id } = await params;
+    const orderId = Number(id);
+    if (!Number.isInteger(orderId) || orderId <= 0) {
+      return errorResponse("شناسه سفارش نامعتبر است", 400);
+    }
+
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: {
+        items: {
+          include: {
+            product: {
+              select: {
+                id: true,
+                name: true,
+                brand: true,
+                price: true,
+                image: true,
+              },
+            },
+          },
+        },
+        statusHistory: {
+          orderBy: { createdAt: "asc" },
+        },
+        checkSubmission: {
+          include: {
+            reviews: {
+              orderBy: { createdAt: "asc" },
+            },
+          },
+        },
+      },
+    });
+
+    if (!order) {
+      return errorResponse("سفارش یافت نشد", 404);
+    }
+
+    if (order.userId !== session.userId && !session.isAdmin) {
+      return errorResponse("دسترسی به سفارش کاربر دیگر مجاز نیست", 403);
+    }
+
+    return successResponse({
+      order: {
+        ...order,
+        checkSubmission: sanitizeCheckSubmission(
+          order.checkSubmission,
+          !session.isAdmin,
+        ),
+      },
+    });
+  } catch (error) {
+    console.error("GET /api/orders/[id] error:", error);
+    return errorResponse("خطا در دریافت جزئیات سفارش", 500);
+  }
+}

@@ -8,12 +8,16 @@ export interface CartItem {
   name: string;
   brand: string;
   price: number;
+  originalPrice?: number;
   image: string;
   quantity: number;
   color?: string;
   size?: string;
+  pairSizes?: number[];
   sizeId?: number;
   stock?: number;
+  isPresale?: boolean;
+  presaleLeadTime?: string | null;
 }
 
 /** ورودی اضافه کردن به سبد */
@@ -28,4 +32,5 @@ export interface AddToCartInput {
 export interface CheckoutInput {
   name: string;
   phone: string;
+  address: string;
 }

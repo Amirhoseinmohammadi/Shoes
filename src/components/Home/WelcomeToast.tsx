@@ -22,7 +22,7 @@ export default function WelcomeToast({ show, userName }: WelcomeToastProps) {
           <p className="font-bold text-sm md:text-base">
             خوش آمدید {userName || "کاربر عزیز"}!
           </p>
-          <p className="text-xs md:text-sm opacity-90">به فروشگاه ایران استپس خوش آمدید</p>
+          <p className="text-xs md:text-sm opacity-90">به فروشگاه Artmanshoes خوش آمدید</p>
         </div>
       </div>
     </div>

@@ -7,10 +7,19 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 
 import CartonEditor, { CartonDraft, parseCartons } from "@/components/CartonEditor";
+import {
+  SRS_CATEGORIES,
+  SRS_SUBCATEGORIES,
+  VARIANT_AVAILABILITY_LABEL,
+  type VariantAvailabilityStatus,
+} from "@/lib/pricing";
 
 interface VariantForm {
   cartons?: CartonDraft[];
   color: string;
+  availabilityStatus: VariantAvailabilityStatus;
+  allowPresale: boolean;
+  presaleLeadTime: string;
   images: File[];
   previewUrls: string[];
 }
@@ -21,6 +30,11 @@ interface ProductForm {
   description: string;
   price: string;
   category: string;
+  subCategory: string;
+  discountType: "" | "PERCENT" | "FIXED";
+  discountValue: string;
+  discountStartsAt: string;
+  discountEndsAt: string;
 }
 
 function LoadingSkeleton() {
@@ -72,9 +86,21 @@ export default function NewProductPage() {
     description: "",
     price: "",
     category: "",
+    subCategory: "",
+    discountType: "",
+    discountValue: "",
+    discountStartsAt: "",
+    discountEndsAt: "",
   });
   const [variants, setVariants] = useState<VariantForm[]>([
-    { color: "", images: [], previewUrls: [] },
+    {
+      color: "",
+      availabilityStatus: "AVAILABLE",
+      allowPresale: false,
+      presaleLeadTime: "",
+      images: [],
+      previewUrls: [],
+    },
   ]);
   const [formLoading, setFormLoading] = useState(false);
   const [uploading, setUploading] = useState<number | null>(null);
@@ -88,7 +114,17 @@ export default function NewProductPage() {
   }, [loading, isAdmin]);
 
   const addVariant = () => {
-    setVariants([...variants, { color: "", images: [], previewUrls: [] }]);
+    setVariants([
+      ...variants,
+      {
+        color: "",
+        availabilityStatus: "AVAILABLE",
+        allowPresale: false,
+        presaleLeadTime: "",
+        images: [],
+        previewUrls: [],
+      },
+    ]);
   };
 
   const removeVariant = (index: number) => {
@@ -222,8 +258,16 @@ export default function NewProductPage() {
       const productData = {
         ...form,
         price: Number(form.price),
+        subCategory: form.subCategory.trim() || null,
+        discountType: form.discountType || null,
+        discountValue: form.discountValue ? Number(form.discountValue) : null,
+        discountStartsAt: form.discountStartsAt || null,
+        discountEndsAt: form.discountEndsAt || null,
         variants: variants.map((variant) => ({
           color: variant.color,
+          availabilityStatus: variant.availabilityStatus,
+          allowPresale: variant.allowPresale,
+          presaleLeadTime: variant.presaleLeadTime.trim() || null,
           sizes: parseCartons(variant.cartons),
           images: variant.previewUrls.map((url) => ({ url })),
         })),
@@ -238,7 +282,7 @@ export default function NewProductPage() {
 
       if (!res.ok) {
         const errorData = await res.json();
-        throw new Error(errorData.message || "خطا در ایجاد محصول");
+        throw new Error(errorData.error || errorData.message || "خطا در ایجاد محصول");
       }
 
       const result = await res.json();
@@ -254,14 +298,7 @@ export default function NewProductPage() {
     }
   }
 
-  const categories = [
-    "کفش ورزشی",
-    "کفش روزمره",
-    "کفش رسمی",
-    "کفش کودک",
-    "کفش زنانه",
-    "کفش مردانه",
-  ];
+  const categories = [...SRS_CATEGORIES];
   if (loading) {
     return <LoadingSkeleton />;
   }
@@ -329,7 +366,7 @@ export default function NewProductPage() {
 
                 <div>
                   <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-400">
-                    دسته‌بندی *
+                    گروه / دسته‌بندی *
                   </label>
                   <select
                     className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:focus:ring-blue-800"
@@ -339,13 +376,33 @@ export default function NewProductPage() {
                     }
                     required
                   >
-                    <option value="">انتخاب دسته‌بندی</option>
+                    <option value="">انتخاب گروه</option>
                     {categories.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-400">
+                    زیرگروه (مثلاً صندل، کتونی)
+                  </label>
+                  <input
+                    list="srs-subcategories"
+                    className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 transition-all placeholder:text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    placeholder="مثلاً صندل"
+                    value={form.subCategory}
+                    onChange={(e) =>
+                      setForm({ ...form, subCategory: e.target.value })
+                    }
+                  />
+                  <datalist id="srs-subcategories">
+                    {SRS_SUBCATEGORIES.map((s) => (
+                      <option key={s} value={s} />
+                    ))}
+                  </datalist>
                 </div>
 
 
@@ -384,6 +441,76 @@ export default function NewProductPage() {
                     required
                   />
                 </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-400">
+                    نوع تخفیف (اختیاری)
+                  </label>
+                  <select
+                    className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    value={form.discountType}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        discountType: e.target.value as "" | "PERCENT" | "FIXED",
+                      })
+                    }
+                  >
+                    <option value="">بدون تخفیف</option>
+                    <option value="PERCENT">درصدی (%)</option>
+                    <option value="FIXED">مبلغ ثابت روی هر جفت (تومان)</option>
+                  </select>
+                </div>
+
+                {form.discountType && (
+                  <>
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-gray-600 dark:text-gray-400">
+                        مقدار تخفیف
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        max={form.discountType === "PERCENT" ? "100" : undefined}
+                        className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        value={form.discountValue}
+                        onChange={(e) =>
+                          setForm({ ...form, discountValue: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="mb-2 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                          شروع تخفیف
+                        </label>
+                        <input
+                          type="datetime-local"
+                          dir="ltr"
+                          className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                          value={form.discountStartsAt}
+                          onChange={(e) =>
+                            setForm({ ...form, discountStartsAt: e.target.value })
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-2 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                          پایان تخفیف
+                        </label>
+                        <input
+                          type="datetime-local"
+                          dir="ltr"
+                          className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                          value={form.discountEndsAt}
+                          onChange={(e) =>
+                            setForm({ ...form, discountEndsAt: e.target.value })
+                          }
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
@@ -440,6 +567,74 @@ export default function NewProductPage() {
                           }
                           required
                         />
+
+                        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                              وضعیت موجودی تنوع
+                            </label>
+                            <select
+                              value={variant.availabilityStatus}
+                              onChange={(e) =>
+                                updateVariant(
+                                  variantIndex,
+                                  "availabilityStatus",
+                                  e.target.value as VariantAvailabilityStatus,
+                                )
+                              }
+                              className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                              {(
+                                Object.keys(
+                                  VARIANT_AVAILABILITY_LABEL,
+                                ) as VariantAvailabilityStatus[]
+                              ).map((st) => (
+                                <option key={st} value={st}>
+                                  {VARIANT_AVAILABILITY_LABEL[st]}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="flex flex-col justify-end">
+                            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-gray-700 dark:text-gray-300">
+                              <input
+                                type="checkbox"
+                                checked={variant.allowPresale}
+                                onChange={(e) =>
+                                  updateVariant(
+                                    variantIndex,
+                                    "allowPresale",
+                                    e.target.checked,
+                                  )
+                                }
+                                className="h-4 w-4 accent-lime-400"
+                              />
+                              <span>مجوز پیش‌فروش فعال شود</span>
+                            </label>
+                          </div>
+                        </div>
+
+                        {variant.allowPresale && (
+                          <div className="mt-3">
+                            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+                              موعد تحویل پیش‌فروش *
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="مثلاً ۱۴ روز کاری"
+                              value={variant.presaleLeadTime}
+                              onChange={(e) =>
+                                updateVariant(
+                                  variantIndex,
+                                  "presaleLeadTime",
+                                  e.target.value,
+                                )
+                              }
+                              className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            />
+                          </div>
+                        )}
                       </div>
 
                       <div>

@@ -9,7 +9,7 @@ export default function WholesaleHero() {
     >
       <div className="px-8 py-9 md:px-12">
         <p className="mb-3 text-sm text-lime-300">
-          ایران استپس • فروش عمده کفش
+          Artmanshoes • فروش عمده کفش
         </p>
         <h1 className="text-4xl leading-snug font-black md:text-5xl">
           هر قدم،

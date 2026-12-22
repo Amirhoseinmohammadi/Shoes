@@ -6,31 +6,31 @@ import FontLoader from "@/components/FontLoader.client";
 
 // ✅ SEO Metadata (بدون تغییر)
 export const metadata: Metadata = {
-  title: "فروشگاه کفش - Iran Steps",
+  title: "فروشگاه کفش - Artmanshoes",
   description: "فروشگاه آنلاین کفش با بهترین قیمت‌ها و کیفیت تضمین‌شده",
-  applicationName: "Iran Steps",
-  authors: [{ name: "Iran Steps Team" }],
-  creator: "Iran Steps",
-  keywords: ["کفش", "کفش ورزشی", "کفش اصل", "خرید آنلاین", "فروشگاه"],
+  applicationName: "Artmanshoes",
+  authors: [{ name: "Artmanshoes Team" }],
+  creator: "Artmanshoes",
+  keywords: ["کفش", "کفش ورزشی", "کفش اصل", "خرید آنلاین", "فروشگاه", "Artmanshoes"],
   openGraph: {
     type: "website",
     locale: "fa_IR",
     url: "https://shoes-tau-self.vercel.app",
-    siteName: "فروشگاه کفش",
-    title: "فروشگاه کفش - Iran Steps",
+    siteName: "Artmanshoes",
+    title: "فروشگاه کفش - Artmanshoes",
     description: "فروشگاه آنلاین کفش با بهترین قیمت‌ها",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Iran Steps",
+        alt: "Artmanshoes",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "فروشگاه کفش",
+    title: "فروشگاه کفش - Artmanshoes",
     description: "فروشگاه آنلاین کفش با بهترین قیمت‌ها",
     images: ["/og-image.png"],
   },

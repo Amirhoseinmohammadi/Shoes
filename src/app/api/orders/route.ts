@@ -1,8 +1,18 @@
 import { validMix } from "@/lib/cartons";
-import { NextRequest, NextResponse } from "next/server";
+import {
+  calculateEffectivePairPrice,
+  canPurchaseVariantCarton,
+} from "@/lib/pricing";
+import { NextRequest } from "next/server";
+import { PaymentMethod, PaymentStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { successResponse, errorResponse, unauthorizedResponse } from "@/lib/apiResponse";
+import {
+  successResponse,
+  errorResponse,
+  unauthorizedResponse,
+} from "@/lib/apiResponse";
+import { maskCheckNumber, sanitizeCheckSubmission } from "@/lib/credit";
 
 const ADMIN_TELEGRAM_ID =
   process.env.ADMIN_TELEGRAM_ID || process.env.NEXT_PUBLIC_ADMIN_USER_ID;
@@ -46,14 +56,37 @@ export async function GET() {
             },
           },
         },
+        statusHistory: {
+          orderBy: { createdAt: "asc" },
+        },
+        checkSubmission: {
+          include: {
+            reviews: {
+              orderBy: { createdAt: "asc" },
+            },
+          },
+        },
+        loyaltyCoupon: {
+          select: {
+            id: true,
+            code: true,
+            percent: true,
+            minOrders: true,
+          },
+        },
       },
       orderBy: { createdAt: "desc" },
       take: 50,
     });
 
-    return successResponse({ orders });
-  } catch (error: any) {
-    if (error.message === "UNAUTHORIZED") {
+    const sanitizedOrders = orders.map((order) => ({
+      ...order,
+      checkSubmission: sanitizeCheckSubmission(order.checkSubmission, true),
+    }));
+
+    return successResponse({ orders: sanitizedOrders });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "UNAUTHORIZED") {
       return unauthorizedResponse();
     }
 
@@ -66,16 +99,36 @@ export async function POST(req: NextRequest) {
   try {
     const userId = await requireSessionAuth();
 
-    const body = await req.json();
-    const { customerName, customerPhone } = body;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return errorResponse("داده نامعتبر", 400);
+    }
 
-    /* ---------- basic validation ---------- */
+    const {
+      customerName,
+      customerPhone,
+      address,
+      notes,
+      paymentMethod: rawPaymentMethod,
+      checkNumber,
+      checkAmount,
+      checkDueDate,
+      bankName,
+    } = body;
 
-    if (!customerName?.trim() || customerName.trim().length < 2) {
+    if (typeof address !== "string" || !address.trim()) {
+      return errorResponse("نشانی گیرنده الزامی است", 400);
+    }
+
+    if (
+      typeof customerName !== "string" ||
+      !customerName.trim() ||
+      customerName.trim().length < 2
+    ) {
       return errorResponse("نام مشتری نامعتبر است", 400);
     }
 
-    if (!customerPhone?.trim()) {
+    if (typeof customerPhone !== "string" || !customerPhone.trim()) {
       return errorResponse("شماره تماس الزامی است", 400);
     }
 
@@ -84,117 +137,359 @@ export async function POST(req: NextRequest) {
       return errorResponse("شماره تماس نامعتبر است", 400);
     }
 
-    const order = await prisma.$transaction(async (tx) => {
-      const cartItems = await tx.cartItem.findMany({
-        where: { userId },
-        include: {
-          product: {
-            select: {
-              id: true,
-              name: true,
-              brand: true,
-              price: true,
-              isActive: true,
-            },
-          },
-          size: true,
-        },
-      });
+    const paymentMethod: PaymentMethod =
+      rawPaymentMethod === undefined
+        ? PaymentMethod.CASH
+        : (rawPaymentMethod as PaymentMethod);
 
-      if (cartItems.length === 0) {
-        throw new OrderValidationError("سبد خرید خالی است", 400);
+    if (!Object.values(PaymentMethod).includes(paymentMethod)) {
+      return errorResponse("روش پرداخت نامعتبر است", 400);
+    }
+
+    let parsedDueDate: Date | null = null;
+    let parsedCheckAmount: number | null = null;
+    let cleanCheckNumber = "";
+
+    if (paymentMethod === PaymentMethod.CHECK) {
+      cleanCheckNumber =
+        typeof checkNumber === "string" ? checkNumber.trim() : "";
+      if (cleanCheckNumber.length < 4 || cleanCheckNumber.length > 32) {
+        return errorResponse("شناسه/شماره چک معتبر نیست", 400);
       }
 
-      for (const item of cartItems) {
-        if (!item.product || !item.product.isActive) {
-          throw new OrderValidationError(
-            `محصول ${item.product?.name ?? ""} غیرفعال است`,
-            400,
-          );
-        }
+      parsedCheckAmount = Number(checkAmount);
+      if (!Number.isFinite(parsedCheckAmount) || parsedCheckAmount <= 0) {
+        return errorResponse("مبلغ چک معتبر نیست", 400);
+      }
 
-        if (!item.product.price || item.product.price <= 0) {
-          throw new OrderValidationError("قیمت محصول نامعتبر است", 500);
-        }
+      parsedDueDate =
+        typeof checkDueDate === "string" && checkDueDate.trim()
+          ? new Date(checkDueDate)
+          : null;
+      if (!parsedDueDate || Number.isNaN(parsedDueDate.getTime())) {
+        return errorResponse("تاریخ سررسید چک معتبر نیست", 400);
+      }
+    }
 
-        if (!validMix(item.size?.pairSizes)) throw new OrderValidationError("ردیف قدیمی را حذف و کارتن انتخاب کنید");
-        if (item.sizeId) {
-          const decremented = await tx.size.updateMany({
-            where: {
-              id: item.sizeId,
-              stock: { gte: item.quantity },
+    const txResult = await prisma.$transaction(
+      async (tx) => {
+        const cartItems = await tx.cartItem.findMany({
+          where: { userId },
+          include: {
+            product: {
+              select: {
+                id: true,
+                name: true,
+                brand: true,
+                price: true,
+                discountType: true,
+                discountValue: true,
+                discountStartsAt: true,
+                discountEndsAt: true,
+                isActive: true,
+              },
             },
-            data: {
-              stock: { decrement: item.quantity },
+            size: {
+              include: {
+                variant: {
+                  select: {
+                    availabilityStatus: true,
+                    allowPresale: true,
+                    presaleLeadTime: true,
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        if (cartItems.length === 0) {
+          throw new OrderValidationError("سبد خرید خالی است", 400);
+        }
+
+        for (const item of cartItems) {
+          if (!item.product || !item.product.isActive) {
+            throw new OrderValidationError(
+              `محصول ${item.product?.name ?? ""} غیرفعال است`,
+              400,
+            );
+          }
+
+          if (!item.product.price || item.product.price <= 0) {
+            throw new OrderValidationError("قیمت محصول نامعتبر است", 500);
+          }
+
+          if (!validMix(item.size?.pairSizes)) {
+            throw new OrderValidationError(
+              "ردیف قدیمی را حذف و کارتن انتخاب کنید",
+            );
+          }
+
+          const purchaseCheck = canPurchaseVariantCarton(
+            item.size?.variant,
+            item.size?.stock ?? 0,
+            item.quantity,
+          );
+          if (!purchaseCheck.allowed) {
+            throw new OrderValidationError(
+              purchaseCheck.reason || "این رنگ/کارتن در حال حاضر قابل سفارش نیست",
+              400,
+            );
+          }
+
+          if (item.sizeId && !purchaseCheck.isPresale) {
+            const decremented = await tx.size.updateMany({
+              where: {
+                id: item.sizeId,
+                stock: { gte: item.quantity },
+              },
+              data: {
+                stock: { decrement: item.quantity },
+              },
+            });
+
+            if (decremented.count === 0) {
+              const currentSize = await tx.size.findUnique({
+                where: { id: item.sizeId },
+                select: { size: true, stock: true },
+              });
+              const stockMsg = currentSize
+                ? `موجودی کافی برای کارتن ${currentSize.size} محصول ${item.product.name} نیست (موجودی: ${currentSize.stock})`
+                : `کارتن انتخاب‌شده برای محصول ${item.product.name} یافت نشد`;
+              throw new OrderValidationError(stockMsg, 400);
+            }
+          }
+        }
+
+        const itemsWithPrice = cartItems.map((item) => {
+          const pairsCount = item.size!.pairSizes.length;
+          const pricing = calculateEffectivePairPrice(item.product);
+          return {
+            productId: item.productId,
+            sizeId: item.sizeId,
+            quantity: item.quantity,
+            price: pricing.effectivePairPrice * pairsCount,
+            originalPrice: pricing.basePairPrice * pairsCount,
+            discountPerPair: pricing.discountPerPair,
+            color: item.color,
+            size: item.size?.size ?? null,
+          };
+        });
+
+        const subtotal = itemsWithPrice.reduce(
+          (sum, i) => sum + i.price * i.quantity,
+          0,
+        );
+
+        const code = body.loyaltyCode;
+        let coupon: { id: number; percent: number } | null = null;
+        if (code !== undefined && code !== null) {
+          if (typeof code !== "string") {
+            throw new OrderValidationError("کد تخفیف نامعتبر است");
+          }
+          const normalizedCode = code.trim().toUpperCase();
+          if (normalizedCode !== "") {
+            coupon = await tx.loyaltyCoupon.findFirst({
+              where: { code: normalizedCode, userId, order: null },
+              select: { id: true, percent: true },
+            });
+            if (!coupon) {
+              throw new OrderValidationError(
+                "این کد برای این حساب قابل استفاده نیست",
+              );
+            }
+          }
+        }
+        const loyaltyDiscount = coupon
+          ? Math.floor((subtotal * coupon.percent) / 100)
+          : 0;
+        const total = Math.max(0, subtotal - loyaltyDiscount);
+
+        let initialOrderStatus: "PENDING" | "PROCESSING" = "PENDING";
+        let initialPaymentStatus: PaymentStatus = PaymentStatus.PENDING;
+        let creditReserved = 0;
+        let historyNote = "ثبت سفارش نقدی";
+        let postCreditBalanceAfter: number | null = null;
+
+        if (paymentMethod === PaymentMethod.CHECK) {
+          if (Math.abs((parsedCheckAmount ?? 0) - total) > 0.01) {
+            throw new OrderValidationError(
+              "مبلغ چک باید با مبلغ نهایی سفارش برابر باشد",
+              400,
+            );
+          }
+          initialPaymentStatus = PaymentStatus.CHECK_PENDING;
+          historyNote = `ثبت سفارش چکی (${maskCheckNumber(cleanCheckNumber)}) — در انتظار بررسی`;
+        } else if (paymentMethod === PaymentMethod.CREDIT) {
+          const user = await tx.user.findUnique({
+            where: { id: userId },
+            select: {
+              isVerified: true,
+              creditLimit: true,
+              creditUsed: true,
             },
           });
 
-          if (decremented.count === 0) {
-            const currentSize = await tx.size.findUnique({
-              where: { id: item.sizeId },
-              select: { size: true, stock: true },
-            });
-            const stockMsg = currentSize
-              ? `موجودی کافی برای سایز ${currentSize.size} محصول ${item.product.name} نیست (موجودی: ${currentSize.stock})`
-              : `سایز انتخاب‌شده برای محصول ${item.product.name} یافت نشد`;
-            throw new OrderValidationError(stockMsg, 400);
+          if (!user || !user.isVerified) {
+            throw new OrderValidationError(
+              "خرید اعتباری تنها پس از احراز هویت مشتری فعال می‌شود",
+              403,
+            );
           }
+
+          if (user.creditLimit <= 0) {
+            throw new OrderValidationError(
+              "سقف اعتبار برای حساب شما تعریف نشده است",
+              400,
+            );
+          }
+
+          const updatedRows = await tx.$queryRaw<
+            Array<{ creditLimit: number; creditUsed: number }>
+          >`
+            UPDATE "users"
+            SET "creditUsed" = "creditUsed" + ${total}, "updatedAt" = NOW()
+            WHERE "id" = ${userId}
+              AND "isVerified" = true
+              AND ("creditLimit" - "creditUsed") >= ${total}
+            RETURNING "creditLimit", "creditUsed"
+          `;
+
+          if (!updatedRows || updatedRows.length === 0) {
+            throw new OrderValidationError(
+              "ماندهٔ اعتبار قابل مصرف برای این سفارش کافی نیست",
+              400,
+            );
+          }
+
+          creditReserved = total;
+          initialOrderStatus = "PROCESSING";
+          initialPaymentStatus = PaymentStatus.CREDIT_RESERVED;
+          postCreditBalanceAfter = Math.max(
+            0,
+            updatedRows[0].creditLimit - updatedRows[0].creditUsed,
+          );
+          historyNote = "ثبت سفارش اعتباری و رزرو اعتبار — در حال آماده‌سازی";
         }
-      }
 
-      const itemsWithPrice = cartItems.map((item) => ({
-        productId: item.productId,
-        quantity: item.quantity,
-        price: item.product.price * item.size!.pairSizes.length,
-        color: item.color,
-        size: item.size?.size ?? null,
-      }));
-
-      const total = itemsWithPrice.reduce(
-        (sum, i) => sum + i.price * i.quantity,
-        0,
-      );
-
-      const created = await tx.order.create({
-        data: {
-          userId,
-          status: "PENDING",
-          total,
-          customerName: customerName.trim(),
-          customerPhone: customerPhone.trim(),
-          items: { create: itemsWithPrice },
-        },
-        include: {
-          items: {
-            include: {
-              product: {
-                select: { id: true, name: true, brand: true, price: true },
+        const created = await tx.order.create({
+          data: {
+            userId,
+            status: initialOrderStatus,
+            paymentMethod,
+            paymentStatus: initialPaymentStatus,
+            loyaltyCouponId: coupon?.id,
+            loyaltyDiscount,
+            creditReserved,
+            total,
+            customerName: customerName.trim(),
+            customerPhone: customerPhone.trim(),
+            address: address.trim(),
+            notes: typeof notes === "string" && notes.trim() ? notes.trim() : null,
+            items: { create: itemsWithPrice },
+            statusHistory: {
+              create: {
+                status: initialOrderStatus,
+                actor: "مشتری",
+                note: historyNote,
+              },
+            },
+            ...(paymentMethod === PaymentMethod.CHECK && parsedDueDate
+              ? {
+                  checkSubmission: {
+                    create: {
+                      userId,
+                      checkNumber: cleanCheckNumber,
+                      amount: total,
+                      dueDate: parsedDueDate,
+                      bankName:
+                        typeof bankName === "string" && bankName.trim()
+                          ? bankName.trim()
+                          : null,
+                      status: "PENDING",
+                    },
+                  },
+                }
+              : {}),
+          },
+          include: {
+            items: {
+              include: {
+                product: {
+                  select: { id: true, name: true, brand: true, price: true },
+                },
+              },
+            },
+            statusHistory: {
+              orderBy: { createdAt: "asc" },
+            },
+            checkSubmission: true,
+            loyaltyCoupon: {
+              select: {
+                id: true,
+                code: true,
+                percent: true,
+                minOrders: true,
               },
             },
           },
-        },
-      });
+        });
 
-      await tx.cartItem.deleteMany({
-        where: { userId },
-      });
+        if (
+          paymentMethod === PaymentMethod.CREDIT &&
+          postCreditBalanceAfter !== null
+        ) {
+          await tx.creditLedger.create({
+            data: {
+              userId,
+              orderId: created.id,
+              type: "RESERVE",
+              amount: -total,
+              balanceAfter: postCreditBalanceAfter,
+              reason: `رزرو اعتبار برای سفارش #${created.id}`,
+              actor: "مشتری",
+            },
+          });
+        }
 
-      const trackingCode = `TRK${created.id.toString().padStart(6, "0")}`;
+        await tx.cartItem.deleteMany({
+          where: { userId },
+        });
 
-      return tx.order.update({
-        where: { id: created.id },
-        data: { trackingCode },
-        include: {
-          items: {
-            include: {
-              product: {
-                select: { id: true, name: true, brand: true, price: true },
+        const trackingCode = `TRK${created.id.toString().padStart(6, "0")}`;
+
+        const updatedOrder = await tx.order.update({
+          where: { id: created.id },
+          data: { trackingCode },
+          include: {
+            items: {
+              include: {
+                product: {
+                  select: { id: true, name: true, brand: true, price: true },
+                },
+              },
+            },
+            statusHistory: {
+              orderBy: { createdAt: "asc" },
+            },
+            checkSubmission: true,
+            loyaltyCoupon: {
+              select: {
+                id: true,
+                code: true,
+                percent: true,
+                minOrders: true,
               },
             },
           },
-        },
-      });
-    }, { isolationLevel: "Serializable" });
+        });
+
+        return { order: updatedOrder, subtotal };
+      },
+      { isolationLevel: "Serializable" },
+    );
+
+    const { order, subtotal } = txResult;
 
     if (ADMIN_TELEGRAM_ID && BOT_TOKEN) {
       const itemsText = order.items
@@ -209,6 +504,7 @@ export async function POST(req: NextRequest) {
 🆔 ${order.trackingCode}
 👤 ${order.customerName}
 📞 ${order.customerPhone}
+💳 روش پرداخت: ${order.paymentMethod}
 💰 ${order.total.toLocaleString()} تومان
 
 📦 اقلام:
@@ -227,19 +523,36 @@ ${itemsText}
 
     return successResponse({
       message: "سفارش با موفقیت ثبت شد",
-      order,
+      order: {
+        ...order,
+        checkSubmission: sanitizeCheckSubmission(order.checkSubmission, true),
+      },
+      subtotal,
+      loyaltyDiscount: order.loyaltyDiscount,
+      total: order.total,
       trackingCode: order.trackingCode,
       orderId: order.id,
     });
-  } catch (error: any) {
-    if (error.message === "UNAUTHORIZED") {
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "UNAUTHORIZED") {
       return unauthorizedResponse();
     }
     if (error instanceof OrderValidationError) {
       return errorResponse(error.message, error.status);
     }
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      (error.code === "P2034" || error.code === "P2002")
+    ) {
+      return errorResponse(
+        error.code === "P2002"
+          ? "این کد تخفیف قبلاً استفاده شده است"
+          : "تداخل تراکنش هم‌زمان در موجودی یا اعتبار؛ لطفاً دوباره بررسی کنید",
+        409,
+      );
+    }
 
-    console.error("❌ POST /api/orders error:", error);
+    console.error("❌ POST /api/orders error:", error instanceof Error ? error.message : "unknown");
     return errorResponse("خطا در ثبت سفارش", 500);
   }
 }

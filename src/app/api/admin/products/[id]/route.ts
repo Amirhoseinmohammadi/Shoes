@@ -1,25 +1,60 @@
 import { validCartons, cartonRows } from "@/lib/cartons";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  errorResponse,
-  successResponse,
-  unauthorizedResponse,
-} from "@/lib/apiResponse";
-import { PrismaClient } from "@prisma/client";
+import { DiscountType, VariantAvailability } from "@prisma/client";
+import { errorResponse, successResponse } from "@/lib/apiResponse";
+import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-guard";
 
-const prisma = new PrismaClient();
+function parseDiscountFields(data: any) {
+  const discountType = data.discountType
+    ? (String(data.discountType) as DiscountType)
+    : null;
+  if (discountType && !Object.values(DiscountType).includes(discountType)) {
+    return { error: "نوع تخفیف نامعتبر است" };
+  }
 
-// ⚠️ تعریف Interface RouteContext حذف شد.
+  const discountValue =
+    data.discountValue !== undefined &&
+    data.discountValue !== null &&
+    data.discountValue !== ""
+      ? Number(data.discountValue)
+      : null;
 
-// ⚠️ اصلاح: استفاده از 'any' برای آرگومان دوم برای نادیده گرفتن خطای Type کامپایلر
+  if (discountValue !== null && (!Number.isFinite(discountValue) || discountValue < 0)) {
+    return { error: "مقدار تخفیف نمی‌تواند منفی باشد" };
+  }
+  if (discountType === "PERCENT" && discountValue !== null && discountValue > 100) {
+    return { error: "تخفیف درصدی نمی‌تواند بیشتر از ۱۰۰ باشد" };
+  }
+
+  const discountStartsAt = data.discountStartsAt
+    ? new Date(data.discountStartsAt)
+    : null;
+  const discountEndsAt = data.discountEndsAt ? new Date(data.discountEndsAt) : null;
+
+  if (discountStartsAt && Number.isNaN(discountStartsAt.getTime())) {
+    return { error: "تاریخ شروع تخفیف نامعتبر است" };
+  }
+  if (discountEndsAt && Number.isNaN(discountEndsAt.getTime())) {
+    return { error: "تاریخ پایان تخفیف نامعتبر است" };
+  }
+  if (discountStartsAt && discountEndsAt && discountEndsAt < discountStartsAt) {
+    return { error: "تاریخ پایان تخفیف باید بعد از تاریخ شروع باشد" };
+  }
+
+  return {
+    discountType: discountValue && discountValue > 0 ? discountType : null,
+    discountValue: discountValue && discountValue > 0 ? discountValue : null,
+    discountStartsAt,
+    discountEndsAt,
+  };
+}
+
 export async function GET(req: NextRequest, context: any) {
   try {
-    // دسترسی به ID از طریق ساختار مورد انتظار { params: { id: string } }
     const id = (await context.params).id as string;
     const numericId = Number(id);
 
-    // اعتبارسنجی اولیه
     if (isNaN(numericId) || numericId <= 0) {
       return NextResponse.json(
         { error: "شناسه محصول نامعتبر است" },
@@ -50,7 +85,6 @@ export async function GET(req: NextRequest, context: any) {
   }
 }
 
-// ⚠️ اصلاح: استفاده از 'any' برای آرگومان دوم
 export async function PUT(req: NextRequest, context: any) {
   try {
     const authReq = await requireAuth(req, true);
@@ -65,7 +99,6 @@ export async function PUT(req: NextRequest, context: any) {
     const numericId = Number(id);
     const data = await req.json();
 
-    // اعتبارسنجی ID
     if (isNaN(numericId) || numericId <= 0) {
       return NextResponse.json(
         { error: "شناسه محصول نامعتبر است" },
@@ -73,28 +106,44 @@ export async function PUT(req: NextRequest, context: any) {
       );
     }
 
-    if (!data.name || !data.brand || !data.price || !data.variants) {
+    if (!data.name || !data.brand || data.price === undefined || !data.variants) {
       return NextResponse.json(
         { error: "تمام فیلدهای ضروری را پر کنید" },
         { status: 400 },
       );
     }
 
-    if (!Array.isArray(data.variants) || data.variants.length === 0) {
-      return NextResponse.json(
-        { error: "حداقل یک واریانت الزامی است" },
-        { status: 400 },
-      );
+    const numericPrice = Number(data.price);
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      return errorResponse("قیمت باید بیشتر از صفر باشد", 400);
     }
 
-    if (
-      !Array.isArray(data.variants) ||
-      !data.variants.length ||
-      data.variants.some(
-        (v: any) => !v?.color?.trim() || !validCartons(v.sizes),
-      )
-    )
-      return errorResponse("ترکیب یا موجودی کارتن نامعتبر است", 400);
+    const discount = parseDiscountFields(data);
+    if ("error" in discount && discount.error) {
+      return errorResponse(discount.error, 400);
+    }
+
+    if (!Array.isArray(data.variants) || data.variants.length === 0) {
+      return errorResponse("حداقل یک واریانت الزامی است", 400);
+    }
+
+    const seenColors = new Set<string>();
+    for (const v of data.variants) {
+      const color = typeof v?.color === "string" ? v.color.trim() : "";
+      if (!color || !validCartons(v.sizes)) {
+        return errorResponse("ترکیب یا موجودی کارتن نامعتبر است", 400);
+      }
+      const key = color.toLowerCase();
+      if (seenColors.has(key)) {
+        return errorResponse(`رنگ تکراری «${color}» مجاز نیست`, 400);
+      }
+      seenColors.add(key);
+
+      if (v.allowPresale === true && !String(v.presaleLeadTime ?? "").trim()) {
+        return errorResponse("برای فعال‌سازی پیش‌فروش، زمان تحویل الزامی است", 400);
+      }
+    }
+
     const existingProduct = await prisma.product.findUnique({
       where: { id: numericId },
     });
@@ -112,16 +161,39 @@ export async function PUT(req: NextRequest, context: any) {
       for (const draft of data.variants) {
         const previous = existing.find((v) => v.id === draft.id);
         const color = draft.color.trim();
+        const availabilityStatus =
+          (draft.availabilityStatus as VariantAvailability) ||
+          VariantAvailability.AVAILABLE;
+        const allowPresale = Boolean(draft.allowPresale);
+        const presaleLeadTime =
+          typeof draft.presaleLeadTime === "string" &&
+          draft.presaleLeadTime.trim()
+            ? draft.presaleLeadTime.trim()
+            : null;
+
         const variant = previous
           ? await tx.variant.update({
               where: { id: previous.id },
-              data: { color },
+              data: {
+                color,
+                availabilityStatus,
+                allowPresale,
+                presaleLeadTime,
+              },
             })
-          : await tx.variant.create({ data: { color, productId: numericId } });
+          : await tx.variant.create({
+              data: {
+                color,
+                availabilityStatus,
+                allowPresale,
+                presaleLeadTime,
+                productId: numericId,
+              },
+            });
         keptVariants.push(variant.id);
         await tx.variantImage.deleteMany({ where: { variantId: variant.id } });
         await tx.variantImage.createMany({
-          data: draft.images.map((image: { url: string }) => ({
+          data: (draft.images || []).map((image: { url: string }) => ({
             url: image.url,
             variantId: variant.id,
           })),
@@ -151,8 +223,17 @@ export async function PUT(req: NextRequest, context: any) {
           name: data.name.trim(),
           brand: data.brand.trim(),
           description: data.description?.trim() || "",
-          price: Number(data.price),
-          category: data.category || null,
+          price: numericPrice,
+          discountType: discount.discountType,
+          discountValue: discount.discountValue,
+          discountStartsAt: discount.discountStartsAt,
+          discountEndsAt: discount.discountEndsAt,
+          category: data.category?.trim() || null,
+          subCategory: data.subCategory?.trim() || null,
+          isActive:
+            typeof data.isActive === "boolean"
+              ? data.isActive
+              : existingProduct.isActive,
         },
         include: {
           variants: {
@@ -183,7 +264,6 @@ export async function PUT(req: NextRequest, context: any) {
   }
 }
 
-// ⚠️ اصلاح: استفاده از 'any' برای آرگومان دوم
 export async function DELETE(req: NextRequest, context: any) {
   try {
     const authReq = await requireAuth(req, true);
@@ -197,7 +277,6 @@ export async function DELETE(req: NextRequest, context: any) {
     const id = (await context.params).id as string;
     const numericId = Number(id);
 
-    // اعتبارسنجی ID
     if (isNaN(numericId) || numericId <= 0) {
       return NextResponse.json(
         { error: "شناسه محصول نامعتبر است" },

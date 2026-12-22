@@ -1,4 +1,5 @@
 import { validMix } from "@/lib/cartons";
+import { canPurchaseVariantCarton } from "@/lib/pricing";
 import { NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -53,6 +54,9 @@ async function validateSizeStock(
         select: {
           productId: true,
           color: true,
+          availabilityStatus: true,
+          allowPresale: true,
+          presaleLeadTime: true,
         },
       },
     },
@@ -66,9 +70,14 @@ async function validateSizeStock(
     throw new CartValidationError("اندازه مشخص شده معتبر نیست", 400);
   }
 
-  if (requestedQty > sizeRecord.stock) {
+  const check = canPurchaseVariantCarton(
+    sizeRecord.variant,
+    sizeRecord.stock,
+    requestedQty,
+  );
+  if (!check.allowed) {
     throw new CartValidationError(
-      `موجودی کافی برای کارتن انتخابی نیست. حداکثر موجودی: ${sizeRecord.stock}`,
+      check.reason || `موجودی کافی برای کارتن انتخابی نیست. حداکثر موجودی: ${sizeRecord.stock}`,
       400,
     );
   }

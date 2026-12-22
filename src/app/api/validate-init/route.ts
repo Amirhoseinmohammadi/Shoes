@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
 import { validateInitData, isInitDataExpired } from "@/lib/telegram-validator";
-import { setSessionCookie, clearSessionCookie } from "@/lib/session";
+import { setSessionCookie } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(req: NextRequest) {
@@ -69,13 +69,18 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    await clearSessionCookie();
+    const adminId = (
+      process.env.ADMIN_TELEGRAM_ID ||
+      process.env.NEXT_PUBLIC_ADMIN_USER_ID ||
+      ""
+    ).trim();
+    const isAdmin = Boolean(adminId && telegramId === adminId);
     await setSessionCookie({
       userId: dbUser.id,
       firstName: dbUser.firstName ?? undefined,
       lastName: dbUser.lastName ?? undefined,
       username: dbUser.username ?? undefined,
-      isAdmin: false,
+      isAdmin,
     });
 
     return successResponse({ user: {
@@ -84,7 +89,7 @@ export async function POST(req: NextRequest) {
         first_name: dbUser.firstName,
         last_name: dbUser.lastName,
         username: dbUser.username,
-        isAdmin: false,
+        isAdmin,
       }, });
   } catch (err) {
     console.error("❌ validate-init error:", err);

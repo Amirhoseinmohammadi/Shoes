@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import AdminLoyaltyRules from "@/components/AdminLoyaltyRules";
+import LoyaltyCouponForm from "@/components/LoyaltyCouponForm";
+import { useEffect, useState, useCallback, useId } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import AccessDenied from "@/components/Common/AccessDenied";
 import LoadingSkeleton from "@/components/Common/LoadingSkeleton";
 import EmptyState from "@/components/Common/EmptyState";
+import type {
+  CreditLedgerEntry,
+  CreditTierRuleItem,
+  LoyaltyCouponItem,
+} from "@/types/order";
 import {
   ArrowRightIcon,
   UserGroupIcon,
@@ -14,7 +21,10 @@ import {
   ShoppingBagIcon,
   PhoneIcon,
   AtSymbolIcon,
+  ShieldCheckIcon,
+  TagIcon,
 } from "@heroicons/react/24/outline";
+import toast from "react-hot-toast";
 
 interface UserItem {
   id: number;
@@ -23,49 +33,187 @@ interface UserItem {
   firstName?: string | null;
   lastName?: string | null;
   phone?: string | null;
+  isVerified: boolean;
+  creditLimit: number;
+  creditUsed: number;
+  successfulOrdersCount: number;
   createdAt: string;
-  _count?: {
-    orders: number;
-  };
+  _count?: { orders: number };
+  creditLedger?: CreditLedgerEntry[];
+  loyaltyCoupons?: LoyaltyCouponItem[];
+}
+
+interface CreditEditDraft {
+  creditLimit: string;
+  reason: string;
 }
 
 export default function AdminUsersPage() {
   const { isAdmin, loading: authLoading } = useAuth();
+  const searchInputId = useId();
   const [users, setUsers] = useState<UserItem[]>([]);
+  const [rules, setRules] = useState<CreditTierRuleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [totalCount, setTotalCount] = useState(0);
+  const [busyUserId, setBusyUserId] = useState<number | null>(null);
+  const [drafts, setDrafts] = useState<Record<number, CreditEditDraft>>({});
 
-  const fetchUsers = useCallback(async (query = "") => {
+  const [newMinOrders, setNewMinOrders] = useState("1");
+  const [newRuleLimit, setNewRuleLimit] = useState("");
+  const [newRuleLabel, setNewRuleLabel] = useState("");
+
+  const fetchAll = useCallback(async (query = "", silent = false) => {
     try {
-      setLoading(true);
-      const url = query
-        ? `/api/users?search=${encodeURIComponent(query)}`
-        : "/api/users";
-      const res = await fetch(url);
-      const data = await res.json();
-      if (data.success && data.users) {
-        setUsers(data.users);
-        setTotalCount(data.totalCount || data.users.length);
-      } else {
-        setUsers([]);
-      }
-    } catch (err) {
-      console.error("Error fetching users:", err);
+      if (!silent) setLoading(true);
+      const userUrl = query
+        ? `/api/admin/users?search=${encodeURIComponent(query)}`
+        : "/api/admin/users";
+      const [uRes, rRes] = await Promise.all([
+        fetch(userUrl, { credentials: "include" }),
+        fetch("/api/admin/credit-rules", { credentials: "include" }),
+      ]);
+      const uData = await uRes.json();
+      const rData = await rRes.json();
+      const list: UserItem[] = uData?.users ?? uData?.data?.users ?? [];
+      setUsers(Array.isArray(list) ? list : []);
+      setDrafts((prev) => {
+        const next: Record<number, CreditEditDraft> = {};
+        for (const u of list) {
+          next[u.id] = {
+            creditLimit: prev[u.id]?.creditLimit ?? String(u.creditLimit ?? 0),
+            reason: prev[u.id]?.reason ?? "",
+          };
+        }
+        return next;
+      });
+      const rList = rData?.rules ?? rData?.data?.rules ?? [];
+      setRules(Array.isArray(rList) ? rList : []);
+    } catch {
+      toast.error("خطا در بارگذاری اطلاعات مشتریان");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (isAdmin) {
-      fetchUsers();
-    }
-  }, [isAdmin, fetchUsers]);
+    if (isAdmin) fetchAll();
+  }, [isAdmin, fetchAll]);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleToggleVerify = async (u: UserItem) => {
+    try {
+      setBusyUserId(u.id);
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          userId: u.id,
+          isVerified: !u.isVerified,
+          applyTierRule: !u.isVerified,
+        }),
+      });
+      const data = await res.json();
+      const updated = data?.user ?? data?.data?.user;
+      if (!res.ok || !data?.success || !updated) {
+        toast.error(data?.error || "خطا در تغییر وضعیت احراز");
+        return;
+      }
+      setUsers((prev) => prev.map((x) => (x.id === u.id ? updated : x)));
+      setDrafts((p) => ({
+        ...p,
+        [u.id]: {
+          creditLimit: String(updated.creditLimit ?? 0),
+          reason: "",
+        },
+      }));
+      toast.success(
+        updated.isVerified ? "مشتری احراز شد" : "احراز مشتری لغو شد",
+      );
+    } finally {
+      setBusyUserId(null);
+    }
+  };
+
+  const handleSaveCreditLimit = async (u: UserItem) => {
+    const draft = drafts[u.id];
+    const limitNum = Number(draft?.creditLimit);
+    const reason = (draft?.reason || "").trim();
+    if (!Number.isFinite(limitNum) || limitNum < 0) {
+      toast.error("سقف اعتبار نامعتبر است");
+      return;
+    }
+    if (!reason) {
+      toast.error("برای تغییر دستی سقف اعتبار، ثبت دلیل الزامی است");
+      return;
+    }
+
+    try {
+      setBusyUserId(u.id);
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          userId: u.id,
+          creditLimit: limitNum,
+          reason,
+        }),
+      });
+      const data = await res.json();
+      const updated = data?.user ?? data?.data?.user;
+      if (!res.ok || !data?.success || !updated) {
+        toast.error(data?.error || "خطا در ذخیره سقف اعتبار");
+        return;
+      }
+      setUsers((prev) => prev.map((x) => (x.id === u.id ? updated : x)));
+      setDrafts((p) => ({
+        ...p,
+        [u.id]: { creditLimit: String(updated.creditLimit), reason: "" },
+      }));
+      toast.success("سقف اعتبار و گردش آن ثبت شد");
+    } finally {
+      setBusyUserId(null);
+    }
+  };
+
+  const handleAddRule = async (e: React.FormEvent) => {
     e.preventDefault();
-    fetchUsers(search);
+    const minOrders = Number(newMinOrders);
+    const limit = Number(newRuleLimit);
+    if (!Number.isInteger(minOrders) || minOrders < 0 || !Number.isFinite(limit) || limit < 0) {
+      toast.error("مقادیر قاعدهٔ اعتبار معتبر نیست");
+      return;
+    }
+    const res = await fetch("/api/admin/credit-rules", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        minSuccessfulOrders: minOrders,
+        creditLimit: limit,
+        label: newRuleLabel.trim() || undefined,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.success) {
+      toast.error(data?.error || "خطا در ثبت قاعده");
+      return;
+    }
+    toast.success("قاعدهٔ اعتبار ذخیره شد");
+    setNewRuleLimit("");
+    setNewRuleLabel("");
+    fetchAll(search);
+  };
+
+  const handleDeleteRule = async (id: number) => {
+    const res = await fetch(`/api/admin/credit-rules?id=${id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (res.ok) {
+      setRules((prev) => prev.filter((r) => r.id !== id));
+      toast.success("قاعده حذف شد");
+    }
   };
 
   if (authLoading) {
@@ -76,123 +224,379 @@ export default function AdminUsersPage() {
     );
   }
 
-  if (!isAdmin) {
-    return <AccessDenied />;
-  }
+  if (!isAdmin) return <AccessDenied />;
 
   return (
-    <div className="min-h-screen bg-gray-50/50 dark:bg-gray-900/50 py-8">
+    <div
+      dir="rtl"
+      className="min-h-screen overflow-x-hidden bg-gray-50/50 py-8 dark:bg-[#101113]"
+    >
       <div className="container mx-auto max-w-6xl px-4">
-        {/* Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/admin"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-700 shadow-sm transition hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-              title="بازگشت به داشبورد"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-gray-700 shadow-sm dark:bg-[#1c1e21] dark:text-gray-200"
+              aria-label="بازگشت به داشبورد"
             >
               <ArrowRightIcon className="h-5 w-5" />
             </Link>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <UserGroupIcon className="h-7 w-7 text-emerald-500" />
-                مدیریت کاربران ({totalCount})
+            <div className="min-w-0">
+              <h1 className="flex flex-wrap items-center gap-2 text-xl font-bold text-gray-900 break-words sm:text-2xl dark:text-white">
+                <UserGroupIcon className="h-7 w-7 shrink-0 text-lime-500 dark:text-[#c4fa62]" />
+                <span>
+                  مشتریان، احراز و اعتبار ({users.length.toLocaleString("fa-IR")})
+                </span>
               </h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                لیست کاربران ثبت‌نام شده از طریق تلگرام و وب‌اپلیکیشن
+              <p className="mt-0.5 text-xs text-gray-500 break-words dark:text-[#afb1b8]">
+                مدیریت احراز هویت، سقف اعتبار با ثبت دلیل، قواعد آستانه و کدهای تخفیف
               </p>
             </div>
           </div>
 
-          {/* Search Form */}
-          <form onSubmit={handleSearch} className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="relative flex-1 sm:w-72">
-              <input
-                type="text"
-                placeholder="جستجوی نام، نام کاربری یا تلفن..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pr-10 pl-4 text-xs sm:text-sm text-gray-800 placeholder-gray-400 transition focus:border-cyan-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-              />
-              <MagnifyingGlassIcon className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-            </div>
-            <button
-              type="submit"
-              className="rounded-xl bg-cyan-600 px-4 py-2.5 text-xs sm:text-sm font-medium text-white shadow-sm transition hover:bg-cyan-700"
+          <search className="w-full sm:w-auto">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                fetchAll(search);
+              }}
+              className="flex w-full items-center gap-2 sm:w-auto"
             >
-              جستجو
-            </button>
-          </form>
+              <label htmlFor={searchInputId} className="sr-only">
+                جستجوی نام، نام کاربری یا تلفن
+              </label>
+              <div className="relative min-w-0 flex-1 sm:w-72">
+                <input
+                  id={searchInputId}
+                  type="search"
+                  placeholder="جستجوی نام، نام کاربری یا تلفن..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full min-w-0 rounded-xl border border-gray-200 bg-white py-2.5 pr-10 pl-4 text-xs text-gray-800 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-gray-100"
+                />
+                <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              </div>
+              <button
+                type="submit"
+                className="shrink-0 rounded-xl bg-[#c4fa62] px-4 py-2.5 text-xs font-bold text-black transition hover:brightness-95"
+              >
+                جستجو
+              </button>
+            </form>
+          </search>
         </div>
 
-        {/* Users Content */}
+        {/* Credit Tier Rules (A05) — separate from Auto Loyalty Rules */}
+        <section className="mb-6 min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-[#34363a] dark:bg-[#1c1e21]">
+          <h2 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+            قواعد سقف اعتبار بر پایهٔ خرید موفق (اختیاری / با تصمیم مدیر)
+          </h2>
+          <form
+            onSubmit={handleAddRule}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-4"
+          >
+            <input
+              type="number"
+              min="0"
+              aria-label="حداقل خرید موفق برای قاعده اعتبار"
+              value={newMinOrders}
+              onChange={(e) => setNewMinOrders(e.target.value)}
+              placeholder="حداقل خرید موفق"
+              className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs dark:border-[#34363a] dark:bg-[#101113] dark:text-white"
+            />
+            <input
+              type="number"
+              min="0"
+              aria-label="سقف اعتبار به تومان"
+              value={newRuleLimit}
+              onChange={(e) => setNewRuleLimit(e.target.value)}
+              placeholder="سقف اعتبار (تومان)"
+              className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs dark:border-[#34363a] dark:bg-[#101113] dark:text-white"
+            />
+            <input
+              type="text"
+              aria-label="عنوان قاعده اعتبار"
+              value={newRuleLabel}
+              onChange={(e) => setNewRuleLabel(e.target.value)}
+              placeholder="عنوان قاعده (مثلاً سطح نقره‌ای)"
+              className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs dark:border-[#34363a] dark:bg-[#101113] dark:text-white"
+            />
+            <button
+              type="submit"
+              className="rounded-xl bg-[#c4fa62] px-4 py-2 text-xs font-bold text-black transition hover:brightness-95"
+            >
+              ذخیره قاعده
+            </button>
+          </form>
+
+          {rules.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {rules.map((r) => (
+                <div
+                  key={r.id}
+                  className="flex min-w-0 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs break-words dark:border-[#34363a] dark:bg-[#101113] dark:text-gray-200"
+                >
+                  <span className="break-words">
+                    {r.label ? `${r.label}: ` : ""}حداقل{" "}
+                    {r.minSuccessfulOrders.toLocaleString("fa-IR")} خرید موفق ←{" "}
+                    {r.creditLimit.toLocaleString("fa-IR")} تومان
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteRule(r.id)}
+                    className="shrink-0 text-red-500 hover:text-red-400"
+                    aria-label="حذف قاعده اعتبار"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Auto Loyalty Discount Rules — dedicated component & separate form */}
+        <AdminLoyaltyRules />
+
         {loading ? (
-          <div className="space-y-3">
-            <LoadingSkeleton type="card" count={5} />
-          </div>
+          <LoadingSkeleton type="card" count={4} />
         ) : users.length === 0 ? (
           <EmptyState
             title="کاربری یافت نشد"
-            description={search ? "با این عبارت کاربری پیدا نشد." : "هنوز کاربری ثبت نام نکرده است."}
+            description={
+              search
+                ? "با این عبارت کاربری پیدا نشد."
+                : "هنوز کاربری ثبت نشده است."
+            }
             icon={<UserGroupIcon className="h-8 w-8" />}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {users.map((u) => {
-              const fullName = [u.firstName, u.lastName].filter(Boolean).join(" ") || "بدون نام";
-              const initials = fullName.slice(0, 2);
+              const fullName =
+                [u.firstName, u.lastName].filter(Boolean).join(" ") ||
+                "بدون نام";
+              const draft = drafts[u.id] ?? {
+                creditLimit: String(u.creditLimit ?? 0),
+                reason: "",
+              };
+              const available = Math.max(
+                0,
+                (u.creditLimit || 0) - (u.creditUsed || 0),
+              );
+              const coupons = u.loyaltyCoupons ?? [];
 
               return (
-                <div
+                <article
                   key={u.id}
-                  className="flex flex-col justify-between rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm transition-all hover:shadow-md dark:border-gray-800 dark:bg-gray-800"
+                  className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-[#34363a] dark:bg-[#1c1e21]"
                 >
-                  <div>
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-base font-bold text-white shadow-sm">
-                        {initials}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="truncate font-semibold text-gray-900 dark:text-white">
-                          {fullName}
-                        </h3>
-                        {u.username ? (
-                          <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-                            <AtSymbolIcon className="h-3.5 w-3.5" />
-                            <span>{u.username}</span>
-                          </div>
-                        ) : (
-                          <div className="text-xs text-gray-400">
-                            شناسه: {u.telegramId}
-                          </div>
+                  <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate font-bold text-gray-900 dark:text-white">
+                        {fullName}
+                      </h3>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-[#afb1b8]">
+                        {u.username && (
+                          <span className="flex items-center gap-1 break-all" dir="ltr">
+                            <AtSymbolIcon className="h-3.5 w-3.5 shrink-0" />
+                            {u.username}
+                          </span>
                         )}
+                        {u.phone && (
+                          <span className="flex items-center gap-1" dir="ltr">
+                            <PhoneIcon className="h-3.5 w-3.5 shrink-0" />
+                            {u.phone}
+                          </span>
+                        )}
+                        <span className="flex items-center gap-1">
+                          <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
+                          {new Date(u.createdAt).toLocaleDateString("fa-IR")}
+                        </span>
                       </div>
                     </div>
 
-                    <div className="space-y-2 border-t border-gray-100 pt-3 text-xs text-gray-600 dark:border-gray-700/60 dark:text-gray-300">
-                      {u.phone && (
-                        <div className="flex items-center gap-2">
-                          <PhoneIcon className="h-3.5 w-3.5 text-gray-400" />
-                          <span dir="ltr">{u.phone}</span>
-                        </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                          u.isVerified
+                            ? "bg-emerald-100 text-emerald-800 dark:bg-[#c4fa62]/15 dark:text-[#c4fa62]"
+                            : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+                        }`}
+                      >
+                        {u.isVerified ? "احراز شده" : "در انتظار تأیید"}
+                      </span>
+
+                      <button
+                        type="button"
+                        disabled={busyUserId === u.id}
+                        onClick={() => handleToggleVerify(u)}
+                        className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold transition disabled:opacity-50 ${
+                          u.isVerified
+                            ? "border border-gray-300 bg-gray-100 text-gray-700 hover:bg-gray-200 dark:border-[#34363a] dark:bg-[#101113] dark:text-gray-200"
+                            : "bg-[#c4fa62] text-black hover:brightness-95"
+                        }`}
+                      >
+                        <ShieldCheckIcon className="h-4 w-4" />
+                        <span>{u.isVerified ? "لغو احراز" : "تأیید احراز هویت"}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Key metrics: successful orders, credit limit, available credit */}
+                  <div className="grid grid-cols-2 gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs sm:grid-cols-3 dark:border-[#34363a] dark:bg-[#101113]">
+                    <div className="min-w-0">
+                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                        تعداد سفارش موفق
+                      </span>
+                      <strong className="mt-0.5 block text-gray-900 dark:text-white">
+                        <ShoppingBagIcon className="ml-1 inline h-3.5 w-3.5" />
+                        {u.successfulOrdersCount.toLocaleString("fa-IR")} سفارش
+                      </strong>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                        سقف اعتبار
+                      </span>
+                      <strong className="mt-0.5 block break-words text-gray-900 dark:text-white">
+                        {u.creditLimit.toLocaleString("fa-IR")} تومان
+                      </strong>
+                    </div>
+                    <div className="col-span-2 min-w-0 sm:col-span-1">
+                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                        ماندهٔ اعتبار قابل مصرف
+                      </span>
+                      <strong className="mt-0.5 block break-words text-emerald-700 dark:text-[#c4fa62]">
+                        {available.toLocaleString("fa-IR")} تومان
+                      </strong>
+                      {u.creditUsed > 0 && (
+                        <span className="block text-[10px] text-gray-500 dark:text-[#afb1b8]">
+                          رزروشده/مصرف‌شده:{" "}
+                          {u.creditUsed.toLocaleString("fa-IR")} ت
+                        </span>
                       )}
-                      <div className="flex items-center gap-2">
-                        <CalendarIcon className="h-3.5 w-3.5 text-gray-400" />
-                        <span>عضویت: {new Date(u.createdAt).toLocaleDateString("fa-IR")}</span>
-                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs dark:border-gray-700/60">
-                    <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                      <ShoppingBagIcon className="h-3.5 w-3.5" />
-                      تعداد سفارشات:
-                    </span>
-                    <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 font-bold text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300">
-                      {u._count?.orders ?? 0}
-                    </span>
+                  {/* Manual Credit Limit adjustment */}
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <input
+                      type="number"
+                      min="0"
+                      aria-label={`سقف اعتبار جدید برای ${fullName}`}
+                      value={draft.creditLimit}
+                      onChange={(e) =>
+                        setDrafts((p) => ({
+                          ...p,
+                          [u.id]: { ...draft, creditLimit: e.target.value },
+                        }))
+                      }
+                      placeholder="سقف جدید (تومان)"
+                      className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs dark:border-[#34363a] dark:bg-[#101113] dark:text-white"
+                    />
+                    <input
+                      type="text"
+                      aria-label={`دلیل تغییر سقف اعتبار برای ${fullName}`}
+                      value={draft.reason}
+                      onChange={(e) =>
+                        setDrafts((p) => ({
+                          ...p,
+                          [u.id]: { ...draft, reason: e.target.value },
+                        }))
+                      }
+                      placeholder="دلیل تغییر دستی (الزامی)"
+                      className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs dark:border-[#34363a] dark:bg-[#101113] dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      disabled={busyUserId === u.id}
+                      onClick={() => handleSaveCreditLimit(u)}
+                      className="rounded-xl bg-[#c4fa62] px-3 py-2 text-xs font-bold text-black transition hover:brightness-95 disabled:opacity-50"
+                    >
+                      ثبت سقف اعتبار
+                    </button>
                   </div>
-                </div>
+
+                  {/* Issued & Used Loyalty Coupons */}
+                  <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3 dark:border-[#34363a] dark:bg-[#101113]">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <h4 className="flex items-center gap-1.5 text-xs font-bold text-gray-800 dark:text-gray-200">
+                        <TagIcon className="h-4 w-4 shrink-0 text-lime-600 dark:text-[#c4fa62]" />
+                        <span>کدهای صادرشده و مصرف‌شده</span>
+                      </h4>
+                      <span className="text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                        {coupons.length.toLocaleString("fa-IR")} کد
+                      </span>
+                    </div>
+
+                    {coupons.length === 0 ? (
+                      <p className="text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                        هنوز کد تخفیفی برای این مشتری صادر نشده است.
+                      </p>
+                    ) : (
+                      <ul className="space-y-2">
+                        {coupons.map((c) => (
+                          <li
+                            key={c.id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-[11px] dark:border-[#34363a] dark:bg-[#1c1e21]"
+                          >
+                            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                              <code
+                                dir="ltr"
+                                className="rounded bg-gray-100 px-2 py-0.5 font-mono text-xs font-bold text-gray-900 dark:bg-[#101113] dark:text-[#c4fa62]"
+                              >
+                                {c.code}
+                              </code>
+                              <span className="rounded bg-lime-100 px-1.5 py-0.5 font-bold text-lime-900 dark:bg-[#c4fa62]/15 dark:text-[#c4fa62]">
+                                {c.percent.toLocaleString("fa-IR")}٪
+                              </span>
+                              <span className="text-gray-600 dark:text-[#afb1b8]">
+                                پس از {c.minOrders.toLocaleString("fa-IR")} سفارش
+                              </span>
+                              <span className="rounded border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-700 dark:border-[#34363a] dark:text-gray-300">
+                                {c.source === "AUTO" ? "خودکار" : "دستی"}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {c.isUsed ? (
+                                <span className="inline-flex flex-wrap items-center gap-1 rounded bg-gray-200 px-2 py-0.5 font-medium text-gray-700 dark:bg-[#34363a] dark:text-gray-200">
+                                  <span>مصرف‌شده</span>
+                                  {c.usedOrder?.trackingCode ? (
+                                    <span dir="ltr" className="font-mono">
+                                      ({c.usedOrder.trackingCode})
+                                    </span>
+                                  ) : c.usedOrder ? (
+                                    <span>(سفارش #{c.usedOrder.id.toLocaleString("fa-IR")})</span>
+                                  ) : null}
+                                </span>
+                              ) : (
+                                <span className="rounded bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                  قابل استفاده
+                                </span>
+                              )}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  {/* Manual coupon issuance form */}
+                  <LoyaltyCouponForm
+                    userId={u.id}
+                    successfulOrders={u.successfulOrdersCount}
+                    onIssued={() => fetchAll(search, true)}
+                  />
+
+                  {u.creditLedger && u.creditLedger.length > 0 && (
+                    <div className="mt-3 border-t border-gray-100 pt-2.5 text-[11px] text-gray-500 break-words dark:border-[#34363a] dark:text-[#afb1b8]">
+                      آخرین گردش: {u.creditLedger[0].reason} (
+                      {u.creditLedger[0].amount >= 0 ? "+" : ""}
+                      {u.creditLedger[0].amount.toLocaleString("fa-IR")} ت)
+                    </div>
+                  )}
+                </article>
               );
             })}
           </div>

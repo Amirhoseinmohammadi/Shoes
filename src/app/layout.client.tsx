@@ -7,6 +7,7 @@ import { ToastProvider } from "@/contexts/ToastContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import PageTransition from "@/components/Common/PageTransition";
+import ThemePaletteApplier from "@/components/ThemePaletteApplier";
 
 const Footer = lazy(() => import("@/components/Footer"));
 const BottomNavigation = lazy(() => import("@/components/Header"));
@@ -40,6 +41,7 @@ export default function RootLayoutClient({ children }: RootLayoutClientProps) {
       <ToastProvider>
         <AuthProvider>
           <CartProvider>
+            <ThemePaletteApplier />
             <div className="flex min-h-screen flex-col bg-white dark:bg-gray-900">
               <main id="main-content" className="w-full flex-1 pb-24">
                 <PageTransition>{children}</PageTransition>

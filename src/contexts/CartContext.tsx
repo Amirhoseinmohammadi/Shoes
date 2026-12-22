@@ -1,5 +1,9 @@
 "use client";
 import { validMix } from "@/lib/cartons";
+import {
+  calculateEffectivePairPrice,
+  canPurchaseVariantCarton,
+} from "@/lib/pricing";
 
 import { useAuth } from "@/contexts/AuthContext";
 import type { AuthUser } from "@/types/auth";
@@ -55,8 +59,18 @@ interface ApiCartItemRaw {
     name?: string;
     brand?: string;
     price?: number;
+    discountType?: "PERCENT" | "FIXED" | null;
+    discountValue?: number | null;
+    discountStartsAt?: string | Date | null;
+    discountEndsAt?: string | Date | null;
     image?: string | null;
-    variants?: { color?: string; images?: { url: string }[] }[];
+    variants?: {
+      color?: string;
+      availabilityStatus?: string;
+      allowPresale?: boolean;
+      presaleLeadTime?: string | null;
+      images?: { url: string }[];
+    }[];
   };
   size?: { pairSizes?: number[]; id?: number; label?: string; size?: string; stock?: number } | null;
 }
@@ -74,12 +88,27 @@ function normalizeApiCartItems(items: ApiCartItemRaw[]): CartItem[] {
       ? product.variants?.find((v) => v.color === item.color)
       : undefined;
 
+    const pairsCount = item.size?.pairSizes?.length || 1;
+    const pricing = calculateEffectivePairPrice({
+      price: Number(product.price ?? 0),
+      discountType: product.discountType,
+      discountValue: product.discountValue,
+      discountStartsAt: product.discountStartsAt,
+      discountEndsAt: product.discountEndsAt,
+    });
+    const availCheck = canPurchaseVariantCarton(
+      matchedVariant,
+      typeof item.size?.stock === "number" ? item.size.stock : 0,
+      Number(item.quantity ?? 1),
+    );
+
     return {
       id: item.id,
       productId: product.id ?? item.productId,
       name: product.name ?? "محصول",
       brand: product.brand ?? "",
-      price: Number(product.price ?? 0) * (item.size?.pairSizes?.length || 1),
+      price: pricing.effectivePairPrice * pairsCount,
+      originalPrice: pricing.basePairPrice * pairsCount,
       image:
         matchedVariant?.images?.[0]?.url ||
         product.variants?.[0]?.images?.[0]?.url ||
@@ -88,8 +117,11 @@ function normalizeApiCartItems(items: ApiCartItemRaw[]): CartItem[] {
       quantity: Number(item.quantity ?? 1),
       color: item.color ?? undefined,
       size: item.size?.label ?? item.size?.size ?? undefined,
+      pairSizes: item.size?.pairSizes,
       sizeId: item.sizeId ?? item.size?.id ?? undefined,
       stock: typeof item.size?.stock === "number" ? item.size.stock : undefined,
+      isPresale: availCheck.isPresale,
+      presaleLeadTime: availCheck.leadTime,
     };
   });
 }
@@ -261,19 +293,33 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         const nextQty =
           existingIdx >= 0 ? current[existingIdx].quantity + quantity : quantity;
 
-        if (matchedSize && nextQty > matchedSize.stock) {
+        const check = canPurchaseVariantCarton(
+          matchedVariant,
+          matchedSize.stock,
+          nextQty,
+        );
+        if (!check.allowed) {
           showToast({
             type: "error",
-            message: `موجودی کافی برای کارتن انتخابی نیست. حداکثر موجودی: ${matchedSize.stock}`,
+            message:
+              check.reason ||
+              `موجودی کافی برای کارتن انتخابی نیست. حداکثر موجودی: ${matchedSize.stock}`,
           });
           return false;
         }
+
+        const pricing = calculateEffectivePairPrice(product);
 
         if (existingIdx >= 0) {
           current[existingIdx] = {
             ...current[existingIdx],
             quantity: nextQty,
+            price: pricing.effectivePairPrice * matchedSize.pairSizes.length,
+            originalPrice: pricing.basePairPrice * matchedSize.pairSizes.length,
+            pairSizes: matchedSize.pairSizes,
             stock: matchedSize?.stock ?? current[existingIdx].stock,
+            isPresale: check.isPresale,
+            presaleLeadTime: check.leadTime,
           };
         } else {
           current.unshift({
@@ -281,13 +327,17 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             productId: product.id,
             name: product.name ?? "محصول",
             brand: product.brand ?? "",
-            price: Number(product.price ?? 0) * matchedSize.pairSizes.length,
+            price: pricing.effectivePairPrice * matchedSize.pairSizes.length,
+            originalPrice: pricing.basePairPrice * matchedSize.pairSizes.length,
             image,
             quantity,
             color: resolvedColor ?? undefined,
             size: matchedSize?.size ?? undefined,
+            pairSizes: matchedSize.pairSizes,
             sizeId: sizeId ?? undefined,
             stock: matchedSize?.stock ?? undefined,
+            isPresale: check.isPresale,
+            presaleLeadTime: check.leadTime,
           });
         }
 
@@ -483,6 +533,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         body: JSON.stringify({
           customerName: customer.name,
           customerPhone: customer.phone,
+          address: customer.address,
         }),
       });
 

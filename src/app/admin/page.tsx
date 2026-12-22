@@ -58,15 +58,22 @@ const adminNavCards = [
   },
   {
     href: "/admin/orders",
-    title: "مدیریت سفارشات",
-    description: "مشاهده فاکتورها، پیگیری مرسولات و تغییر وضعیت",
+    title: "مدیریت سفارشات و ارسال",
+    description: "ثبت حمل‌کننده، کد مرسوله، وضعیت سفارش و پرداخت نقدی",
     icon: <ClipboardDocumentListIcon className="h-8 w-8 text-blue-400" />,
     gradient: "from-blue-900/40 via-blue-800/20 to-gray-900 border-blue-500/20 hover:border-blue-500/50",
   },
   {
+    href: "/admin/checks",
+    title: "صف بررسی چک‌ها",
+    description: "بررسی مدارک چک مشتریان، تأیید یا رد با دلیل و تاریخچه",
+    icon: <BanknotesIcon className="h-8 w-8 text-lime-400" />,
+    gradient: "from-lime-900/40 via-lime-800/20 to-gray-900 border-lime-500/20 hover:border-lime-500/50",
+  },
+  {
     href: "/admin/users",
-    title: "کاربران و مشتریان",
-    description: "مشاهده لیست اعضا، اطلاعات تلگرام و سوابق خرید",
+    title: "مشتریان و اعتبار",
+    description: "احراز هویت، سقف اعتبار، قواعد خرید موفق و گردش اعتبار",
     icon: <UserGroupIcon className="h-8 w-8 text-emerald-400" />,
     gradient: "from-emerald-900/40 via-emerald-800/20 to-gray-900 border-emerald-500/20 hover:border-emerald-500/50",
   },
@@ -134,7 +141,7 @@ export default function AdminPage() {
                 سلام، {user?.first_name || "مدیر گرامی"} 👋
               </h1>
               <p className="mt-1 text-xs sm:text-sm text-cyan-100 max-w-xl">
-                به پیشخوان مدیریت فروشگاه کفش ایران استپس خوش آمدید. آمار و وضعیت جاری در زیر قابل مشاهده است.
+                به پیشخوان مدیریت فروشگاه کفش Artmanshoes خوش آمدید. آمار و وضعیت جاری در زیر قابل مشاهده است.
               </p>
             </div>
           </div>

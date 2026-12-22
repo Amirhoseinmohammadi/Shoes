@@ -1,27 +1,21 @@
 import { validCartons, cartonRows } from "@/lib/cartons";
 import { NextRequest, NextResponse } from "next/server";
-import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
-import { PrismaClient } from "@prisma/client";
-
-declare global {
-  var prisma: PrismaClient | undefined;
-}
-
-const prisma = global.prisma || new PrismaClient();
-
-if (process.env.NODE_ENV !== "production") global.prisma = prisma;
+import { errorResponse } from "@/lib/apiResponse";
+import { prisma } from "@/lib/prisma";
 
 export async function GET(req: NextRequest) {
   try {
     const url = new URL(req.url);
     const id = url.searchParams.get("id");
+    const category = url.searchParams.get("category")?.trim() || undefined;
+    const subCategory = url.searchParams.get("subCategory")?.trim() || undefined;
     const page = parseInt(url.searchParams.get("page") || "1", 10);
-    const limit = parseInt(url.searchParams.get("limit") || "20", 10);
+    const limit = parseInt(url.searchParams.get("limit") || "50", 10);
     const skip = (page - 1) * limit;
 
     if (id) {
       const product = await prisma.product.findUnique({
-        where: { id: parseInt(id) },
+        where: { id: parseInt(id, 10) },
         include: { variants: { include: { images: true, sizes: true } } },
       });
 
@@ -39,13 +33,23 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    const where: Record<string, unknown> = { isActive: true };
+    if (category && category !== "all" && category !== "همه") {
+      where.category = category;
+    }
+    if (subCategory && subCategory !== "all" && subCategory !== "همه") {
+      where.subCategory = subCategory;
+    }
+
     const products = await prisma.product.findMany({
+      where,
       skip,
       take: limit,
       include: { variants: { include: { images: true, sizes: true } } },
+      orderBy: { id: "desc" },
     });
 
-    const total = await prisma.product.count();
+    const total = await prisma.product.count({ where });
 
     return NextResponse.json({ data: products, pagination: { page, limit, total } });
   } catch (error) {

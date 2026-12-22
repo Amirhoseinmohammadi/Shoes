@@ -1,26 +1,99 @@
 import { validCartons, cartonRows } from "@/lib/cartons";
 import { NextRequest, NextResponse } from "next/server";
-import { errorResponse, successResponse, unauthorizedResponse } from "@/lib/apiResponse";
+import { DiscountType, VariantAvailability } from "@prisma/client";
+import { errorResponse, successResponse } from "@/lib/apiResponse";
 import { requireAuth } from "@/lib/auth-guard";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
-const prisma = new PrismaClient();
+function parseDiscountFields(data: any) {
+  const discountType = data.discountType
+    ? (String(data.discountType) as DiscountType)
+    : null;
+  if (discountType && !Object.values(DiscountType).includes(discountType)) {
+    return { error: "نوع تخفیف نامعتبر است" };
+  }
+
+  const discountValue =
+    data.discountValue !== undefined &&
+    data.discountValue !== null &&
+    data.discountValue !== ""
+      ? Number(data.discountValue)
+      : null;
+
+  if (discountValue !== null && (!Number.isFinite(discountValue) || discountValue < 0)) {
+    return { error: "مقدار تخفیف نمی‌تواند منفی باشد" };
+  }
+  if (discountType === "PERCENT" && discountValue !== null && discountValue > 100) {
+    return { error: "تخفیف درصدی نمی‌تواند بیشتر از ۱۰۰ باشد" };
+  }
+
+  const discountStartsAt = data.discountStartsAt
+    ? new Date(data.discountStartsAt)
+    : null;
+  const discountEndsAt = data.discountEndsAt ? new Date(data.discountEndsAt) : null;
+
+  if (discountStartsAt && Number.isNaN(discountStartsAt.getTime())) {
+    return { error: "تاریخ شروع تخفیف نامعتبر است" };
+  }
+  if (discountEndsAt && Number.isNaN(discountEndsAt.getTime())) {
+    return { error: "تاریخ پایان تخفیف نامعتبر است" };
+  }
+  if (discountStartsAt && discountEndsAt && discountEndsAt < discountStartsAt) {
+    return { error: "تاریخ پایان تخفیف باید بعد از تاریخ شروع باشد" };
+  }
+
+  return {
+    discountType: discountValue && discountValue > 0 ? discountType : null,
+    discountValue: discountValue && discountValue > 0 ? discountValue : null,
+    discountStartsAt,
+    discountEndsAt,
+  };
+}
+
+function validateVariantsPayload(variants: any[]) {
+  if (!Array.isArray(variants) || variants.length === 0) {
+    return "حداقل یک واریانت الزامی است";
+  }
+
+  const seenColors = new Set<string>();
+  for (const v of variants) {
+    const color = typeof v?.color === "string" ? v.color.trim() : "";
+    if (!color || !validCartons(v.sizes)) {
+      return "ترکیب یا موجودی کارتن نامعتبر است";
+    }
+    const key = color.toLowerCase();
+    if (seenColors.has(key)) {
+      return `رنگ تکراری «${color}» مجاز نیست`;
+    }
+    seenColors.add(key);
+
+    if (!v.images || v.images.length === 0) {
+      return "هر واریانت باید نام رنگ و حداقل یک تصویر داشته باشد";
+    }
+
+    const status = (v.availabilityStatus ?? "AVAILABLE") as VariantAvailability;
+    if (!Object.values(VariantAvailability).includes(status)) {
+      return "وضعیت موجودی تنوع نامعتبر است";
+    }
+
+    if (v.allowPresale === true && !String(v.presaleLeadTime ?? "").trim()) {
+      return "برای فعال‌سازی پیش‌فروش، ثبت زمان تحویل الزامی است";
+    }
+  }
+
+  return null;
+}
 
 export async function GET(request: NextRequest) {
   try {
-    // ✅ مرحله 1: بررسی احراز هویت ادمین
     const authReq = await requireAuth(request, true);
     if (!authReq) {
-      console.warn("❌ Unauthorized GET products attempt");
       return NextResponse.json(
         { error: "Unauthorized - admin access required" },
         { status: 401 },
       );
     }
 
-    
-
-    // ✅ مرحله 2: دریافت تمام محصولات
     const products = await prisma.product.findMany({
       include: {
         variants: {
@@ -30,16 +103,10 @@ export async function GET(request: NextRequest) {
           },
         },
       },
-      orderBy: {
-        id: "desc",
-      },
+      orderBy: { id: "desc" },
     });
 
-    return NextResponse.json(products, {
-      headers: {
-        "Cache-Control": "public, max-age=60, stale-while-revalidate=30",
-      },
-    });
+    return NextResponse.json(products);
   } catch (error) {
     console.error("❌ Error fetching products:", error);
     return NextResponse.json(
@@ -51,23 +118,17 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // ✅ مرحله 1: بررسی احراز هویت ادمین
     const authReq = await requireAuth(request, true);
     if (!authReq) {
-      console.warn("❌ Unauthorized POST product attempt");
       return NextResponse.json(
         { error: "Unauthorized - admin access required" },
         { status: 401 },
       );
     }
 
-    
-
-    // ✅ مرحله 2: دریافت داده های از request
     const data = await request.json();
 
-    // ✅ مرحله 3: اعتبارسنجی داده های ضروری
-    if (!data.name || !data.brand || !data.price || !data.variants) {
+    if (!data.name || !data.brand || data.price === undefined || !data.variants) {
       return NextResponse.json(
         {
           error: "تمام فیلدهای ضروری را پر کنید",
@@ -77,27 +138,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!Array.isArray(data.variants) || data.variants.length === 0) {
-      return NextResponse.json(
-        { error: "حداقل یک واریانت الزامی است" },
-        { status: 400 },
-      );
+    const numericPrice = Number(data.price);
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      return errorResponse("قیمت باید بیشتر از صفر باشد", 400);
     }
 
-    if (!Array.isArray(data.variants) || !data.variants.length || data.variants.some((v:any)=>!v?.color?.trim() || !validCartons(v.sizes))) return errorResponse("ترکیب یا موجودی کارتن نامعتبر است",400);
-    // ✅ مرحله 4: بررسی اینکه هر واریانت حداقل یک تصویر دارد
-    const hasInvalidVariants = data.variants.some(
-      (v: any) => !v.color || !v.images || v.images.length === 0,
-    );
-
-    if (hasInvalidVariants) {
-      return NextResponse.json(
-        { error: "هر واریانت باید نام رنگ و حداقل یک تصویر داشته باشد" },
-        { status: 400 },
-      );
+    const discount = parseDiscountFields(data);
+    if ("error" in discount && discount.error) {
+      return errorResponse(discount.error, 400);
     }
 
-    // ✅ مرحله 5: بررسی نام منحصر به فرد
+    const variantErr = validateVariantsPayload(data.variants);
+    if (variantErr) {
+      return errorResponse(variantErr, 400);
+    }
+
     const existingProduct = await prisma.product.findUnique({
       where: { name: data.name.trim() },
     });
@@ -109,24 +164,36 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ✅ مرحله 6: ایجاد محصول و واریانت‌ها
     const product = await prisma.product.create({
       data: {
         name: data.name.trim(),
         brand: data.brand.trim(),
         description: data.description?.trim() || "",
-        price: Number(data.price),
-        category: data.category || null,
+        price: numericPrice,
+        discountType: discount.discountType,
+        discountValue: discount.discountValue,
+        discountStartsAt: discount.discountStartsAt,
+        discountEndsAt: discount.discountEndsAt,
+        category: data.category?.trim() || null,
+        subCategory: data.subCategory?.trim() || null,
+        isActive: typeof data.isActive === "boolean" ? data.isActive : true,
         image: data.image || "",
         variants: {
           create: data.variants.map((variant: any) => ({
             color: variant.color.trim(),
+            availabilityStatus:
+              (variant.availabilityStatus as VariantAvailability) ||
+              VariantAvailability.AVAILABLE,
+            allowPresale: Boolean(variant.allowPresale),
+            presaleLeadTime:
+              typeof variant.presaleLeadTime === "string" &&
+              variant.presaleLeadTime.trim()
+                ? variant.presaleLeadTime.trim()
+                : null,
             images: {
               create: variant.images
                 .filter((img: any) => img.url)
-                .map((image: any) => ({
-                  url: image.url,
-                })),
+                .map((image: any) => ({ url: image.url })),
             },
             sizes: {
               create: cartonRows(variant.sizes),
@@ -144,10 +211,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    
-
-    return successResponse({ message: "محصول با موفقیت ایجاد شد",
-      product, });
+    return successResponse({ message: "محصول با موفقیت ایجاد شد", product });
   } catch (error: any) {
     console.error("❌ Error creating product:", error);
     return NextResponse.json(

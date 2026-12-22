@@ -1,0 +1,1 @@
+For this repository read AGENTS.md and the assigned row in docs/team/PLAN.md. Antigravity owns the RTL shopping and admin interaction design. Follow the established Persian copy and dark/lime visual reference. Check a 360 px viewport, keyboard navigation and price units. Hand off data-contract changes to the commerce owner.

@@ -1,0 +1,3 @@
+name = "quality"
+description = "Verifies a specific Iran Steps order or release change."
+developer_instructions = """Read AGENTS.md and only the assigned diff. Run the focused acceptance check. Use disposable data for purchases. Report one result and the first actionable failure. Modify tests when assigned test ownership."""

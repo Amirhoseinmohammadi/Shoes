@@ -5,11 +5,7 @@ import { useCart, CartItem } from "@/contexts/CartContext";
 import { useToast } from "@/contexts/ToastContext";
 import Image from "next/image";
 import Link from "next/link";
-import CheckoutModal from "@/components/CheckoutModal";
-
-/* ================= HELPERS ================= */
-
-const formatQuantity = (quantity: number) => `${quantity} جفت`;
+import CheckoutModal, { summarizeCartons } from "@/components/CheckoutModal";
 
 const calculateTotal = (items: CartItem[]) =>
   items.reduce((total, item) => {
@@ -17,8 +13,6 @@ const calculateTotal = (items: CartItem[]) =>
     const quantity = Number(item.quantity) || 0;
     return total + price * quantity;
   }, 0);
-
-/* ================= ITEM CARD ================= */
 
 const CartItemCard = ({
   item,
@@ -31,96 +25,105 @@ const CartItemCard = ({
   onUpdateQuantity: (id: number, qty: number) => void;
   onRemove: (id: number) => void;
 }) => {
-  const quantityIncrement = 1;
   const itemPrice = Number(item.price) || 0;
   const itemQuantity = Number(item.quantity) || 0;
   const itemTotal = itemPrice * itemQuantity;
   const atMaxStock =
-    typeof item.stock === "number" && itemQuantity >= item.stock;
+    !item.isPresale &&
+    typeof item.stock === "number" &&
+    itemQuantity >= item.stock;
+  const pairsCount = item.pairSizes?.length
+    ? item.pairSizes.length * itemQuantity
+    : null;
 
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-gray-800">
-      <div className="mb-4 flex gap-4">
+    <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-[#34363a] dark:bg-[#1c1e21]">
+      <div className="mb-4 flex gap-3 sm:gap-4">
         <Image
           src={item.image || "/images/default-shoe.png"}
           alt={item.name}
           width={80}
           height={80}
-          className="h-20 w-20 rounded-xl object-cover"
+          className="h-20 w-20 shrink-0 rounded-xl object-cover"
         />
 
         <div className="min-w-0 flex-1">
           <Link
             href={`/products/${item.productId}`}
-            className="block truncate text-sm font-bold hover:text-cyan-600 dark:hover:text-cyan-400"
+            className="block truncate text-sm font-bold text-gray-900 hover:text-lime-600 dark:text-white dark:hover:text-[#c4fa62]"
           >
             {item.name}
           </Link>
           {item.brand && (
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <p className="mt-1 text-xs text-gray-500 dark:text-[#afb1b8]">
               برند: {item.brand}
             </p>
           )}
           {(item.color || item.size) && (
             <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
               {item.color && (
-                <span className="rounded-md bg-gray-100 px-2 py-0.5 text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+                <span className="rounded-md bg-gray-100 px-2 py-0.5 text-gray-700 dark:bg-[#141518] dark:text-[#fafafa]">
                   رنگ: {item.color}
                 </span>
               )}
               {item.size && (
-                <span className="rounded-md bg-gray-100 px-2 py-0.5 text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+                <span className="rounded-md bg-gray-100 px-2 py-0.5 break-words text-gray-700 dark:bg-[#141518] dark:text-[#afb1b8]">
                   {item.size}
+                </span>
+              )}
+              {item.isPresale && item.presaleLeadTime && (
+                <span className="rounded-md bg-lime-100 px-2 py-0.5 text-lime-900 dark:bg-lime-300/15 dark:text-[#c4fa62]">
+                  پیش‌فروش • {item.presaleLeadTime}
                 </span>
               )}
             </div>
           )}
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            قیمت واحد: {itemPrice.toLocaleString()} تومان
+          <p className="mt-1 text-xs text-gray-500 dark:text-[#afb1b8]">
+            قیمت هر کارتن: {itemPrice.toLocaleString("fa-IR")} تومان
           </p>
         </div>
 
-        <div className="text-left">
-          <p className="font-bold">{itemTotal.toLocaleString()} تومان</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {formatQuantity(itemQuantity)}
+        <div className="shrink-0 text-left">
+          <p className="font-bold text-gray-900 dark:text-[#c4fa62]">
+            {itemTotal.toLocaleString("fa-IR")} تومان
+          </p>
+          <p className="text-xs text-gray-500 dark:text-[#afb1b8]">
+            {itemQuantity.toLocaleString("fa-IR")} کارتن
+            {pairsCount !== null
+              ? ` (${pairsCount.toLocaleString("fa-IR")} جفت)`
+              : ""}
           </p>
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-gray-100 pt-3 dark:border-gray-700">
+      <div className="flex items-center justify-between border-t border-gray-100 pt-3 dark:border-[#34363a]">
         <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={loading || itemQuantity <= 1}
             onClick={() =>
-              onUpdateQuantity(
-                item.id,
-                Math.max(1, itemQuantity - quantityIncrement),
-              )
+              onUpdateQuantity(item.id, Math.max(1, itemQuantity - 1))
             }
             aria-label="کاهش تعداد"
-            className="h-8 w-8 rounded-lg bg-gray-100 font-bold transition hover:bg-gray-200 disabled:opacity-40 dark:bg-gray-700 dark:hover:bg-gray-600"
+            className="h-8 w-8 rounded-lg bg-gray-100 font-bold transition hover:bg-gray-200 disabled:opacity-40 dark:bg-[#141518] dark:text-white dark:hover:bg-gray-700"
           >
             −
           </button>
-          <span className="min-w-[2rem] text-center font-bold">
-            {itemQuantity}
+          <span className="min-w-[2rem] text-center font-bold dark:text-white">
+            {itemQuantity.toLocaleString("fa-IR")}
           </span>
           <button
             type="button"
             disabled={loading || atMaxStock}
-            onClick={() =>
-              onUpdateQuantity(item.id, itemQuantity + quantityIncrement)
-            }
+            onClick={() => onUpdateQuantity(item.id, itemQuantity + 1)}
             aria-label="افزایش تعداد"
-            className="h-8 w-8 rounded-lg bg-gray-100 font-bold transition hover:bg-gray-200 disabled:opacity-40 dark:bg-gray-700 dark:hover:bg-gray-600"
+            className="h-8 w-8 rounded-lg bg-gray-100 font-bold transition hover:bg-gray-200 disabled:opacity-40 dark:bg-[#141518] dark:text-white dark:hover:bg-gray-700"
           >
             +
           </button>
-          {typeof item.stock === "number" && (
+          {typeof item.stock === "number" && !item.isPresale && (
             <span className="mr-1 text-xs text-gray-400">
-              (موجودی: {item.stock})
+              (موجودی: {item.stock.toLocaleString("fa-IR")})
             </span>
           )}
         </div>
@@ -137,8 +140,6 @@ const CartItemCard = ({
     </div>
   );
 };
-
-/* ================= PAGE ================= */
 
 const CartPage = () => {
   const {
@@ -187,6 +188,7 @@ const CartPage = () => {
   const handleConfirmOrder = async (data: {
     name: string;
     phone: string;
+    address?: string;
     orderId: number;
     trackingCode: string;
   }) => {
@@ -213,10 +215,10 @@ const CartPage = () => {
 
   if (loading && cartItems.length === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-900">
+      <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-[#101113]">
         <div className="text-center">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-cyan-500 border-t-transparent" />
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-lime-400 border-t-transparent" />
+          <p className="text-sm text-gray-600 dark:text-[#afb1b8]">
             در حال بارگذاری سبد خرید...
           </p>
         </div>
@@ -226,12 +228,15 @@ const CartPage = () => {
 
   if (cartItems.length === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-gray-900">
+      <div className="flex min-h-screen items-center justify-center bg-gray-50 dark:bg-[#101113]">
         <div className="text-center">
-          <h1 className="mb-4 text-2xl font-bold">سبد خرید خالی است</h1>
+          <h1 className="mb-4 text-2xl font-bold dark:text-white">
+            سبد خرید خالی است
+          </h1>
           <Link
             href="/products"
-            className="inline-block rounded-full bg-cyan-500 px-6 py-3 font-medium text-white transition hover:bg-cyan-600"
+            style={{ backgroundColor: "var(--brand-accent, #c4fa62)" }}
+            className="inline-block rounded-full px-6 py-3 font-bold text-[#111111] transition hover:brightness-95"
           >
             مشاهده محصولات
           </Link>
@@ -241,12 +246,15 @@ const CartPage = () => {
   }
 
   const total = calculateTotal(cartItems);
+  const summary = summarizeCartons(cartItems);
 
   return (
-    <div className="min-h-screen bg-gray-200 dark:bg-gray-900">
+    <div dir="rtl" className="min-h-screen bg-gray-100 dark:bg-[#101113]">
       <div className="mx-auto max-w-2xl space-y-3 px-4 py-4 pb-8">
         <div className="flex items-center justify-between px-1">
-          <h1 className="text-lg font-bold">سبد خرید ({cartItems.length})</h1>
+          <h1 className="text-lg font-bold dark:text-white">
+            سبد خرید ({cartItems.length.toLocaleString("fa-IR")})
+          </h1>
           <button
             type="button"
             disabled={loading}
@@ -273,18 +281,18 @@ const CartPage = () => {
           />
         ))}
 
-        <div className="rounded-2xl bg-white p-6 dark:bg-gray-800">
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-[#34363a] dark:bg-[#1c1e21]">
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span>تعداد کارتن‌ها</span>
-              <span>
-                {cartItems.reduce((sum, i) => sum + i.quantity, 0)} جفت
+            <div className="flex justify-between text-gray-600 dark:text-[#afb1b8]">
+              <span>جمع کارتن و جفت</span>
+              <span className="font-semibold text-gray-900 dark:text-white">
+                {summary.summaryLabel}
               </span>
             </div>
-            <div className="flex justify-between border-t border-gray-100 pt-2 text-lg font-bold dark:border-gray-700">
-              <span>مبلغ قابل پرداخت</span>
-              <span className="text-cyan-600 dark:text-cyan-400">
-                {total.toLocaleString()} تومان
+            <div className="flex justify-between border-t border-gray-100 pt-2 text-lg font-bold dark:border-[#34363a]">
+              <span className="dark:text-white">مبلغ قابل پرداخت</span>
+              <span className="text-gray-900 dark:text-[#c4fa62]">
+                {total.toLocaleString("fa-IR")} تومان
               </span>
             </div>
           </div>
@@ -292,7 +300,7 @@ const CartPage = () => {
           <div className="mt-4 flex gap-3">
             <Link
               href="/products"
-              className="flex-1 rounded-full border border-gray-300 py-3 text-center font-medium transition hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700"
+              className="flex-1 rounded-full border border-gray-300 py-3 text-center font-medium transition hover:bg-gray-50 dark:border-[#34363a] dark:text-white dark:hover:bg-[#141518]"
             >
               خرید بیشتر
             </Link>
@@ -300,7 +308,8 @@ const CartPage = () => {
               type="button"
               disabled={loading}
               onClick={handleOpenCheckout}
-              className="flex-1 rounded-full bg-cyan-500 py-3 font-bold text-white transition hover:bg-cyan-600 disabled:opacity-50"
+              style={{ backgroundColor: "var(--brand-accent, #c4fa62)" }}
+              className="flex-1 rounded-full py-3 font-bold text-[#111111] transition hover:brightness-95 disabled:opacity-50"
             >
               تکمیل سفارش
             </button>
