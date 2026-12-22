@@ -1,252 +1,181 @@
+// Wholesale carton catalog data:
+// - Each variant is a single color.
+// - Product.price is the price per PAIR in Toman.
+// - Each carton contains 10 pairs (2x5 consecutive sizes) or 12 pairs (2x6 consecutive sizes).
+// - Stock counts whole single-color cartons.
+
+function twoPairsEach(startSize, endSize) {
+  const pairSizes = [];
+  for (let size = startSize; size <= endSize; size++) {
+    pairSizes.push(size, size);
+  }
+  return pairSizes;
+}
+
+const MIX_NOGHLI_21_25 = twoPairsEach(21, 25); // 10 pairs: 21×2..25×2
+const MIX_KIDS_31_35 = twoPairsEach(31, 35); // 10 pairs: 31×2..35×2
+const MIX_KIDS_31_36 = twoPairsEach(31, 36); // 12 pairs: 31×2..36×2
+const MIX_MID_32_36 = twoPairsEach(32, 36); // 10 pairs: 32×2..36×2
+
 const shoesData = [
   {
     name: "کفش ورزشی بچه گانه",
     brand: "لاگوست",
-    price: 3700000,
+    category: "پسر",
+    subCategory: "اسپرت",
+    price: 370000, // هر جفت (کارتن ۱۰ جفتی = ۳٬۷۰۰٬۰۰۰ تومان)
+    description:
+      "فروش فقط به‌صورت کارتن تک‌رنگ ۱۰ جفتی (سایز ۳۱ تا ۳۵، از هر سایز ۲ جفت).",
     variants: [
       {
         color: "سفید",
         images: ["/images/products/lacoste/lacoste-sefid-meshki.webp"],
-        sizes: [
-          { size: "31", stock: 5 },
-          { size: "32", stock: 4 },
-          { size: "33", stock: 3 },
-          { size: "34", stock: 2 },
-          { size: "35", stock: 6 },
-        ],
+        cartons: [{ pairSizes: MIX_KIDS_31_35, stock: 8 }],
       },
       {
         color: "کرم",
         images: ["/images/products/lacoste/lacoste-kerem.webp"],
-        sizes: [
-          { size: "31", stock: 5 },
-          { size: "32", stock: 4 },
-          { size: "33", stock: 3 },
-          { size: "34", stock: 2 },
-          { size: "35", stock: 6 },
-        ],
+        cartons: [{ pairSizes: MIX_KIDS_31_35, stock: 6 }],
       },
       {
         color: "مشکی",
         images: ["/images/products/lacoste/lacoste-meshki.webp"],
-        sizes: [
-          { size: "31", stock: 2 },
-          { size: "32", stock: 5 },
-          { size: "33", stock: 3 },
-          { size: "34", stock: 4 },
-          { size: "35", stock: 1 },
-        ],
+        cartons: [{ pairSizes: MIX_KIDS_31_35, stock: 5 }],
       },
       {
         color: "آبی",
         images: ["/images/products/lacoste/lacoste-sefid-abi.webp"],
-        sizes: [
-          { size: "31", stock: 3 },
-          { size: "32", stock: 2 },
-          { size: "33", stock: 4 },
-          { size: "34", stock: 1 },
-          { size: "35", stock: 5 },
-        ],
+        cartons: [{ pairSizes: MIX_KIDS_31_35, stock: 7 }],
       },
     ],
   },
   {
     name: "دو خط",
     brand: "پاندا",
-    price: 3700000,
+    category: "میانه",
+    subCategory: "کتونی",
+    price: 370000, // هر جفت (کارتن ۱۰ جفتی = ۳٬۷۰۰٬۰۰۰ تومان)
+    description:
+      "فروش فقط به‌صورت کارتن تک‌رنگ ۱۰ جفتی (سایز ۳۲ تا ۳۶، از هر سایز ۲ جفت).",
     variants: [
       {
         color: "سفید",
         images: ["/images/products/doKhat/doKhat-sefid-meshki.webp"],
-        sizes: [
-          { size: "32", stock: 4 },
-          { size: "33", stock: 3 },
-          { size: "34", stock: 5 },
-          { size: "35", stock: 2 },
-          { size: "36", stock: 6 },
-        ],
+        cartons: [{ pairSizes: MIX_MID_32_36, stock: 7 }],
       },
       {
         color: "کرم",
         images: ["/images/products/doKhat/doKhat-sefid-kerem.webp"],
-        sizes: [
-          { size: "32", stock: 2 },
-          { size: "33", stock: 4 },
-          { size: "34", stock: 3 },
-          { size: "35", stock: 5 },
-          { size: "36", stock: 1 },
-        ],
+        cartons: [{ pairSizes: MIX_MID_32_36, stock: 5 }],
       },
       {
         color: "مشکی-کرم",
-        images: ["/images/products/doKhat/doKhat-meshki-kerem.webp"],
-        sizes: [
-          { size: "32", stock: 3 },
-          { size: "33", stock: 2 },
-          { size: "34", stock: 4 },
-          { size: "35", stock: 6 },
-          { size: "36", stock: 3 },
-        ],
+        images: ["/images/products/doKhat/doKhat-meski-kerem.webp"],
+        cartons: [{ pairSizes: MIX_MID_32_36, stock: 6 }],
       },
       {
         color: "مشکی",
         images: ["/images/products/doKhat/doKhat-meshki-sefid.webp"],
-        sizes: [
-          { size: "32", stock: 5 },
-          { size: "33", stock: 4 },
-          { size: "34", stock: 2 },
-          { size: "35", stock: 3 },
-          { size: "36", stock: 2 },
-        ],
+        cartons: [{ pairSizes: MIX_MID_32_36, stock: 8 }],
       },
     ],
   },
   {
     name: "جردن",
     brand: "پاموک",
-    price: 4000000,
+    category: "پسر",
+    subCategory: "کتونی",
+    price: 400000, // هر جفت (کارتن ۱۲ جفتی = ۴٬۸۰۰٬۰۰۰ تومان)
+    description:
+      "فروش فقط به‌صورت کارتن تک‌رنگ ۱۲ جفتی (سایز ۳۱ تا ۳۶، از هر سایز ۲ جفت).",
     variants: [
       {
         color: "کرم",
         images: ["/images/products/jordan/jordan-kerem.webp"],
-        sizes: [
-          { size: "31", stock: 4 },
-          { size: "32", stock: 3 },
-          { size: "33", stock: 5 },
-          { size: "34", stock: 2 },
-          { size: "35", stock: 6 },
-        ],
+        cartons: [{ pairSizes: MIX_KIDS_31_36, stock: 6 }],
       },
       {
         color: "مشکی",
         images: ["/images/products/jordan/jordan-sefid-meshki.webp"],
-        sizes: [
-          { size: "31", stock: 2 },
-          { size: "32", stock: 5 },
-          { size: "33", stock: 3 },
-          { size: "34", stock: 4 },
-          { size: "35", stock: 1 },
-        ],
+        cartons: [{ pairSizes: MIX_KIDS_31_36, stock: 5 }],
       },
       {
         color: "طوسی",
         images: ["/images/products/jordan/jordan-tosi.webp"],
-        sizes: [
-          { size: "31", stock: 2 },
-          { size: "32", stock: 5 },
-          { size: "33", stock: 3 },
-          { size: "34", stock: 4 },
-          { size: "35", stock: 1 },
-        ],
+        cartons: [{ pairSizes: MIX_KIDS_31_36, stock: 4 }],
       },
     ],
   },
   {
     name: "باب داگ",
     brand: "Timberland",
-    price: 3900000,
+    category: "نقلی",
+    subCategory: "روزمره",
+    price: 390000, // هر جفت (کارتن ۱۰ جفتی = ۳٬۹۰۰٬۰۰۰ تومان)
+    description:
+      "فروش فقط به‌صورت کارتن تک‌رنگ ۱۰ جفتی نقلی (سایز ۲۱ تا ۲۵، از هر سایز ۲ جفت).",
     variants: [
       {
         color: "مشکی",
         images: ["/images/products/bobDog/bobDog-black.webp"],
-        sizes: [
-          { size: "32", stock: 5 },
-          { size: "33", stock: 4 },
-          { size: "34", stock: 3 },
-          { size: "35", stock: 2 },
-          { size: "36", stock: 6 },
-        ],
+        cartons: [{ pairSizes: MIX_NOGHLI_21_25, stock: 8 }],
       },
       {
         color: "آبی",
         images: ["/images/products/bobDog/bobDog-blue.webp"],
-        sizes: [
-          { size: "32", stock: 5 },
-          { size: "33", stock: 4 },
-          { size: "34", stock: 3 },
-          { size: "35", stock: 2 },
-          { size: "36", stock: 6 },
-        ],
+        cartons: [{ pairSizes: MIX_NOGHLI_21_25, stock: 10 }],
       },
       {
         color: "صورتی",
         images: ["/images/products/bobDog/bobDog-pink.webp"],
-        sizes: [
-          { size: "32", stock: 5 },
-          { size: "33", stock: 4 },
-          { size: "34", stock: 3 },
-          { size: "35", stock: 2 },
-          { size: "36", stock: 6 },
-        ],
+        cartons: [{ pairSizes: MIX_NOGHLI_21_25, stock: 7 }],
       },
       {
         color: "طوسی",
         images: ["/images/products/bobDog/bobDog-tosi.webp"],
-        sizes: [
-          { size: "32", stock: 5 },
-          { size: "33", stock: 4 },
-          { size: "34", stock: 3 },
-          { size: "35", stock: 2 },
-          { size: "36", stock: 6 },
-        ],
+        cartons: [{ pairSizes: MIX_NOGHLI_21_25, stock: 6 }],
       },
     ],
   },
   {
     name: "کرومی",
     brand: "Nike",
-    price: 4400000,
+    category: "دختر",
+    subCategory: "کتونی",
+    price: 440000, // هر جفت (کارتن ۱۰ جفتی = ۴٬۴۰۰٬۰۰۰ تومان)
+    description:
+      "فروش فقط به‌صورت کارتن تک‌رنگ ۱۰ جفتی (سایز ۳۲ تا ۳۶، از هر سایز ۲ جفت).",
     variants: [
       {
         color: "صورتی",
         images: ["/images/products/koromy/koromy-pink.webp"],
-        sizes: [
-          { size: "32", stock: 4 },
-          { size: "33", stock: 3 },
-          { size: "34", stock: 2 },
-          { size: "35", stock: 5 },
-          { size: "36", stock: 1 },
-        ],
+        cartons: [{ pairSizes: MIX_MID_32_36, stock: 6 }],
       },
     ],
   },
   {
     name: "سه قلب",
     brand: "Timberland",
-    price: 4400000,
+    category: "دختر",
+    subCategory: "اسپرت",
+    price: 440000, // هر جفت (کارتن ۱۰ جفتی = ۴٬۴۰۰٬۰۰۰ تومان)
+    description:
+      "فروش فقط به‌صورت کارتن تک‌رنگ ۱۰ جفتی (سایز ۳۲ تا ۳۶، از هر سایز ۲ جفت).",
     variants: [
       {
         color: "بنفش",
         images: ["/images/products/3ghalb/3ghalb-banafsh.webp"],
-        sizes: [
-          { size: "32", stock: 2 },
-          { size: "33", stock: 4 },
-          { size: "34", stock: 3 },
-          { size: "35", stock: 6 },
-          { size: "36", stock: 5 },
-        ],
+        cartons: [{ pairSizes: MIX_MID_32_36, stock: 6 }],
       },
       {
         color: "صورتی",
         images: ["/images/products/3ghalb/3ghalb-pink.webp"],
-        sizes: [
-          { size: "32", stock: 3 },
-          { size: "33", stock: 2 },
-          { size: "34", stock: 5 },
-          { size: "35", stock: 4 },
-          { size: "36", stock: 6 },
-        ],
+        cartons: [{ pairSizes: MIX_MID_32_36, stock: 8 }],
       },
       {
         color: "کرم",
         images: ["/images/products/3ghalb/3ghalb-keremi.webp"],
-        sizes: [
-          { size: "32", stock: 3 },
-          { size: "33", stock: 2 },
-          { size: "34", stock: 5 },
-          { size: "35", stock: 4 },
-          { size: "36", stock: 6 },
-        ],
+        cartons: [{ pairSizes: MIX_MID_32_36, stock: 7 }],
       },
     ],
   },
