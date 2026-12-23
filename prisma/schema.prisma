@@ -26,6 +26,7 @@ model User {
   phoneVerifiedAt       DateTime?
   authEmail             String?  @unique
   emailVerifiedAt       DateTime?
+  passwordHash          String?
   sessionVersion        Int      @default(0)
   lastLoginAt           DateTime?
   legacyMigratedAt      DateTime?
@@ -33,7 +34,9 @@ model User {
   isVerified            Boolean  @default(false)
   creditLimit           Float    @default(0)
   creditUsed            Float    @default(0)
+  loyaltyPoints         Int      @default(0)
   loyaltyCoupons        LoyaltyCoupon[]
+  loyaltyPointLedger    LoyaltyPointLedger[]
   successfulOrdersCount Int      @default(0)
 
   createdAt             DateTime @default(now())
@@ -233,21 +236,27 @@ model Order {
   shipmentCode   String?
   shippedAt      DateTime?
 
-  paymentMethod  PaymentMethod @default(CASH)
-  paymentStatus  PaymentStatus @default(PENDING)
-  creditReserved Float         @default(0)
-  creditReleased Boolean       @default(false)
-  stockReleased  Boolean       @default(false)
-  countedSuccess Boolean       @default(false)
+  paymentMethod         PaymentMethod @default(CASH)
+  paymentStatus         PaymentStatus @default(PENDING)
+  paymentTermLabel      String?
+  paymentTermSnapshot   String?
+  paymentTermSnapshotAt DateTime?
+  creditReserved        Float         @default(0)
+  creditReleased        Boolean       @default(false)
+  stockReleased         Boolean       @default(false)
+  countedSuccess        Boolean       @default(false)
+  pointsAwarded         Boolean       @default(false)
 
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
 
-  user           User          @relation(fields: [userId], references: [id])
-  items          OrderItem[]
-  statusHistory  OrderStatusHistory[]
-  checkSubmission CheckSubmission?
-  creditLedger   CreditLedger[]
+  user                  User          @relation(fields: [userId], references: [id])
+  items                 OrderItem[]
+  statusHistory         OrderStatusHistory[]
+  checkSubmission       CheckSubmission?
+  creditLedger          CreditLedger[]
+  notification          OrderNotification?
+  pointLedgerEntries    LoyaltyPointLedger[]
 
   @@map("orders")
 }
@@ -356,16 +365,23 @@ model CreditTierRule {
 }
 
 model StoreSetting {
-  id                 Int      @id @default(1)
-  storeName          String   @default("Artmanshoes")
-  supportPhone       String   @default("09120000000")
-  shippingFee        Float    @default(0)
-  telegramBot        String   @default("@IranStepsBot")
-  orderNotifications Boolean  @default(true)
-  publishedPalette   Json?
-  previewPalette     Json?
-  previousPalette    Json?
-  updatedAt          DateTime @updatedAt
+  id                      Int      @id @default(1)
+  storeName               String   @default("Artmanshoes")
+  supportPhone            String   @default("09120000000")
+  shippingFee             Float    @default(0)
+  telegramBot             String   @default("@IranStepsBot")
+  orderNotifications      Boolean  @default(true)
+  cashTermsEnabled        Boolean  @default(true)
+  cashTermsLabel          String   @default("نقدی")
+  cashTermsDescription    String   @default("تسویه نقدی خارج از سایت پس از هماهنگی با فروشگاه انجام می‌شود.")
+  checkTermsEnabled       Boolean  @default(true)
+  checkTermsLabel         String   @default("چکی")
+  checkTermsDescription   String   @default("شرایط و هماهنگی دریافت چک خارج از سایت و پس از تأیید فروشگاه انجام می‌شود.")
+  pointsPerDeliveredOrder Int      @default(100)
+  publishedPalette        Json?
+  previewPalette          Json?
+  previousPalette         Json?
+  updatedAt               DateTime @updatedAt
 
   @@map("store_settings")
 }
@@ -450,6 +466,45 @@ enum CreditEventType {
 enum LoyaltyCouponSource {
   AUTO
   MANUAL
+  POINTS_AUTO
+}
+
+enum LoyaltyRewardType {
+  PERCENT_COUPON
+  FIXED_COUPON
+}
+
+enum LoyaltyPointEventType {
+  ORDER_DELIVERED
+  MANUAL_ADJUST
+}
+
+enum TelegramDestinationType {
+  PRIVATE
+  GROUP
+}
+
+enum TelegramDestinationStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  DISCONNECTED
+}
+
+enum TelegramPairingStatus {
+  PENDING
+  USED
+  EXPIRED
+  CANCELLED
+}
+
+enum TelegramNotificationStatus {
+  PENDING
+  SENDING
+  DEFERRED
+  SENT
+  FAILED
+  UNKNOWN
 }
 
 model LoyaltyDiscountRule {
@@ -467,19 +522,135 @@ model LoyaltyDiscountRule {
   @@map("loyalty_discount_rules")
 }
 
+model LoyaltyPointRewardRule {
+  id              Int               @id @default(autoincrement())
+  minPoints       Int
+  rewardType      LoyaltyRewardType @default(PERCENT_COUPON)
+  discountPercent Int?
+  discountAmount  Float?
+  label           String?
+  isActive        Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  coupons         LoyaltyCoupon[]
+
+  @@index([isActive, minPoints])
+  @@map("loyalty_point_reward_rules")
+}
+
+model LoyaltyPointLedger {
+  id           Int                   @id @default(autoincrement())
+  userId       Int
+  orderId      Int?
+  type         LoyaltyPointEventType @default(ORDER_DELIVERED)
+  points       Int
+  balanceAfter Int
+  reason       String
+  actor        String?
+  createdAt    DateTime              @default(now())
+
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order        Order?                @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([orderId])
+  @@map("loyalty_point_ledger")
+}
+
 model LoyaltyCoupon {
-  id        Int                  @id @default(autoincrement())
-  userId    Int
-  user      User                 @relation(fields: [userId], references: [id])
-  ruleId    Int?
-  rule      LoyaltyDiscountRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
-  code      String               @unique
-  minOrders Int
-  percent   Int
-  source    LoyaltyCouponSource  @default(MANUAL)
-  createdAt DateTime             @default(now())
-  order     Order?
+  id             Int                     @id @default(autoincrement())
+  userId         Int
+  user           User                    @relation(fields: [userId], references: [id])
+  ruleId         Int?
+  rule           LoyaltyDiscountRule?    @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  pointRuleId    Int?
+  pointRule      LoyaltyPointRewardRule? @relation(fields: [pointRuleId], references: [id], onDelete: SetNull)
+  code           String                  @unique
+  minOrders      Int?
+  minPoints      Int?
+  rewardType     LoyaltyRewardType       @default(PERCENT_COUPON)
+  percent        Int                     @default(0)
+  discountAmount Float?
+  label          String?
+  source         LoyaltyCouponSource     @default(MANUAL)
+  createdAt      DateTime                @default(now())
+  order          Order?
 
   @@unique([userId, minOrders])
+  @@unique([userId, minPoints])
   @@map("loyalty_coupons")
+}
+
+model TelegramDestination {
+  id              Int                       @id @default(autoincrement())
+  type            TelegramDestinationType
+  chatId          String                    @unique
+  displayName     String
+  username        String?
+  status          TelegramDestinationStatus @default(PENDING_APPROVAL)
+  isActive        Boolean                   @default(false)
+  approvedAt      DateTime?
+  approvedByLabel String?
+  lastTestAt      DateTime?
+  lastTestStatus  TelegramNotificationStatus?
+  lastTestError   String?
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+
+  notifications   OrderNotification[]
+  pairingCodes    TelegramPairingCode[]
+
+  @@index([status, isActive])
+  @@map("telegram_destinations")
+}
+
+model TelegramPairingCode {
+  id                     Int                     @id @default(autoincrement())
+  type                   TelegramDestinationType
+  tokenHash              String                  @unique
+  codePrefix             String
+  status                 TelegramPairingStatus   @default(PENDING)
+  expiresAt              DateTime
+  consumedAt             DateTime?
+  createdByUserId        Int?
+  createdByLabel         String?
+  resultingDestinationId Int?
+  resultingDestination   TelegramDestination?    @relation(fields: [resultingDestinationId], references: [id], onDelete: SetNull)
+  createdAt              DateTime                @default(now())
+
+  @@index([status, expiresAt])
+  @@map("telegram_pairing_codes")
+}
+
+model OrderNotification {
+  id                          Int                        @id @default(autoincrement())
+  orderId                     Int                        @unique
+  idempotencyKey              String                     @unique
+  destinationId               Int?
+  destinationNameSnapshot     String?
+  destinationTypeSnapshot     TelegramDestinationType?
+  destinationChatIdSnapshot   String?
+  reassignedFromName          String?
+  reassignedAt                DateTime?
+  reassignedByLabel           String?
+  status                      TelegramNotificationStatus @default(PENDING)
+  messageText                 String
+  totalCartons                Int                        @default(0)
+  totalPairs                  Int                        @default(0)
+  telegramMessageId           String?
+  attemptCount                Int                        @default(0)
+  lastAttemptAt               DateTime?
+  sentAt                      DateTime?
+  lastErrorCode               String?
+  lastError                   String?
+  createdAt                   DateTime                   @default(now())
+  updatedAt                   DateTime                   @updatedAt
+
+  order                       Order                      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  destination                 TelegramDestination?       @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([destinationId])
+  @@map("order_notifications")
 }

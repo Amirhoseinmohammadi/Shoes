@@ -1,46 +1,64 @@
-/* Artman Shoes — Production Global Design System
- * Warm ivory (#FCFAF4), sand (#E8E2D6), ink (#202720), forest (#245747).
+/* Artman Shoes — Official Business-Card Design System
+ * White (#FFFFFF), Charcoal (#110F13), Golden Yellow (#C9AF0F).
  */
 
 :root,
 .artman-surface {
   color-scheme: light;
-  --artman-ivory: #fcfaf4;
-  --artman-ivory-elevated: #fffdf9;
-  --artman-sand: #e8e2d6;
-  --artman-sand-soft: #f3efe7;
-  --artman-sand-strong: #d5cbb8;
-  --artman-ink: #202720;
-  --artman-ink-muted: #51584d;
-  --artman-forest: #245747;
-  --artman-forest-hover: #1b4336;
-  --artman-forest-soft: #e4ede8;
-  --artman-forest-border: #b6cbc0;
+
+  /* Official business-card palette */
+  --artman-white: #ffffff;
+  --artman-soft: #f6f6f5;
+  --artman-border: #e4e3de;
+  --artman-charcoal: #110f13;
+  --artman-charcoal-soft: #242129;
+  --artman-gold: #c9af0f;
+  --artman-gold-median: #b7a11a;
+  --artman-gold-hover: #a68e0c;
+  --artman-gold-soft: #fbf7df;
+  --artman-gold-border: #e3d47e;
+  --artman-gold-ink: #725e00;
+
+  /* Legacy semantic aliases mapped safely for zero contrast regressions.
+   * --artman-forest stays deep charcoal (#110F13) so legacy
+   * `bg-[var(--artman-forest)] text-[#FCFAF4]` elements remain >18:1 crisp.
+   */
+  --artman-ivory: var(--artman-white);
+  --artman-ivory-elevated: var(--artman-white);
+  --artman-sand: #ecebe5;
+  --artman-sand-soft: var(--artman-soft);
+  --artman-sand-strong: #d0cfc8;
+  --artman-ink: var(--artman-charcoal);
+  --artman-ink-muted: #4b494e;
+  --artman-forest: var(--artman-charcoal);
+  --artman-forest-hover: var(--artman-charcoal-soft);
+  --artman-forest-soft: var(--artman-gold-soft);
+  --artman-forest-border: var(--artman-gold-border);
 
   /* Status tokens (high contrast >= 4.5:1) */
-  --artman-status-pending-bg: #f6eed9;
-  --artman-status-pending-fg: #6b4c08;
-  --artman-status-pending-border: #e1cf9f;
+  --artman-status-pending-bg: #fbf7df;
+  --artman-status-pending-fg: #725e00;
+  --artman-status-pending-border: #e3d47e;
 
-  --artman-status-confirmed-bg: #e3ebf3;
-  --artman-status-confirmed-fg: #1f4263;
-  --artman-status-confirmed-border: #b6c9dd;
+  --artman-status-confirmed-bg: #edf2f7;
+  --artman-status-confirmed-fg: #1e3a5f;
+  --artman-status-confirmed-border: #cbd5e1;
 
-  --artman-status-processing-bg: #ebe7de;
-  --artman-status-processing-fg: #3a4037;
-  --artman-status-processing-border: #d0c9ba;
+  --artman-status-processing-bg: #f1f0ec;
+  --artman-status-processing-fg: #2b282e;
+  --artman-status-processing-border: #d0cfc8;
 
-  --artman-status-shipped-bg: #e1eee7;
-  --artman-status-shipped-fg: #1b4a3b;
-  --artman-status-shipped-border: #aecabd;
+  --artman-status-shipped-bg: #e6f2ec;
+  --artman-status-shipped-fg: #184735;
+  --artman-status-shipped-border: #b7d4c6;
 
-  --artman-status-delivered-bg: #e4ece4;
-  --artman-status-delivered-fg: #214624;
-  --artman-status-delivered-border: #b4cbb5;
+  --artman-status-delivered-bg: #e7f3e8;
+  --artman-status-delivered-fg: #1d4b23;
+  --artman-status-delivered-border: #b7d4ba;
 
-  --artman-status-danger-bg: #f5e5e3;
-  --artman-status-danger-fg: #7e261f;
-  --artman-status-danger-border: #dfbbb6;
+  --artman-status-danger-bg: #fbe9e7;
+  --artman-status-danger-fg: #8b1e16;
+  --artman-status-danger-border: #e6b8b3;
 
   /* Spacing rhythm: 4 / 8 / 16 / 24 / 32px */
   --artman-radius-sm: 10px;
@@ -48,12 +66,12 @@
   --artman-radius-lg: 18px;
   --artman-radius-xl: 20px;
 
-  --artman-shadow-soft: 0 2px 10px rgba(32, 39, 32, 0.05);
-  --artman-shadow-card: 0 8px 24px rgba(32, 39, 32, 0.07);
+  --artman-shadow-soft: 0 2px 10px rgba(17, 15, 19, 0.05);
+  --artman-shadow-card: 0 10px 26px rgba(17, 15, 19, 0.08);
 }
 
 .artman-surface {
-  background-color: var(--artman-ivory);
+  background-color: var(--artman-white);
   color: var(--artman-ink);
   font-family: "Shabnam", "Vazirmatn", system-ui, -apple-system, sans-serif;
   overflow-x: clip;
@@ -78,7 +96,7 @@
 }
 
 .artman-surface :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--artman-forest);
+  outline: 2px solid var(--artman-charcoal);
   outline-offset: 2px;
 }
 
@@ -87,6 +105,235 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--artman-sand-strong) transparent;
+}
+
+/* Unlayered component classes — immune to Tailwind v4 dev cache omissions */
+.artman-btn-primary {
+  background-color: var(--artman-gold);
+  color: var(--artman-charcoal);
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.artman-btn-primary:hover:not(:disabled) {
+  background-color: var(--artman-gold-hover);
+}
+
+.artman-btn-primary:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.artman-btn-primary:disabled {
+  background-color: var(--artman-sand-strong);
+  color: var(--artman-ink-muted);
+  cursor: not-allowed;
+}
+
+.artman-btn-dark {
+  background-color: var(--artman-charcoal);
+  color: #ffffff;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.artman-btn-dark:hover:not(:disabled) {
+  background-color: var(--artman-charcoal-soft);
+}
+
+.artman-btn-dark:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.artman-btn-dark:disabled {
+  background-color: var(--artman-sand-strong);
+  color: var(--artman-ink-muted);
+  cursor: not-allowed;
+}
+
+.artman-btn-secondary {
+  background-color: var(--artman-sand);
+  color: var(--artman-charcoal);
+  border: 1px solid transparent;
+}
+
+.artman-btn-secondary:hover:not(:disabled) {
+  background-color: var(--artman-sand-strong);
+}
+
+.artman-btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.artman-btn-outline {
+  background-color: var(--artman-white);
+  color: var(--artman-charcoal);
+  border: 1px solid var(--artman-sand-strong);
+}
+
+.artman-btn-outline:hover:not(:disabled) {
+  background-color: var(--artman-soft);
+}
+
+.artman-btn-outline:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.artman-btn-ghost {
+  background-color: transparent;
+  color: var(--artman-charcoal);
+  border: 1px solid transparent;
+}
+
+.artman-btn-ghost:hover:not(:disabled) {
+  background-color: var(--artman-soft);
+}
+
+.artman-btn-ghost:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.artman-btn-danger {
+  background-color: var(--artman-status-danger-bg);
+  color: var(--artman-status-danger-fg);
+  border: 1px solid var(--artman-status-danger-border);
+}
+
+.artman-btn-danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.artman-btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.artman-badge-gold {
+  background-color: var(--artman-gold);
+  color: var(--artman-charcoal);
+  border-color: var(--artman-gold-hover);
+}
+
+.artman-badge-dark {
+  background-color: var(--artman-charcoal);
+  color: #ffffff;
+  border-color: var(--artman-charcoal);
+}
+
+.artman-nav-active {
+  background-color: var(--artman-charcoal);
+  color: #ffffff;
+}
+
+.artman-nav-idle {
+  background-color: transparent;
+  color: var(--artman-charcoal);
+}
+
+.artman-nav-idle:hover {
+  background-color: var(--artman-soft);
+}
+
+.artman-nav-admin {
+  background-color: var(--artman-gold-soft);
+  color: var(--artman-charcoal);
+  border: 1px solid var(--artman-gold-border);
+}
+
+.artman-nav-admin:hover {
+  background-color: var(--artman-charcoal);
+  color: #ffffff;
+  border-color: var(--artman-charcoal);
+}
+
+.artman-nav-admin-active {
+  background-color: var(--artman-charcoal);
+  color: #ffffff;
+  border: 1px solid var(--artman-charcoal);
+}
+
+.artman-bottom-nav {
+  background-color: rgba(255, 255, 255, 0.98);
+  border-top: 1px solid var(--artman-border);
+}
+
+/* Unlayered RTL-safe custom select — immune to Tailwind v4 dev cache omissions */
+.artman-surface select.artman-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px 10px 42px;
+  border: 1px solid var(--artman-sand-strong);
+  border-radius: 14px;
+  background-color: var(--artman-white);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23110F13' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 14px center;
+  background-size: 16px 16px;
+  color: var(--artman-charcoal);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.artman-surface select.artman-select:hover {
+  border-color: var(--artman-ink-muted);
+}
+
+.artman-surface select.artman-select:focus-visible {
+  outline: none;
+  border-color: var(--artman-charcoal);
+  box-shadow: 0 0 0 3px rgba(201, 175, 15, 0.28);
+}
+
+.artman-surface select.artman-select.is-invalid {
+  border-color: var(--artman-status-danger-fg);
+}
+
+/* Restrained business-card geometric accents (overflow-safe at 360px) */
+.artman-gold-bar {
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(
+    115deg,
+    var(--artman-charcoal) 0%,
+    var(--artman-charcoal) 62%,
+    var(--artman-gold) 62%,
+    var(--artman-gold) 86%,
+    var(--artman-charcoal) 86%,
+    var(--artman-charcoal) 100%
+  );
+}
+
+.artman-diagonal-cut {
+  position: relative;
+  overflow: hidden;
+}
+
+.artman-diagonal-cut::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 96px;
+  height: 12px;
+  background: linear-gradient(
+    125deg,
+    var(--artman-gold) 0%,
+    var(--artman-gold) 58%,
+    var(--artman-charcoal) 58%,
+    var(--artman-charcoal) 100%
+  );
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .artman-surface .artman-admin-workspace {
@@ -114,5 +361,565 @@
   .artman-surface .artman-catalog-workspace {
     grid-template-columns: 260px minmax(0, 1fr);
     align-items: start;
+  }
+}
+
+/* =====================================================================
+ * Artman Motion Utilities (GPU-composited, RTL-safe, reduced-motion safe)
+ * ===================================================================== */
+
+.artman-scroll-progress {
+  background: linear-gradient(
+    90deg,
+    var(--artman-gold-hover) 0%,
+    var(--artman-gold) 55%,
+    var(--artman-charcoal) 100%
+  );
+  transform-origin: right center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artman-scroll-progress {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: entry)) {
+    @keyframes artman-scroll-fill {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .artman-scroll-progress {
+      animation: artman-scroll-fill auto linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @keyframes artman-sheen-slide {
+    0% {
+      transform: translateX(120%);
+    }
+    45%,
+    100% {
+      transform: translateX(-160%);
+    }
+  }
+
+  .artman-gold-sheen {
+    position: relative;
+  }
+
+  .artman-gold-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 38%;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.42) 50%,
+      transparent 100%
+    );
+    pointer-events: none;
+    animation: artman-sheen-slide 6.5s ease-in-out infinite;
+  }
+
+  @keyframes artman-badge-pop-kf {
+    0% {
+      transform: scale(0.82);
+    }
+    55% {
+      transform: scale(1.18);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .artman-badge-pop {
+    animation: artman-badge-pop-kf 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .artman-card-lift {
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.24s ease;
+  }
+
+  .artman-card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px rgba(17, 15, 19, 0.11);
+    border-color: var(--artman-gold-border);
+  }
+}
+
+.artman-hero-tilt-wrap {
+  perspective: 1100px;
+}
+
+.artman-hero-tilt-card {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  will-change: transform;
+}
+
+.artman-hero-glare {
+  pointer-events: none;
+  opacity: var(--glare-opacity, 0);
+  background: radial-gradient(
+    420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(201, 175, 15, 0.2) 32%,
+    transparent 68%
+  );
+  transition: opacity 0.28s ease;
+}
+
+/* Editorial Hero Stage & Ambient Motion (GPU-composited only) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes artman-hero-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .artman-hero-rise {
+    animation: artman-hero-rise 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .artman-hero-rise-d1 {
+    animation-delay: 0.06s;
+  }
+  .artman-hero-rise-d2 {
+    animation-delay: 0.12s;
+  }
+  .artman-hero-rise-d3 {
+    animation-delay: 0.18s;
+  }
+  .artman-hero-rise-d4 {
+    animation-delay: 0.24s;
+  }
+
+  @keyframes artman-shoe-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(-1.2deg);
+    }
+    50% {
+      transform: translate3d(0, -10px, 0) rotate(0.8deg);
+    }
+  }
+
+  .artman-shoe-float {
+    animation: artman-shoe-float 5.4s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @keyframes artman-shadow-breathe {
+    0%,
+    100% {
+      transform: scaleX(1);
+      opacity: 0.42;
+    }
+    50% {
+      transform: scaleX(0.86);
+      opacity: 0.24;
+    }
+  }
+
+  .artman-shadow-breathe {
+    animation: artman-shadow-breathe 5.4s ease-in-out infinite;
+  }
+
+  @keyframes artman-pulse-dot {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.45);
+      opacity: 0.55;
+    }
+  }
+
+  .artman-pulse-dot {
+    animation: artman-pulse-dot 2.4s ease-in-out infinite;
+  }
+
+  @keyframes artman-marquee-rtl {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(50%, 0, 0);
+    }
+  }
+
+  .artman-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: artman-marquee-rtl 30s linear infinite;
+    will-change: transform;
+  }
+
+  .artman-marquee-paused .artman-marquee-track,
+  .artman-marquee-wrap:hover .artman-marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Zero-reflow Scroll-Driven Card Reveal */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes artman-card-scroll-in {
+      from {
+        opacity: 0.15;
+        transform: translate3d(0, 24px, 0) scale(0.975);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .artman-scroll-reveal {
+      animation: artman-card-scroll-in auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+
+  @supports not ((animation-timeline: view()) and (animation-range: entry)) {
+    .artman-scroll-reveal-io {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+      transition:
+        opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .artman-scroll-reveal-io.is-revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .artman-cta-sweep {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .artman-cta-sweep::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -45%;
+    width: 40%;
+    background: linear-gradient(
+      115deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.4) 50%,
+      transparent 100%
+    );
+    transform: translate3d(0, 0, 0);
+    pointer-events: none;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .artman-cta-sweep:hover::after {
+    transform: translate3d(380%, 0, 0);
+  }
+}
+
+.artman-card-accent-top {
+  position: relative;
+  overflow: hidden;
+}
+
+.artman-card-accent-top::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--artman-gold-hover) 0%,
+    var(--artman-gold) 55%,
+    var(--artman-charcoal) 100%
+  );
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.artman-card-accent-top:hover::before {
+  transform: scaleX(1);
+}
+
+/* =====================================================================
+ * Modern Editorial Motion Enhancements (MWG Patterns:
+ * parallax-scroll-effects, interactive-content-reveal,
+ * anchor-positioning-tab-underline)
+ * ===================================================================== */
+
+@property --spot-inner {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --spot-outer {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.artman-spot-container {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-inner: 0px;
+  --spot-outer: 0px;
+}
+
+.artman-spot-layer {
+  background: radial-gradient(
+    circle at var(--spot-x) var(--spot-y),
+    rgba(201, 175, 15, 0.24) 0%,
+    rgba(201, 175, 15, 0.08) 45%,
+    transparent 72%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at var(--spot-x) var(--spot-y),
+    black var(--spot-inner, 0%),
+    transparent var(--spot-outer, 0%)
+  );
+  mask-image: radial-gradient(
+    circle at var(--spot-x) var(--spot-y),
+    black var(--spot-inner, 0%),
+    transparent var(--spot-outer, 0%)
+  );
+  mask-repeat: no-repeat;
+  transition:
+    --spot-inner 0.25s ease-out,
+    --spot-outer 0.25s ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .artman-spot-container:hover {
+    --spot-inner: 110px;
+    --spot-outer: 260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artman-spot-layer {
+    transition: none !important;
+    display: none;
+  }
+}
+
+.artman-marquee-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 5%,
+    black 95%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 5%,
+    black 95%,
+    transparent 100%
+  );
+}
+
+.artman-hero-watermark {
+  font-size: clamp(3.6rem, 11vw, 8.2rem);
+  line-height: 0.85;
+}
+
+.artman-carousel-progress {
+  transform-origin: right center;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes artman-carousel-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .artman-carousel-progress.is-running {
+    animation: artman-carousel-fill 5.5s linear forwards;
+  }
+
+  @keyframes artman-underline-in {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .artman-underline-draw {
+    transform-origin: right center;
+    animation: artman-underline-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+  }
+
+  @keyframes artman-spin-slow {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .artman-stamp-spin {
+    animation: artman-spin-slow 24s linear infinite;
+    will-change: transform;
+  }
+
+  .artman-orbit-slow {
+    animation: artman-spin-slow 64s linear infinite reverse;
+  }
+
+  @keyframes artman-img-swap-kf {
+    from {
+      opacity: 0.45;
+      transform: scale(1.12);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.18);
+    }
+  }
+
+  .artman-img-swap img {
+    animation: artman-img-swap-kf 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Scroll-driven parallax watermark & staggered wholesale journey cards */
+  @supports ((animation-timeline: scroll()) and (animation-range: entry)) {
+    @keyframes artman-watermark-drift {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(-44px, 0, 0);
+      }
+    }
+
+    .artman-hero-watermark {
+      animation: artman-watermark-drift auto linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 640px;
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes artman-story-parallax {
+      from {
+        opacity: 0.45;
+        transform: translate3d(0, var(--story-offset, 20px), 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .artman-story-grid {
+      view-timeline: --artman-story;
+    }
+
+    .artman-story-card:nth-of-type(1) {
+      --story-offset: 16px;
+    }
+    .artman-story-card:nth-of-type(2) {
+      --story-offset: 28px;
+    }
+    .artman-story-card:nth-of-type(3) {
+      --story-offset: 40px;
+    }
+
+    .artman-story-card {
+      animation: artman-story-parallax auto linear both;
+      animation-timeline: --artman-story;
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* Sliding Anchor-Positioned Active Category Tab Underline (RTL-safe) */
+.artman-tab-rail {
+  position: relative;
+}
+
+.artman-tab-rail > button[aria-pressed="true"] {
+  anchor-name: --artman-active-cat;
+}
+
+@supports (position-anchor: --artman-active-cat) {
+  .artman-tab-rail::before {
+    content: "";
+    position: absolute;
+    position-anchor: --artman-active-cat;
+    inset-block-start: calc(anchor(self-end) - 2px);
+    inset-inline-start: calc(anchor(self-start) + 10px);
+    inset-inline-end: calc(anchor(self-end) + 10px);
+    block-size: 3px;
+    border-radius: 999px;
+    background: var(--artman-gold);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .artman-tab-rail::before {
+      transition: inset 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .artman-tab-rail::before {
+      background: CanvasText;
+    }
+  }
+}
+
+/* Product Detail Desktop Hover Lens Zoom */
+.artman-zoom-stage img {
+  transition: transform 0.24s ease-out;
+  transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .artman-zoom-stage[data-zoomed="true"] img {
+    transform: scale(1.65);
   }
 }

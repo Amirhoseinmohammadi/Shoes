@@ -35,6 +35,14 @@ const nextConfig = {
     if (!isServer) {
       config.optimization.splitChunks.cacheGroups = {
         ...config.optimization.splitChunks.cacheGroups,
+        gsapAsync: {
+          test: /[\\/]node_modules[\\/]gsap[\\/]/,
+          name: "gsap-async",
+          chunks: "async",
+          priority: 25,
+          enforce: true,
+          reuseExistingChunk: true,
+        },
         vendor: {
           test: /[\\/]node_modules[\\/]/,
           name: "vendors",

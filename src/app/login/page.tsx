@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import OtpAuthForm from "@/components/Auth/OtpAuthForm";
+import PasswordAuthForm from "@/components/Auth/PasswordAuthForm";
 import RecoveryRequestForm from "@/components/Auth/RecoveryRequestForm";
 import type { AuthChannel, AuthUser } from "@/types/auth";
 
@@ -41,6 +42,7 @@ function LoginPageContent() {
     legacyTelegramEnabled: false,
   });
   const [configLoaded, setConfigLoaded] = useState(false);
+  const [authMode, setAuthMode] = useState<"OTP" | "PASSWORD">("PASSWORD");
 
   const [showRecovery, setShowRecovery] = useState(false);
   const [recoverySeed, setRecoverySeed] = useState<{
@@ -59,11 +61,16 @@ function LoginPageContent() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
+        const smsEnabled = Boolean(data.smsEnabled);
+        const emailEnabled = Boolean(data.emailEnabled);
         setConfig({
-          smsEnabled: Boolean(data.smsEnabled),
-          emailEnabled: Boolean(data.emailEnabled),
+          smsEnabled,
+          emailEnabled,
           legacyTelegramEnabled: Boolean(data.legacyTelegramEnabled),
         });
+        if (smsEnabled || emailEnabled) {
+          setAuthMode("OTP");
+        }
       })
       .catch(() => {})
       .finally(() => {
@@ -158,35 +165,75 @@ function LoginPageContent() {
                   ورود یا ثبت‌نام
                 </h1>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--artman-ink-muted)]">
-                  با شماره موبایل یا ایمیل وارد شوید. اگر هنوز حسابی ندارید،
-                  حساب شما به‌صورت خودکار ساخته می‌شود.
+                  {authMode === "PASSWORD"
+                    ? "با شماره موبایل و رمز عبور ثبت‌شده وارد حساب کاربری یا پنل مدیریت شوید."
+                    : "با شماره موبایل یا ایمیل وارد شوید. اگر هنوز حسابی ندارید، حساب شما به‌صورت خودکار ساخته می‌شود."}
                 </p>
               </div>
 
-              {configLoaded && !config.smsEnabled && !config.emailEnabled && (
-                <div className="rounded-[14px] border border-[var(--artman-status-pending-border)] bg-[var(--artman-status-pending-bg)] p-3 text-xs leading-relaxed text-[var(--artman-status-pending-fg)]">
-                  در حال حاضر سرویس ارسال پیامک و ایمیل هنوز پیکربندی نشده است.
-                  در صورت نیاز می‌توانید از بخش بازیابی حساب در پایین صفحه
-                  درخواست خود را ثبت کنید.
-                </div>
+              <div
+                role="tablist"
+                aria-label="روش ورود"
+                className="grid grid-cols-2 gap-1.5 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authMode === "PASSWORD"}
+                  onClick={() => setAuthMode("PASSWORD")}
+                  className={`min-h-[40px] cursor-pointer rounded-[11px] px-3 py-1.5 text-xs font-bold transition-colors ${
+                    authMode === "PASSWORD"
+                      ? "bg-[var(--artman-charcoal)] text-[#FFFFFF]"
+                      : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
+                  }`}
+                >
+                  رمز عبور
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authMode === "OTP"}
+                  onClick={() => setAuthMode("OTP")}
+                  className={`min-h-[40px] cursor-pointer rounded-[11px] px-3 py-1.5 text-xs font-bold transition-colors ${
+                    authMode === "OTP"
+                      ? "bg-[var(--artman-charcoal)] text-[#FFFFFF]"
+                      : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
+                  }`}
+                >
+                  کد یک‌بارمصرف
+                </button>
+              </div>
+
+              {authMode === "PASSWORD" ? (
+                <PasswordAuthForm onSuccess={handleSuccess} />
+              ) : (
+                <>
+                  {configLoaded && !config.smsEnabled && !config.emailEnabled && (
+                    <div className="rounded-[14px] border border-[var(--artman-status-pending-border)] bg-[var(--artman-status-pending-bg)] p-3 text-xs leading-relaxed text-[var(--artman-status-pending-fg)]">
+                      در حال حاضر سرویس ارسال پیامک و ایمیل هنوز پیکربندی نشده است.
+                      می‌توانید از تب «رمز عبور» یا بخش بازیابی حساب در پایین صفحه
+                      استفاده کنید.
+                    </div>
+                  )}
+
+                  {configLoaded &&
+                    config.smsEnabled !== config.emailEnabled && (
+                      <p className="rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-sand-soft)] px-3 py-2 text-[11px] text-[var(--artman-ink-muted)]">
+                        {!config.smsEnabled
+                          ? "توجه: سرویس پیامک موقتاً غیرفعال است؛ لطفاً با ایمیل وارد شوید."
+                          : "توجه: سرویس ایمیل موقتاً غیرفعال است؛ لطفاً با شماره موبایل وارد شوید."}
+                      </p>
+                    )}
+
+                  <OtpAuthForm
+                    purpose="LOGIN"
+                    smsEnabled={config.smsEnabled}
+                    emailEnabled={config.emailEnabled}
+                    onSuccess={handleSuccess}
+                    onConflict={handleConflict}
+                  />
+                </>
               )}
-
-              {configLoaded &&
-                config.smsEnabled !== config.emailEnabled && (
-                  <p className="rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-sand-soft)] px-3 py-2 text-[11px] text-[var(--artman-ink-muted)]">
-                    {!config.smsEnabled
-                      ? "توجه: سرویس پیامک موقتاً غیرفعال است؛ لطفاً با ایمیل وارد شوید."
-                      : "توجه: سرویس ایمیل موقتاً غیرفعال است؛ لطفاً با شماره موبایل وارد شوید."}
-                  </p>
-                )}
-
-              <OtpAuthForm
-                purpose="LOGIN"
-                smsEnabled={config.smsEnabled}
-                emailEnabled={config.emailEnabled}
-                onSuccess={handleSuccess}
-                onConflict={handleConflict}
-              />
 
               <div className="border-t border-[var(--artman-sand-strong)]/70 pt-4">
                 <button

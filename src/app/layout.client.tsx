@@ -3,6 +3,7 @@
 import { ReactNode, Suspense, lazy, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeProvider } from "next-themes";
+import { MotionConfig } from "framer-motion";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -35,12 +36,13 @@ export default function RootLayoutClient({ children }: RootLayoutClientProps) {
   }, [pathname]);
 
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="light"
-      forcedTheme="light"
-      disableTransitionOnChange
-    >
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="light"
+        forcedTheme="light"
+        disableTransitionOnChange
+      >
       <ToastProvider>
         <AuthProvider>
           <CartProvider>
@@ -74,6 +76,7 @@ export default function RootLayoutClient({ children }: RootLayoutClientProps) {
           </CartProvider>
         </AuthProvider>
       </ToastProvider>
-    </ThemeProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }

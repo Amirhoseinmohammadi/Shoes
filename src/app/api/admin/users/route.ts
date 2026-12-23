@@ -16,14 +16,19 @@ const userAdminInclude = {
     take: 10,
   },
   loyaltyCoupons: {
-    orderBy: [{ minOrders: "asc" as const }, { createdAt: "desc" as const }],
+    orderBy: [{ createdAt: "desc" as const }],
     select: {
       id: true,
       code: true,
       minOrders: true,
+      minPoints: true,
+      rewardType: true,
       percent: true,
+      discountAmount: true,
+      label: true,
       source: true,
       ruleId: true,
+      pointRuleId: true,
       createdAt: true,
       order: {
         select: {
@@ -48,10 +53,15 @@ function mapUserForAdmin<
     loyaltyCoupons?: Array<{
       id: number;
       code: string;
-      minOrders: number;
+      minOrders: number | null;
+      minPoints: number | null;
+      rewardType: "PERCENT_COUPON" | "FIXED_COUPON";
       percent: number;
-      source: "AUTO" | "MANUAL";
+      discountAmount: number | null;
+      label: string | null;
+      source: "AUTO" | "MANUAL" | "POINTS_AUTO";
       ruleId: number | null;
+      pointRuleId: number | null;
       createdAt: Date;
       order: {
         id: number;
@@ -83,9 +93,14 @@ function mapUserForAdmin<
       id: c.id,
       code: c.code,
       minOrders: c.minOrders,
+      minPoints: c.minPoints,
+      rewardType: c.rewardType,
       percent: c.percent,
+      discountAmount: c.discountAmount,
+      label: c.label,
       source: c.source,
       ruleId: c.ruleId,
+      pointRuleId: c.pointRuleId,
       createdAt: c.createdAt,
       isUsed: Boolean(c.order),
       usedOrder: c.order,

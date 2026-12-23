@@ -140,12 +140,34 @@ export interface CreditTierRuleItem {
   label?: string | null;
 }
 
-export type LoyaltyCouponSource = "AUTO" | "MANUAL";
+export type LoyaltyCouponSource = "AUTO" | "MANUAL" | "POINTS_AUTO";
 
-export interface LoyaltyDiscountRuleItem {
+export type LoyaltyRewardType = "PERCENT_COUPON" | "FIXED_COUPON";
+
+export type LoyaltyPointEventType = "ORDER_DELIVERED" | "MANUAL_ADJUST";
+
+export type TelegramDestinationType = "PRIVATE" | "GROUP";
+
+export type TelegramDestinationStatus =
+  | "PENDING_APPROVAL"
+  | "APPROVED"
+  | "REJECTED"
+  | "DISCONNECTED";
+
+export type TelegramNotificationStatus =
+  | "PENDING"
+  | "SENDING"
+  | "DEFERRED"
+  | "SENT"
+  | "FAILED"
+  | "UNKNOWN";
+
+export interface LoyaltyPointRewardRuleItem {
   id: number;
-  minOrders: number;
-  percent: number;
+  minPoints: number;
+  rewardType: LoyaltyRewardType;
+  discountPercent?: number | null;
+  discountAmount?: number | null;
   label?: string | null;
   isActive: boolean;
   createdAt: string;
@@ -153,24 +175,57 @@ export interface LoyaltyDiscountRuleItem {
   issuedCount?: number;
 }
 
-export interface LoyaltyCouponOrderRef {
+export interface LoyaltyPointLedgerEntry {
   id: number;
-  trackingCode?: string | null;
-  total: number;
-  loyaltyDiscount: number;
+  userId: number;
+  orderId?: number | null;
+  type: LoyaltyPointEventType;
+  points: number;
+  balanceAfter: number;
+  reason: string;
+  actor?: string | null;
   createdAt: string;
 }
 
 export interface LoyaltyCouponItem {
   id: number;
   code: string;
-  minOrders: number;
+  minOrders?: number | null;
+  minPoints?: number | null;
+  rewardType?: LoyaltyRewardType;
   percent: number;
+  discountAmount?: number | null;
+  label?: string | null;
   source: LoyaltyCouponSource;
   ruleId?: number | null;
+  pointRuleId?: number | null;
   createdAt: string;
   isUsed: boolean;
   usedOrder?: LoyaltyCouponOrderRef | null;
+}
+
+export interface LoyaltyPointsProgressSummary {
+  points: number;
+  pointsPerDeliveredOrder: number;
+  hasActiveRules: boolean;
+  nextRule: {
+    id: number;
+    minPoints: number;
+    rewardType: LoyaltyRewardType;
+    discountPercent?: number | null;
+    discountAmount?: number | null;
+    label?: string | null;
+  } | null;
+  pointsRemaining: number | null;
+  reachedHighestTier: boolean;
+  activeRules: Array<{
+    id: number;
+    minPoints: number;
+    rewardType: LoyaltyRewardType;
+    discountPercent?: number | null;
+    discountAmount?: number | null;
+    label?: string | null;
+  }>;
 }
 
 export interface LoyaltyProgressSummary {
@@ -192,6 +247,40 @@ export interface LoyaltyProgressSummary {
   }>;
 }
 
+export interface LoyaltyDiscountRuleItem {
+  id: number;
+  minOrders: number;
+  percent: number;
+  label?: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  issuedCount?: number;
+}
+
+export interface LoyaltyCouponOrderRef {
+  id: number;
+  trackingCode?: string | null;
+  total: number;
+  loyaltyDiscount: number;
+  createdAt: string;
+}
+
+export interface OrderNotificationSummary {
+  id: number;
+  status: TelegramNotificationStatus;
+  destinationId?: number | null;
+  destinationNameSnapshot?: string | null;
+  destinationTypeSnapshot?: TelegramDestinationType | null;
+  reassignedFromName?: string | null;
+  reassignedAt?: string | null;
+  telegramMessageId?: string | null;
+  attemptCount: number;
+  lastAttemptAt?: string | null;
+  sentAt?: string | null;
+  lastError?: string | null;
+}
+
 export interface Order {
   id: number;
   userId: number;
@@ -202,7 +291,11 @@ export interface Order {
     id: number;
     code: string;
     percent: number;
-    minOrders: number;
+    discountAmount?: number | null;
+    rewardType?: LoyaltyRewardType;
+    label?: string | null;
+    minOrders?: number | null;
+    minPoints?: number | null;
   } | null;
   customerName: string;
   customerPhone: string;
@@ -214,16 +307,21 @@ export interface Order {
   shippedAt?: string | null;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  paymentTermLabel?: string | null;
+  paymentTermSnapshot?: string | null;
+  paymentTermSnapshotAt?: string | null;
   loyaltyCouponId?: number | null;
   creditReserved: number;
   creditReleased: boolean;
   stockReleased: boolean;
   countedSuccess: boolean;
+  pointsAwarded?: boolean;
   createdAt: string;
   updatedAt: string;
   items: OrderItem[];
   statusHistory?: OrderStatusHistoryEntry[];
   checkSubmission?: CheckSubmissionInfo | null;
+  notification?: OrderNotificationSummary | null;
 }
 
 export interface CreateOrderInput {

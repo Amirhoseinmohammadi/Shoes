@@ -41,8 +41,12 @@ export default function BottomNavigation() {
 
   return (
     <nav
-      className="fixed right-0 bottom-0 left-0 z-40 border-t border-[var(--artman-sand-strong)] bg-[var(--artman-ivory)]/98 shadow-[0_-4px_16px_rgba(32,39,32,0.06)] backdrop-blur-md md:hidden"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      className="artman-bottom-nav fixed right-0 bottom-0 left-0 z-40 shadow-[0_-4px_16px_rgba(17,15,19,0.06)] backdrop-blur-md md:hidden"
+      style={{
+        paddingBottom: "env(safe-area-inset-bottom)",
+        backgroundColor: "rgba(255, 255, 255, 0.98)",
+        borderTopColor: "var(--artman-border)",
+      }}
       role="navigation"
       aria-label="ناوبری موبایل"
     >
@@ -60,21 +64,38 @@ export default function BottomNavigation() {
               href={item.href}
               prefetch={false}
               aria-current={isActive ? "page" : undefined}
-              className={`relative flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-[14px] px-1 py-1 text-[11px] font-medium transition-colors ${
+              className={`relative flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-[14px] px-1 py-1 text-[11px] transition-colors ${
                 isActive
-                  ? "bg-[var(--artman-forest)] text-[#FCFAF4]"
-                  : "text-[var(--artman-ink-muted)] hover:bg-[var(--artman-sand-soft)] hover:text-[var(--artman-ink)]"
+                  ? "artman-nav-active font-semibold"
+                  : "artman-nav-idle font-medium"
               }`}
+              style={
+                isActive
+                  ? {
+                      backgroundColor: "var(--artman-charcoal)",
+                      color: "#FFFFFF",
+                    }
+                  : {
+                      color: "var(--artman-ink-muted)",
+                    }
+              }
             >
               <span className="relative flex items-center justify-center">
-                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <Icon
+                  className="h-5 w-5 shrink-0"
+                  style={{
+                    color: isActive ? "var(--artman-gold)" : undefined,
+                  }}
+                  aria-hidden="true"
+                />
                 {item.badge > 0 && (
                   <span
-                    className={`artman-tabular absolute -top-1.5 -left-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-                      isActive
-                        ? "bg-[#FCFAF4] text-[var(--artman-forest)]"
-                        : "bg-[var(--artman-forest)] text-[#FCFAF4]"
-                    }`}
+                    className="artman-badge-gold artman-tabular absolute -top-1.5 -left-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border px-1 text-[10px] font-bold"
+                    style={{
+                      backgroundColor: "var(--artman-gold)",
+                      color: "var(--artman-charcoal)",
+                      borderColor: "var(--artman-gold-hover)",
+                    }}
                   >
                     {item.badge > 9 ? "۹+" : item.badge.toLocaleString("fa-IR")}
                   </span>
