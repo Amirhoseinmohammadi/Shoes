@@ -11,14 +11,14 @@ export default function PageTransition({
   const pathname = usePathname();
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={pathname}
-        initial={{ opacity: 0, x: 100 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -100 }}
-        transition={{ duration: 0.4, ease: "easeInOut" }}
-        className="min-h-screen"
+        initial={{ opacity: 0.92 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0.85 }}
+        transition={{ duration: 0.16, ease: "easeOut" }}
+        className="min-h-screen w-full overflow-x-clip"
       >
         {children}
       </motion.div>

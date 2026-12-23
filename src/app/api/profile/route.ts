@@ -14,71 +14,94 @@ export async function GET() {
       return unauthorizedResponse();
     }
 
-    const [user, creditLedger, tierRules, activeLoyaltyRules] =
-      await Promise.all([
-        prisma.user.findUnique({
-          where: { id: session.userId },
-          select: {
-            id: true,
-            telegramId: true,
-            username: true,
-            role: true,
-            firstName: true,
-            lastName: true,
-            phone: true,
-            authPhone: true,
-            phoneVerifiedAt: true,
-            authEmail: true,
-            emailVerifiedAt: true,
-            legacyMigratedAt: true,
-            lastLoginAt: true,
-            isVerified: true,
-            creditLimit: true,
-            creditUsed: true,
-            successfulOrdersCount: true,
-            createdAt: true,
-            loyaltyCoupons: {
-              orderBy: [{ percent: "desc" }, { createdAt: "desc" }],
-              select: {
-                id: true,
-                code: true,
-                minOrders: true,
-                percent: true,
-                source: true,
-                ruleId: true,
-                createdAt: true,
-                order: {
-                  select: {
-                    id: true,
-                    trackingCode: true,
-                    total: true,
-                    loyaltyDiscount: true,
-                    createdAt: true,
-                  },
+    const [
+      user,
+      creditLedger,
+      tierRules,
+      pointLedger,
+      activePointRules,
+      setting,
+    ] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.userId },
+        select: {
+          id: true,
+          telegramId: true,
+          username: true,
+          role: true,
+          firstName: true,
+          lastName: true,
+          phone: true,
+          authPhone: true,
+          phoneVerifiedAt: true,
+          authEmail: true,
+          emailVerifiedAt: true,
+          legacyMigratedAt: true,
+          lastLoginAt: true,
+          isVerified: true,
+          creditLimit: true,
+          creditUsed: true,
+          loyaltyPoints: true,
+          successfulOrdersCount: true,
+          createdAt: true,
+          loyaltyCoupons: {
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            select: {
+              id: true,
+              code: true,
+              minOrders: true,
+              minPoints: true,
+              rewardType: true,
+              percent: true,
+              discountAmount: true,
+              label: true,
+              source: true,
+              ruleId: true,
+              pointRuleId: true,
+              createdAt: true,
+              order: {
+                select: {
+                  id: true,
+                  trackingCode: true,
+                  total: true,
+                  loyaltyDiscount: true,
+                  createdAt: true,
                 },
               },
             },
           },
-        }),
-        prisma.creditLedger.findMany({
-          where: { userId: session.userId },
-          orderBy: { createdAt: "desc" },
-          take: 30,
-        }),
-        prisma.creditTierRule.findMany({
-          orderBy: { minSuccessfulOrders: "asc" },
-        }),
-        prisma.loyaltyDiscountRule.findMany({
-          where: { isActive: true },
-          orderBy: { minOrders: "asc" },
-          select: {
-            id: true,
-            minOrders: true,
-            percent: true,
-            label: true,
-          },
-        }),
-      ]);
+        },
+      }),
+      prisma.creditLedger.findMany({
+        where: { userId: session.userId },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+      }),
+      prisma.creditTierRule.findMany({
+        orderBy: { minSuccessfulOrders: "asc" },
+      }),
+      prisma.loyaltyPointLedger.findMany({
+        where: { userId: session.userId },
+        orderBy: { createdAt: "desc" },
+        take: 40,
+      }),
+      prisma.loyaltyPointRewardRule.findMany({
+        where: { isActive: true },
+        orderBy: { minPoints: "asc" },
+        select: {
+          id: true,
+          minPoints: true,
+          rewardType: true,
+          discountPercent: true,
+          discountAmount: true,
+          label: true,
+        },
+      }),
+      prisma.storeSetting.findUnique({
+        where: { id: 1 },
+        select: { pointsPerDeliveredOrder: true },
+      }),
+    ]);
 
     if (!user) {
       return errorResponse("کاربر یافت نشد", 404);
@@ -90,9 +113,14 @@ export async function GET() {
       id: c.id,
       code: c.code,
       minOrders: c.minOrders,
+      minPoints: c.minPoints,
+      rewardType: c.rewardType,
       percent: c.percent,
+      discountAmount: c.discountAmount,
+      label: c.label,
       source: c.source,
       ruleId: c.ruleId,
+      pointRuleId: c.pointRuleId,
       createdAt: c.createdAt,
       isUsed: Boolean(c.order),
       usedOrder: c.order,
@@ -100,19 +128,20 @@ export async function GET() {
 
     const availableCoupons = allCoupons.filter((c) => !c.isUsed);
 
-    const count = user.successfulOrdersCount;
-    const hasActiveRules = activeLoyaltyRules.length > 0;
-    const nextRule =
-      activeLoyaltyRules.find((rule) => rule.minOrders > count) ?? null;
-    const ordersRemaining = nextRule
-      ? Math.max(0, nextRule.minOrders - count)
-      : hasActiveRules
+    const points = user.loyaltyPoints;
+    const pointsPerDeliveredOrder = setting?.pointsPerDeliveredOrder ?? 100;
+    const hasActivePointRules = activePointRules.length > 0;
+    const nextPointRule =
+      activePointRules.find((rule) => rule.minPoints > points) ?? null;
+    const pointsRemaining = nextPointRule
+      ? Math.max(0, nextPointRule.minPoints - points)
+      : hasActivePointRules
         ? 0
         : null;
-    const reachedHighestTier =
-      hasActiveRules &&
-      nextRule === null &&
-      count >= activeLoyaltyRules[activeLoyaltyRules.length - 1].minOrders;
+    const reachedHighestPointTier =
+      hasActivePointRules &&
+      nextPointRule === null &&
+      points >= activePointRules[activePointRules.length - 1].minPoints;
 
     return successResponse({
       profile: {
@@ -133,23 +162,41 @@ export async function GET() {
         authEmail: user.authEmail,
         emailVerifiedAt: user.emailVerifiedAt,
         emailVerified: Boolean(user.authEmail && user.emailVerifiedAt),
-        // Commercial credit verification (independent from phone/email OTP verification)
         isVerified: user.isVerified,
         creditLimit: user.creditLimit,
         creditUsed: user.creditUsed,
         availableCredit,
+        loyaltyPoints: points,
         successfulOrdersCount: user.successfulOrdersCount,
         createdAt: user.createdAt,
         loyaltyCoupons: availableCoupons,
       },
       loyaltyCoupons: allCoupons,
+      loyaltyPoints: {
+        points,
+        pointsPerDeliveredOrder,
+        hasActiveRules: hasActivePointRules,
+        nextRule: nextPointRule,
+        pointsRemaining,
+        reachedHighestTier: reachedHighestPointTier,
+        activeRules: activePointRules,
+      },
+      pointLedger,
+      // Kept for backward compatibility of existing read-only displays
       loyalty: {
-        successfulOrdersCount: count,
-        hasActiveRules,
-        nextRule,
-        ordersRemaining,
-        reachedHighestTier,
-        activeRules: activeLoyaltyRules,
+        successfulOrdersCount: user.successfulOrdersCount,
+        hasActiveRules: hasActivePointRules,
+        nextRule: nextPointRule
+          ? {
+              id: nextPointRule.id,
+              minOrders: nextPointRule.minPoints,
+              percent: nextPointRule.discountPercent ?? 0,
+              label: nextPointRule.label,
+            }
+          : null,
+        ordersRemaining: pointsRemaining,
+        reachedHighestTier: reachedHighestPointTier,
+        activeRules: [],
       },
       creditLedger,
       tierRules,

@@ -187,10 +187,10 @@ export interface SitePalette {
 }
 
 export const DEFAULT_PALETTE: SitePalette = {
-  accent: "#c4fa62",
-  bg: "#101113",
-  card: "#1c1e21",
-  line: "#34363a",
+  accent: "#C9AF0F",
+  bg: "#FFFFFF",
+  card: "#F6F6F5",
+  line: "#E4E3DE",
 };
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;

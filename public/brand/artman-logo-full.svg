@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112" width="360" height="112" fill="none" role="img" aria-label="ARTMAN Shoes Designer">
+  <title>ARTMAN Shoes Designer</title>
+
+  <!-- Minimalist monoline sneaker + designer hand/pencil sketch emblem -->
+  <g transform="translate(8, 12)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Laced sneaker side profile (clean continuous monoline) -->
+    <path
+      d="M12 63 C10 55 13 43 18 37 C21 33 25 34 29 40 C34 46 42 47 50 40 C54 37 59 38 64 43 C72 51 82 54 91 57 C97 59 99 63 97 67 C95 70 89 70 76 70 H19 C13 70 11 67 12 63 Z"
+      stroke="#110F13"
+      stroke-width="2.1"
+    />
+    <!-- Sole midline & heel curve -->
+    <path d="M12.5 64.5 C26 65.5 68 65.5 96.5 64" stroke="#110F13" stroke-width="1.6"/>
+    <!-- Minimalist collar & side sweep -->
+    <path d="M21 53 C30 57 44 56 54 48" stroke="#110F13" stroke-width="1.4"/>
+    <!-- Laces -->
+    <path d="M56 41 L61 44 M60 44.5 L65 47.5 M64 48 L69 51" stroke="#110F13" stroke-width="1.5"/>
+
+    <!-- Minimalist pencil & hand gesture sketching the sneaker -->
+    <g transform="translate(56, 2)">
+      <!-- Angled drafting pencil shaft -->
+      <path d="M30 8 L8 31 L12.5 34 L34.5 11 Z" fill="#FFFFFF" stroke="#110F13" stroke-width="1.7"/>
+      <!-- Pencil nib -->
+      <path d="M8 31 L5 37 L12.5 34" fill="#C9AF0F" stroke="#110F13" stroke-width="1.6"/>
+      <!-- Gold ferrule band -->
+      <path d="M26 12 L30.5 15" stroke="#C9AF0F" stroke-width="2.1"/>
+      <!-- Minimalist sketching finger/wrist curve -->
+      <path d="M23 19 C28 19 32 16 36 16 C40 16 42 19 39 22 C35 26 28 28 24 27" stroke="#110F13" stroke-width="1.6"/>
+      <path d="M34 11 C36 6 42 5 46 8" stroke="#110F13" stroke-width="1.5"/>
+    </g>
+
+    <!-- Restrained business-card diagonal gold accent rule beneath sole -->
+    <path d="M12 77 H86 L92 71" stroke="#C9AF0F" stroke-width="2.8"/>
+    <path d="M12 81.5 H52" stroke="#110F13" stroke-width="1.6"/>
+  </g>
+
+  <!-- Subtle vertical divider -->
+  <path d="M118 22 V88" stroke="#E4E3DE" stroke-width="1.2"/>
+
+  <!-- ARTMAN architectural wordmark (first A is a drafting compass / پرگار) -->
+  <g transform="translate(132, 22)" stroke="#110F13" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A (drafting compass / پرگار) -->
+    <path d="M16 4 L2 42" stroke-width="3.6"/>
+    <path d="M16 4 L30 42" stroke-width="3.6"/>
+    <path d="M16 0 V4" stroke-width="2.6"/>
+    <path d="M7.5 29 Q16 33.5 24.5 29" stroke-width="2.2"/>
+    <circle cx="16" cy="9" r="3.4" fill="#C9AF0F" stroke="#110F13" stroke-width="2"/>
+
+    <!-- R -->
+    <path d="M40 42 V5 H54 C60.5 5 64 9 64 14.5 C64 20 60 24 53.5 24 H40 M51 24 L64.5 42" stroke-width="3.4"/>
+
+    <!-- T -->
+    <path d="M74 5 H98 M86 5 V42" stroke-width="3.4"/>
+
+    <!-- M -->
+    <path d="M108 42 V5 L123 28 L138 5 V42" stroke-width="3.4"/>
+
+    <!-- A -->
+    <path d="M148 42 L162 5 L176 42 M153.5 29 H170.5" stroke-width="3.4"/>
+
+    <!-- N -->
+    <path d="M186 42 V5 L210 42 V5" stroke-width="3.4"/>
+  </g>
+
+  <!-- Italic script subtitle: Shoes Designer -->
+  <text
+    x="240"
+    y="86"
+    text-anchor="middle"
+    fill="#4B494E"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-style="italic"
+    font-size="16"
+    letter-spacing="1.4"
+  >Shoes Designer</text>
+  <!-- Small gold drafting line flanking subtitle -->
+  <path d="M134 81 H166" stroke="#C9AF0F" stroke-width="2" stroke-linecap="round"/>
+  <path d="M314 81 H342" stroke="#C9AF0F" stroke-width="2" stroke-linecap="round"/>
+</svg>

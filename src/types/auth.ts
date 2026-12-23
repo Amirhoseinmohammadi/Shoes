@@ -3,7 +3,7 @@
 
 export type UserRole = "CUSTOMER" | "ADMIN";
 export type AuthChannel = "PHONE" | "EMAIL";
-export type AuthMethod = AuthChannel | "TELEGRAM";
+export type AuthMethod = AuthChannel | "TELEGRAM" | "PASSWORD";
 export type OtpPurpose = "LOGIN" | "LINK";
 export type MigrationStatus = "MIGRATED" | "LEGACY_PENDING" | "WEB_ONLY";
 export type RecoveryStatus = "PENDING" | "APPROVED" | "REJECTED" | "RESOLVED";

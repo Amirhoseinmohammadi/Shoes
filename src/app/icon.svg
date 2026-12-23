@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <clipPath id="card-clip">
+      <rect x="0" y="0" width="64" height="64" rx="14" ry="14"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#card-clip)">
+    <!-- Charcoal rounded square background -->
+    <rect x="0" y="0" width="64" height="64" fill="#110F13"/>
+    <!-- Subtle diagonal gold corner accent echoing business card -->
+    <polygon points="44,0 64,0 64,20" fill="#C9AF0F"/>
+    <!-- Drafting compass A (پرگار) in brand gold -->
+    <g stroke="#C9AF0F" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M32 13 L18 42" stroke-width="3.6"/>
+      <path d="M32 13 L46 42" stroke-width="3.6"/>
+      <path d="M32 8.5 V13" stroke-width="2.6"/>
+      <path d="M23 32 Q32 36 41 32" stroke-width="2.2"/>
+      <circle cx="32" cy="17.5" r="3.4" fill="#110F13" stroke="#C9AF0F" stroke-width="2.1"/>
+    </g>
+    <!-- Minimalist crisp white shoe sole stroke -->
+    <path
+      d="M14 49.5 C21 49.5 27.5 46 33 44.2 C38 42.6 42.5 45.2 47 47 C50 48.2 51 49.8 50.2 51.2 C49.4 52.5 45 52.5 38 52.5 H16 C13.2 52.5 12.2 51 14 49.5 Z"
+      stroke="#FFFFFF"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      fill="none"
+    />
+  </g>
+</svg>

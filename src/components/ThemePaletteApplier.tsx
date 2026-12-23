@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { DEFAULT_PALETTE, sanitizePalette } from "@/lib/pricing";
+import { sanitizePalette } from "@/lib/pricing";
+
+const ARTMAN_FALLBACK_PALETTE = {
+  accent: "#C9AF0F",
+  bg: "#FFFFFF",
+  card: "#F6F6F5",
+  line: "#E4E3DE",
+};
 
 export function applyPaletteToRoot(palette: {
   accent: string;
@@ -19,7 +26,7 @@ export function applyPaletteToRoot(palette: {
 
 export default function ThemePaletteApplier() {
   useEffect(() => {
-    applyPaletteToRoot(DEFAULT_PALETTE);
+    applyPaletteToRoot(ARTMAN_FALLBACK_PALETTE);
     let cancelled = false;
     fetch("/api/settings")
       .then((r) => (r.ok ? r.json() : null))
@@ -28,7 +35,7 @@ export default function ThemePaletteApplier() {
         const p = sanitizePalette(
           data.settings?.publishedPalette ?? data.data?.settings?.publishedPalette,
         );
-        if (p) applyPaletteToRoot(p);
+        applyPaletteToRoot(p ?? ARTMAN_FALLBACK_PALETTE);
       })
       .catch(() => {});
 

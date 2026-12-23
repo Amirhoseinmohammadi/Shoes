@@ -14,7 +14,7 @@ export const CARRIER_OPTIONS = [
 
 export const COLOR_SWATCH_MAP: Record<string, string> = {
   سفید: "#F5F2EB",
-  مشکی: "#242824",
+  مشکی: "#110F13",
   "مشکی-کرم": "#594F41",
   کرم: "#D8CBB8",
   آبی: "#4A6FA5",
@@ -27,6 +27,8 @@ export const COLOR_SWATCH_MAP: Record<string, string> = {
   "قهوه‌ای": "#7B5233",
   سرمه‌ای: "#273C5E",
   شنی: "#D5CBB8",
+  زرد: "#C9AF0F",
+  طلایی: "#B7A11A",
 };
 
 export function formatFaNumber(value: number): string {
@@ -88,7 +90,7 @@ export const ORDER_STATUS_META: Record<
     bg: "var(--artman-status-pending-bg)",
     fg: "var(--artman-status-pending-fg)",
     border: "var(--artman-status-pending-border)",
-    dot: "#9a7014",
+    dot: "#A68E0C",
   },
   CONFIRMED: {
     label: "تأیید شده",
@@ -102,32 +104,38 @@ export const ORDER_STATUS_META: Record<
     bg: "var(--artman-status-processing-bg)",
     fg: "var(--artman-status-processing-fg)",
     border: "var(--artman-status-processing-border)",
-    dot: "#5c6458",
+    dot: "#4B494E",
   },
   SHIPPED: {
     label: "ارسال شده",
     bg: "var(--artman-status-shipped-bg)",
     fg: "var(--artman-status-shipped-fg)",
     border: "var(--artman-status-shipped-border)",
-    dot: "#245747",
+    dot: "#184735",
   },
   DELIVERED: {
     label: "تحویل داده شده",
     bg: "var(--artman-status-delivered-bg)",
     fg: "var(--artman-status-delivered-fg)",
     border: "var(--artman-status-delivered-border)",
-    dot: "#2d6031",
+    dot: "#1d4b23",
   },
   CANCELLED: {
     label: "لغو شده",
     bg: "var(--artman-status-danger-bg)",
     fg: "var(--artman-status-danger-fg)",
     border: "var(--artman-status-danger-border)",
-    dot: "#993129",
+    dot: "#8b1e16",
   },
 };
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
+type ButtonVariant =
+  | "primary"
+  | "dark"
+  | "secondary"
+  | "outline"
+  | "ghost"
+  | "danger";
 type ButtonSize = "md" | "lg" | "icon";
 
 export interface ArtmanButtonProps
@@ -146,16 +154,12 @@ export function ArtmanButton({
   ...props
 }: ArtmanButtonProps) {
   const variantClasses: Record<ButtonVariant, string> = {
-    primary:
-      "bg-[var(--artman-forest)] text-[#FCFAF4] hover:bg-[var(--artman-forest-hover)] active:scale-[0.99] disabled:bg-[var(--artman-sand-strong)] disabled:text-[var(--artman-ink-muted)]",
-    secondary:
-      "bg-[var(--artman-sand)] text-[var(--artman-ink)] hover:bg-[var(--artman-sand-strong)] disabled:opacity-60",
-    outline:
-      "border border-[var(--artman-sand-strong)] bg-[var(--artman-ivory-elevated)] text-[var(--artman-ink)] hover:bg-[var(--artman-sand-soft)] disabled:opacity-60",
-    ghost:
-      "bg-transparent text-[var(--artman-ink)] hover:bg-[var(--artman-sand-soft)] disabled:opacity-60",
-    danger:
-      "bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)] border border-[var(--artman-status-danger-border)] hover:opacity-90 disabled:opacity-60",
+    primary: "artman-btn-primary",
+    dark: "artman-btn-dark",
+    secondary: "artman-btn-secondary",
+    outline: "artman-btn-outline",
+    ghost: "artman-btn-ghost",
+    danger: "artman-btn-danger",
   };
 
   const sizeClasses: Record<ButtonSize, string> = {
@@ -190,11 +194,11 @@ export function ArtmanCard({
 }) {
   const toneClasses = {
     ivory:
-      "bg-[var(--artman-ivory-elevated)] border border-[var(--artman-sand-strong)]/70 shadow-[var(--artman-shadow-soft)]",
+      "bg-[var(--artman-white)] border border-[var(--artman-border)] shadow-[var(--artman-shadow-soft)]",
     sand: "bg-[var(--artman-sand)] border border-[var(--artman-sand-strong)]",
-    soft: "bg-[var(--artman-sand-soft)] border border-[var(--artman-sand-strong)]/70",
+    soft: "bg-[var(--artman-soft)] border border-[var(--artman-border)]",
     forest:
-      "bg-[var(--artman-forest-soft)] border border-[var(--artman-forest-border)]",
+      "bg-[var(--artman-gold-soft)] border border-[var(--artman-gold-border)]",
   };
 
   return (
@@ -212,7 +216,7 @@ export function ArtmanBadge({
 }: {
   status?: OrderStatus;
   label?: string;
-  tone?: "forest" | "sand" | "danger" | "pending";
+  tone?: "forest" | "gold" | "dark" | "sand" | "danger" | "pending";
   className?: string;
 }) {
   if (status) {
@@ -221,7 +225,7 @@ export function ArtmanBadge({
       bg: "var(--artman-sand)",
       fg: "var(--artman-ink)",
       border: "var(--artman-sand-strong)",
-      dot: "#51584d",
+      dot: "#4B494E",
     };
     return (
       <span
@@ -247,14 +251,24 @@ export function ArtmanBadge({
 
   const toneStyle = {
     forest: {
-      bg: "var(--artman-forest-soft)",
-      fg: "var(--artman-forest)",
-      border: "var(--artman-forest-border)",
+      bg: "var(--artman-gold-soft)",
+      fg: "var(--artman-gold-ink)",
+      border: "var(--artman-gold-border)",
+    },
+    gold: {
+      bg: "var(--artman-gold)",
+      fg: "var(--artman-charcoal)",
+      border: "var(--artman-gold-hover)",
+    },
+    dark: {
+      bg: "var(--artman-charcoal)",
+      fg: "#FFFFFF",
+      border: "var(--artman-charcoal)",
     },
     sand: {
-      bg: "var(--artman-sand)",
+      bg: "var(--artman-soft)",
       fg: "var(--artman-ink)",
-      border: "var(--artman-sand-strong)",
+      border: "var(--artman-border)",
     },
     danger: {
       bg: "var(--artman-status-danger-bg)",
@@ -367,13 +381,7 @@ export function ArtmanSelect({
       )}
       <select
         id={selectId}
-        className={cx(
-          "min-h-[44px] w-full min-w-0 rounded-[14px] border bg-[var(--artman-ivory-elevated)] px-3.5 py-2.5 text-sm text-[var(--artman-ink)]",
-          error
-            ? "border-[var(--artman-status-danger-fg)]"
-            : "border-[var(--artman-sand-strong)] hover:border-[var(--artman-ink-muted)]",
-          className,
-        )}
+        className={cx("artman-select", error && "is-invalid", className)}
         {...props}
       >
         {children}
@@ -419,7 +427,11 @@ export function ProductImage({
         <img
           src={src}
           alt={alt}
+          width={864}
+          height={648}
           loading={priority ? "eager" : "lazy"}
+          decoding={priority ? "sync" : "async"}
+          fetchPriority={priority ? "high" : "auto"}
           onError={() => setFailed(true)}
           className="h-full w-full scale-[1.18] object-cover object-[50%_40%] transition-transform duration-300"
         />

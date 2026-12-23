@@ -24,6 +24,7 @@ import {
   KeyIcon,
   ArrowLeftIcon,
   ArrowPathIcon,
+  PaperAirplaneIcon,
 } from "@heroicons/react/24/outline";
 
 interface DashboardStats {
@@ -98,9 +99,16 @@ const adminNavCards = [
     highlight: false,
   },
   {
+    href: "/admin/notifications/telegram",
+    title: "اعلان سفارش‌ها ← تلگرام",
+    description: "اتصال اپراتور یا گروه، تأیید مقصد و پیگیری اعلان سفارش‌ها",
+    icon: PaperAirplaneIcon,
+    highlight: false,
+  },
+  {
     href: "/admin/settings",
     title: "تنظیمات فروشگاه",
-    description: "پیکربندی فروشگاه، پالت رنگ و اعلان‌های اختیاری",
+    description: "شرایط تسویه نقدی/چکی، پیکربندی فروشگاه و پالت رنگ",
     icon: Cog6ToothIcon,
     highlight: false,
   },
@@ -165,33 +173,33 @@ export default function AdminPage() {
       className="min-h-screen bg-[var(--artman-ivory)] py-6 text-[var(--artman-ink)] sm:py-8"
     >
       <div className="mx-auto w-full max-w-[1280px] px-3 sm:px-5 lg:px-6">
-        {/* Welcome Editorial Banner */}
+        {/* Welcome Editorial Banner — Artman business-card charcoal/gold polish */}
         <section
           aria-label="خوش‌آمدگویی پنل مدیریت"
-          className="mb-6 rounded-[20px] border border-[var(--artman-forest-border)] bg-[var(--artman-forest-soft)] p-5 shadow-[var(--artman-shadow-soft)] sm:mb-8 sm:p-7"
+          className="artman-diagonal-cut mb-6 overflow-hidden rounded-[20px] border border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] p-5 text-white shadow-[var(--artman-shadow-card)] sm:mb-8 sm:p-7"
         >
-          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="relative z-[2] flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="min-w-0">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--artman-forest-border)] bg-[var(--artman-ivory-elevated)] px-3 py-1 text-xs font-medium text-[var(--artman-forest)]">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[var(--artman-gold)] px-3 py-1 text-xs font-bold text-[var(--artman-charcoal)]">
                 <span
-                  className="h-2 w-2 shrink-0 rounded-full bg-[var(--artman-forest)]"
+                  className="h-2 w-2 shrink-0 rounded-full bg-[var(--artman-charcoal)]"
                   aria-hidden="true"
                 />
                 پنل مدیریت عمده‌فروشی آرتمن
               </div>
-              <h1 className="text-xl font-bold leading-snug text-[var(--artman-ink)] sm:text-2xl lg:text-3xl">
+              <h1 className="text-xl font-bold leading-snug text-white sm:text-2xl lg:text-3xl">
                 سلام، {user?.first_name || "مدیر گرامی"}
               </h1>
-              <p className="mt-1.5 max-w-2xl text-xs leading-6 text-[var(--artman-ink-muted)] sm:text-sm">
-                مرور سریع سفارش‌های جاری، موجودی محصولات و صف بررسی چک‌های
-                فروشگاه کفش Artmanshoes.
+              <p className="mt-1.5 max-w-2xl text-xs leading-6 text-white/80 sm:text-sm">
+                مرور سریع سفارش‌های جاری، موجودی محصولات، صف بررسی چک‌ها و اعلان
+                تلگرام فروشگاه کفش Artmanshoes.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 href="/admin/orders"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] bg-[var(--artman-forest)] px-5 py-2.5 text-sm font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-forest)]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] bg-[var(--artman-gold)] px-5 py-2.5 text-sm font-bold text-[var(--artman-charcoal)] transition-colors hover:bg-[var(--artman-gold-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-gold)]"
               >
                 <ClipboardDocumentListIcon
                   className="h-5 w-5 shrink-0"
@@ -204,7 +212,7 @@ export default function AdminPage() {
                 onClick={fetchDashboardData}
                 disabled={loading}
                 aria-label="به‌روزرسانی آمار"
-                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[14px] border border-[var(--artman-forest-border)] bg-[var(--artman-ivory-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand-soft)] disabled:opacity-60"
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[14px] border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-white/20 disabled:opacity-60"
               >
                 <ArrowPathIcon
                   className={`h-4 w-4 shrink-0 ${loading ? "animate-spin" : ""}`}
@@ -402,7 +410,7 @@ export default function AdminPage() {
                 {activities.recentOrders.map((ord) => (
                   <Link
                     key={ord.id}
-                    href="/admin/orders"
+                    href={`/admin/orders?orderId=${ord.id}`}
                     className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--artman-sand)] bg-[var(--artman-sand-soft)]/70 p-3 text-xs transition-colors hover:border-[var(--artman-forest-border)] hover:bg-[var(--artman-forest-soft)]/40"
                   >
                     <div className="min-w-0 flex-1">

@@ -370,9 +370,10 @@ const OrdersPage = () => {
                 <div className="rounded-[14px] border border-[var(--artman-sand-strong)]/80 bg-[var(--artman-sand-soft)] p-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[var(--artman-ink-muted)]">
-                      روش تسویه:{" "}
+                      شرایط تسویه:{" "}
                       <strong className="text-[var(--artman-ink)]">
-                        {PAYMENT_METHOD_LABEL[order.paymentMethod] ??
+                        {order.paymentTermLabel?.trim() ||
+                          PAYMENT_METHOD_LABEL[order.paymentMethod] ||
                           order.paymentMethod}
                       </strong>
                     </span>
@@ -385,6 +386,11 @@ const OrdersPage = () => {
                       className="px-2.5 py-0.5 text-[11px]"
                     />
                   </div>
+                  {order.paymentTermSnapshot?.trim() && (
+                    <p className="mt-2 rounded-[10px] border border-[var(--artman-border)] bg-[var(--artman-white)] px-2.5 py-2 text-[11px] leading-relaxed break-words text-[var(--artman-ink-muted)]">
+                      {order.paymentTermSnapshot.trim()}
+                    </p>
+                  )}
 
                   {order.checkSubmission && (
                     <div className="mt-2.5 space-y-2 border-t border-[var(--artman-sand-strong)]/70 pt-2.5 text-[var(--artman-ink-muted)]">
@@ -596,8 +602,12 @@ const OrdersPage = () => {
                       {formatMillionsLabel(order.total)}
                     </span>
                     {!!order.loyaltyDiscount && (
-                      <small className="mt-0.5 block text-xs font-medium text-[var(--artman-forest)]">
-                        تخفیف وفاداری: {formatToman(order.loyaltyDiscount)}
+                      <small className="mt-0.5 block text-xs font-semibold text-[var(--artman-gold-ink)]">
+                        تخفیف وفاداری
+                        {order.loyaltyCoupon?.label?.trim()
+                          ? ` (${order.loyaltyCoupon.label.trim()})`
+                          : ""}
+                        : {formatToman(order.loyaltyDiscount)}
                       </small>
                     )}
                   </div>

@@ -135,6 +135,31 @@ export async function PATCH(req: NextRequest) {
       return errorResponse("هزینه ارسال نمی‌تواند منفی باشد", 400);
     }
 
+    const cashTermsEnabled =
+      typeof body.cashTermsEnabled === "boolean"
+        ? body.cashTermsEnabled
+        : current.cashTermsEnabled;
+    const checkTermsEnabled =
+      typeof body.checkTermsEnabled === "boolean"
+        ? body.checkTermsEnabled
+        : current.checkTermsEnabled;
+
+    if (!cashTermsEnabled && !checkTermsEnabled) {
+      return errorResponse(
+        "حداقل یکی از شرایط تسویه نقدی یا چکی باید فعال بماند",
+        400,
+      );
+    }
+
+    let pointsPerDeliveredOrder = current.pointsPerDeliveredOrder;
+    if (body.pointsPerDeliveredOrder !== undefined) {
+      const parsedPoints = Number(body.pointsPerDeliveredOrder);
+      if (!Number.isSafeInteger(parsedPoints) || parsedPoints < 0 || parsedPoints > 100000) {
+        return errorResponse("امتیاز هر سفارش موفق باید عدد صحیح بین ۰ تا ۱۰۰٬۰۰۰ باشد", 400);
+      }
+      pointsPerDeliveredOrder = parsedPoints;
+    }
+
     const updated = await prisma.storeSetting.update({
       where: { id: 1 },
       data: {
@@ -155,6 +180,25 @@ export async function PATCH(req: NextRequest) {
           typeof body.orderNotifications === "boolean"
             ? body.orderNotifications
             : current.orderNotifications,
+        cashTermsEnabled,
+        cashTermsLabel:
+          typeof body.cashTermsLabel === "string" && body.cashTermsLabel.trim()
+            ? body.cashTermsLabel.trim().slice(0, 60)
+            : current.cashTermsLabel,
+        cashTermsDescription:
+          typeof body.cashTermsDescription === "string"
+            ? body.cashTermsDescription.trim().slice(0, 400)
+            : current.cashTermsDescription,
+        checkTermsEnabled,
+        checkTermsLabel:
+          typeof body.checkTermsLabel === "string" && body.checkTermsLabel.trim()
+            ? body.checkTermsLabel.trim().slice(0, 60)
+            : current.checkTermsLabel,
+        checkTermsDescription:
+          typeof body.checkTermsDescription === "string"
+            ? body.checkTermsDescription.trim().slice(0, 400)
+            : current.checkTermsDescription,
+        pointsPerDeliveredOrder,
       },
     });
 

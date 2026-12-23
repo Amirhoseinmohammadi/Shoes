@@ -19,11 +19,11 @@ export const useApi = {
       defaultConfig,
     ),
 
-  useProducts: (category?: string) =>
+  useProducts: (category?: string, config?: SWRConfiguration) =>
     useSWR(
       category !== undefined ? ["products", category] : "products",
       () => apiClient.products.getAll(category),
-      defaultConfig,
+      config ? { ...defaultConfig, ...config } : defaultConfig,
     ),
 
   useProduct: (id: number) =>

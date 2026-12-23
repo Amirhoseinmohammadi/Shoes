@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { successResponse, errorResponse } from "@/lib/apiResponse";
 import { DEFAULT_PALETTE, sanitizePalette } from "@/lib/pricing";
+import { normalizeCheckoutTerms } from "@/lib/settlement-terms";
 
 export async function GET() {
   try {
@@ -11,18 +12,28 @@ export async function GET() {
         supportPhone: true,
         shippingFee: true,
         publishedPalette: true,
+        cashTermsEnabled: true,
+        cashTermsLabel: true,
+        cashTermsDescription: true,
+        checkTermsEnabled: true,
+        checkTermsLabel: true,
+        checkTermsDescription: true,
+        pointsPerDeliveredOrder: true,
       },
     });
 
     const publishedPalette =
       sanitizePalette(setting?.publishedPalette) ?? DEFAULT_PALETTE;
+    const checkoutTerms = normalizeCheckoutTerms(setting);
 
     return successResponse({
       settings: {
-        storeName: setting?.storeName ?? "Artmanshoes",
-        supportPhone: setting?.supportPhone ?? "09120000000",
+        storeName: setting?.storeName ?? "Artman Shoes",
+        supportPhone: setting?.supportPhone ?? "09127425130",
         shippingFee: setting?.shippingFee ?? 0,
         publishedPalette,
+        checkoutTerms,
+        pointsPerDeliveredOrder: setting?.pointsPerDeliveredOrder ?? 100,
       },
     });
   } catch (error) {

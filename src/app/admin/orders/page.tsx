@@ -38,6 +38,7 @@ import {
   MagnifyingGlassIcon,
   XMarkIcon,
   CheckCircleIcon,
+  PaperAirplaneIcon,
 } from "@heroicons/react/24/outline";
 import toast from "react-hot-toast";
 
@@ -202,6 +203,50 @@ function OrderDetailPanel({
               </Link>
             )}
           </div>
+          {(order.paymentTermLabel ||
+            order.paymentTermSnapshot ||
+            order.notification) && (
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+              {(order.paymentTermLabel || order.paymentTermSnapshot) && (
+                <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-2.5 py-0.5 text-[var(--artman-charcoal)]">
+                  <strong className="font-semibold">
+                    شرایط تسویه ثبت‌شده:
+                  </strong>
+                  <span>{order.paymentTermLabel || "ثبت‌شده"}</span>
+                  {order.paymentTermSnapshot && (
+                    <span className="text-[var(--artman-ink-muted)]">
+                      — {order.paymentTermSnapshot}
+                    </span>
+                  )}
+                </span>
+              )}
+              {order.notification && (
+                <Link
+                  href="/admin/notifications/telegram"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-2.5 py-0.5 font-semibold text-[var(--artman-charcoal)] hover:border-[var(--artman-gold)] hover:bg-[var(--artman-gold-soft)]"
+                >
+                  <PaperAirplaneIcon
+                    className="h-3.5 w-3.5 text-[var(--artman-gold-ink)]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    تلگرام:{" "}
+                    {order.notification.status === "SENT"
+                      ? "ارسال‌شده و تأییدشده"
+                      : order.notification.status === "DEFERRED"
+                        ? "معوق"
+                        : order.notification.status === "FAILED"
+                          ? "ناموفق"
+                          : order.notification.status === "UNKNOWN"
+                            ? "نامعلوم"
+                            : order.notification.status === "SENDING"
+                              ? "در حال ارسال"
+                              : "در صف"}
+                  </span>
+                </Link>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-end gap-2.5">
@@ -540,6 +585,20 @@ export default function AdminOrdersPage() {
   const [expandedOrderId, setExpandedOrderId] = useState<number | null>(null);
   const detailSectionRef = useRef<HTMLDivElement | null>(null);
   const pendingFocusOrderIdRef = useRef<number | null>(null);
+  const deepLinkOrderIdRef = useRef<number | null>(null);
+  const appliedDeepLinkRef = useRef(false);
+
+  // Read ?orderId=<id> via window.location.search to avoid Next.js Suspense build errors
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = new URLSearchParams(window.location.search).get("orderId");
+    const parsed = raw ? Number(raw) : NaN;
+    if (Number.isInteger(parsed) && parsed > 0) {
+      deepLinkOrderIdRef.current = parsed;
+      setSelectedOrderId(parsed);
+      setExpandedOrderId(parsed);
+    }
+  }, []);
 
   const syncDrafts = useCallback((list: Order[]) => {
     setDrafts((prev) => {
@@ -574,12 +633,28 @@ export default function AdminOrdersPage() {
       if (selectedStatus === "ALL") {
         setAllCounts(computeCounts(list));
       }
-      setSelectedOrderId((prev) =>
-        prev && list.some((o) => o.id === prev) ? prev : (list[0]?.id ?? null),
-      );
-      setExpandedOrderId((prev) =>
-        prev && list.some((o) => o.id === prev) ? prev : null,
-      );
+      const deepLinkId =
+        !appliedDeepLinkRef.current && deepLinkOrderIdRef.current
+          ? deepLinkOrderIdRef.current
+          : null;
+      if (deepLinkId && list.some((o) => o.id === deepLinkId)) {
+        appliedDeepLinkRef.current = true;
+        setSelectedOrderId(deepLinkId);
+        setExpandedOrderId(deepLinkId);
+        window.requestAnimationFrame(() => {
+          detailSectionRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+          });
+        });
+      } else {
+        setSelectedOrderId((prev) =>
+          prev && list.some((o) => o.id === prev) ? prev : (list[0]?.id ?? null),
+        );
+        setExpandedOrderId((prev) =>
+          prev && list.some((o) => o.id === prev) ? prev : null,
+        );
+      }
     } catch (err) {
       console.error("Error fetching admin orders:", err);
       toast.error("خطا در بارگذاری سفارشات");

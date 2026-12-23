@@ -12,11 +12,12 @@ import {
   errorResponse,
   unauthorizedResponse,
 } from "@/lib/apiResponse";
-import { maskCheckNumber, sanitizeCheckSubmission } from "@/lib/credit";
-
-const ADMIN_TELEGRAM_ID =
-  process.env.ADMIN_TELEGRAM_ID || process.env.NEXT_PUBLIC_ADMIN_USER_ID;
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+import { sanitizeCheckSubmission } from "@/lib/credit";
+import { resolveSelectedCheckoutTerm } from "@/lib/settlement-terms";
+import {
+  createOrderNotificationInTx,
+  dispatchOrderNotification,
+} from "@/lib/telegram-notifications";
 
 class OrderValidationError extends Error {
   status: number;
@@ -71,7 +72,11 @@ export async function GET() {
             id: true,
             code: true,
             percent: true,
+            discountAmount: true,
+            rewardType: true,
+            label: true,
             minOrders: true,
+            minPoints: true,
           },
         },
       },
@@ -110,10 +115,6 @@ export async function POST(req: NextRequest) {
       address,
       notes,
       paymentMethod: rawPaymentMethod,
-      checkNumber,
-      checkAmount,
-      checkDueDate,
-      bankName,
     } = body;
 
     if (typeof address !== "string" || !address.trim()) {
@@ -142,33 +143,18 @@ export async function POST(req: NextRequest) {
         ? PaymentMethod.CASH
         : (rawPaymentMethod as PaymentMethod);
 
-    if (!Object.values(PaymentMethod).includes(paymentMethod)) {
-      return errorResponse("روش پرداخت نامعتبر است", 400);
+    if (paymentMethod === PaymentMethod.CREDIT) {
+      return errorResponse(
+        "ثبت سفارش فقط با شرایط نقدی یا چکی انجام می‌شود؛ تسویه خارج از سایت هماهنگ می‌گردد.",
+        400,
+      );
     }
 
-    let parsedDueDate: Date | null = null;
-    let parsedCheckAmount: number | null = null;
-    let cleanCheckNumber = "";
-
-    if (paymentMethod === PaymentMethod.CHECK) {
-      cleanCheckNumber =
-        typeof checkNumber === "string" ? checkNumber.trim() : "";
-      if (cleanCheckNumber.length < 4 || cleanCheckNumber.length > 32) {
-        return errorResponse("شناسه/شماره چک معتبر نیست", 400);
-      }
-
-      parsedCheckAmount = Number(checkAmount);
-      if (!Number.isFinite(parsedCheckAmount) || parsedCheckAmount <= 0) {
-        return errorResponse("مبلغ چک معتبر نیست", 400);
-      }
-
-      parsedDueDate =
-        typeof checkDueDate === "string" && checkDueDate.trim()
-          ? new Date(checkDueDate)
-          : null;
-      if (!parsedDueDate || Number.isNaN(parsedDueDate.getTime())) {
-        return errorResponse("تاریخ سررسید چک معتبر نیست", 400);
-      }
+    if (
+      paymentMethod !== PaymentMethod.CASH &&
+      paymentMethod !== PaymentMethod.CHECK
+    ) {
+      return errorResponse("شرایط پرداخت انتخاب‌شده نامعتبر است", 400);
     }
 
     const txResult = await prisma.$transaction(
@@ -273,6 +259,7 @@ export async function POST(req: NextRequest) {
             discountPerPair: pricing.discountPerPair,
             color: item.color,
             size: item.size?.size ?? null,
+            pairCountPerCarton: pairsCount,
           };
         });
 
@@ -282,7 +269,12 @@ export async function POST(req: NextRequest) {
         );
 
         const code = body.loyaltyCode;
-        let coupon: { id: number; percent: number } | null = null;
+        let coupon: {
+          id: number;
+          percent: number;
+          rewardType: "PERCENT_COUPON" | "FIXED_COUPON";
+          discountAmount: number | null;
+        } | null = null;
         if (code !== undefined && code !== null) {
           if (typeof code !== "string") {
             throw new OrderValidationError("کد تخفیف نامعتبر است");
@@ -291,7 +283,12 @@ export async function POST(req: NextRequest) {
           if (normalizedCode !== "") {
             coupon = await tx.loyaltyCoupon.findFirst({
               where: { code: normalizedCode, userId, order: null },
-              select: { id: true, percent: true },
+              select: {
+                id: true,
+                percent: true,
+                rewardType: true,
+                discountAmount: true,
+              },
             });
             if (!coupon) {
               throw new OrderValidationError(
@@ -300,117 +297,79 @@ export async function POST(req: NextRequest) {
             }
           }
         }
-        const loyaltyDiscount = coupon
-          ? Math.floor((subtotal * coupon.percent) / 100)
+        const rawDiscount = coupon
+          ? coupon.rewardType === "FIXED_COUPON"
+            ? Math.max(0, Math.floor(coupon.discountAmount ?? 0))
+            : Math.floor((subtotal * coupon.percent) / 100)
           : 0;
+        const loyaltyDiscount = Math.min(subtotal, rawDiscount);
         const total = Math.max(0, subtotal - loyaltyDiscount);
 
-        let initialOrderStatus: "PENDING" | "PROCESSING" = "PENDING";
-        let initialPaymentStatus: PaymentStatus = PaymentStatus.PENDING;
-        let creditReserved = 0;
-        let historyNote = "ثبت سفارش نقدی";
-        let postCreditBalanceAfter: number | null = null;
-
-        if (paymentMethod === PaymentMethod.CHECK) {
-          if (Math.abs((parsedCheckAmount ?? 0) - total) > 0.01) {
-            throw new OrderValidationError(
-              "مبلغ چک باید با مبلغ نهایی سفارش برابر باشد",
-              400,
-            );
-          }
-          initialPaymentStatus = PaymentStatus.CHECK_PENDING;
-          historyNote = `ثبت سفارش چکی (${maskCheckNumber(cleanCheckNumber)}) — در انتظار بررسی`;
-        } else if (paymentMethod === PaymentMethod.CREDIT) {
-          const user = await tx.user.findUnique({
-            where: { id: userId },
-            select: {
-              isVerified: true,
-              creditLimit: true,
-              creditUsed: true,
-            },
-          });
-
-          if (!user || !user.isVerified) {
-            throw new OrderValidationError(
-              "خرید اعتباری تنها پس از احراز هویت مشتری فعال می‌شود",
-              403,
-            );
-          }
-
-          if (user.creditLimit <= 0) {
-            throw new OrderValidationError(
-              "سقف اعتبار برای حساب شما تعریف نشده است",
-              400,
-            );
-          }
-
-          const updatedRows = await tx.$queryRaw<
-            Array<{ creditLimit: number; creditUsed: number }>
-          >`
-            UPDATE "users"
-            SET "creditUsed" = "creditUsed" + ${total}, "updatedAt" = NOW()
-            WHERE "id" = ${userId}
-              AND "isVerified" = true
-              AND ("creditLimit" - "creditUsed") >= ${total}
-            RETURNING "creditLimit", "creditUsed"
-          `;
-
-          if (!updatedRows || updatedRows.length === 0) {
-            throw new OrderValidationError(
-              "ماندهٔ اعتبار قابل مصرف برای این سفارش کافی نیست",
-              400,
-            );
-          }
-
-          creditReserved = total;
-          initialOrderStatus = "PROCESSING";
-          initialPaymentStatus = PaymentStatus.CREDIT_RESERVED;
-          postCreditBalanceAfter = Math.max(
-            0,
-            updatedRows[0].creditLimit - updatedRows[0].creditUsed,
-          );
-          historyNote = "ثبت سفارش اعتباری و رزرو اعتبار — در حال آماده‌سازی";
+        const storeSetting = await tx.storeSetting.findUnique({
+          where: { id: 1 },
+          select: {
+            cashTermsEnabled: true,
+            cashTermsLabel: true,
+            cashTermsDescription: true,
+            checkTermsEnabled: true,
+            checkTermsLabel: true,
+            checkTermsDescription: true,
+          },
+        });
+        const resolvedTerm = resolveSelectedCheckoutTerm(
+          storeSetting,
+          paymentMethod,
+        );
+        if (resolvedTerm.allowed === false) {
+          throw new OrderValidationError(resolvedTerm.error, 400);
         }
+
+        const termSnapshotAt = new Date();
+        const initialPaymentStatus: PaymentStatus =
+          paymentMethod === PaymentMethod.CHECK
+            ? PaymentStatus.CHECK_PENDING
+            : PaymentStatus.PENDING;
+        const historyNote =
+          paymentMethod === PaymentMethod.CHECK
+            ? `ثبت سفارش با شرایط ${resolvedTerm.term.label} — هماهنگی چک خارج از سایت`
+            : `ثبت سفارش با شرایط ${resolvedTerm.term.label} — تسویه خارج از سایت`;
 
         const created = await tx.order.create({
           data: {
             userId,
-            status: initialOrderStatus,
+            status: "PENDING",
             paymentMethod,
             paymentStatus: initialPaymentStatus,
+            paymentTermLabel: resolvedTerm.term.label,
+            paymentTermSnapshot: resolvedTerm.term.description,
+            paymentTermSnapshotAt: termSnapshotAt,
             loyaltyCouponId: coupon?.id,
             loyaltyDiscount,
-            creditReserved,
+            creditReserved: 0,
             total,
             customerName: customerName.trim(),
             customerPhone: customerPhone.trim(),
             address: address.trim(),
             notes: typeof notes === "string" && notes.trim() ? notes.trim() : null,
-            items: { create: itemsWithPrice },
+            items: {
+              create: itemsWithPrice.map((i) => ({
+                productId: i.productId,
+                sizeId: i.sizeId,
+                quantity: i.quantity,
+                price: i.price,
+                originalPrice: i.originalPrice,
+                discountPerPair: i.discountPerPair,
+                color: i.color,
+                size: i.size,
+              })),
+            },
             statusHistory: {
               create: {
-                status: initialOrderStatus,
+                status: "PENDING",
                 actor: "مشتری",
                 note: historyNote,
               },
             },
-            ...(paymentMethod === PaymentMethod.CHECK && parsedDueDate
-              ? {
-                  checkSubmission: {
-                    create: {
-                      userId,
-                      checkNumber: cleanCheckNumber,
-                      amount: total,
-                      dueDate: parsedDueDate,
-                      bankName:
-                        typeof bankName === "string" && bankName.trim()
-                          ? bankName.trim()
-                          : null,
-                      status: "PENDING",
-                    },
-                  },
-                }
-              : {}),
           },
           include: {
             items: {
@@ -429,28 +388,15 @@ export async function POST(req: NextRequest) {
                 id: true,
                 code: true,
                 percent: true,
+                discountAmount: true,
+                rewardType: true,
+                label: true,
                 minOrders: true,
+                minPoints: true,
               },
             },
           },
         });
-
-        if (
-          paymentMethod === PaymentMethod.CREDIT &&
-          postCreditBalanceAfter !== null
-        ) {
-          await tx.creditLedger.create({
-            data: {
-              userId,
-              orderId: created.id,
-              type: "RESERVE",
-              amount: -total,
-              balanceAfter: postCreditBalanceAfter,
-              reason: `رزرو اعتبار برای سفارش #${created.id}`,
-              actor: "مشتری",
-            },
-          });
-        }
 
         await tx.cartItem.deleteMany({
           where: { userId },
@@ -478,58 +424,49 @@ export async function POST(req: NextRequest) {
                 id: true,
                 code: true,
                 percent: true,
+                discountAmount: true,
+                rewardType: true,
+                label: true,
                 minOrders: true,
+                minPoints: true,
               },
             },
           },
         });
 
-        return { order: updatedOrder, subtotal };
+        const pairCountsByKey = itemsWithPrice.map((i) => i.pairCountPerCarton);
+        const notification = await createOrderNotificationInTx(tx, {
+          id: updatedOrder.id,
+          trackingCode: updatedOrder.trackingCode,
+          customerName: updatedOrder.customerName,
+          total: updatedOrder.total,
+          paymentMethod: updatedOrder.paymentMethod,
+          paymentTermLabel: updatedOrder.paymentTermLabel,
+          paymentTermSnapshot: updatedOrder.paymentTermSnapshot,
+          items: updatedOrder.items.map((item, idx) => ({
+            quantity: item.quantity,
+            color: item.color,
+            size: item.size,
+            pairCountPerCarton: pairCountsByKey[idx] ?? null,
+            product: { name: item.product.name },
+          })),
+        });
+
+        return { order: updatedOrder, subtotal, notificationId: notification.id };
       },
       { isolationLevel: "Serializable" },
     );
 
-    const { order, subtotal } = txResult;
+    const { order, subtotal, notificationId } = txResult;
 
-    // Optional non-blocking Telegram admin notification (never fails order creation)
-    if (ADMIN_TELEGRAM_ID && BOT_TOKEN) {
-      prisma.storeSetting
-        .findUnique({
-          where: { id: 1 },
-          select: { orderNotifications: true },
-        })
-        .then((setting) => {
-          if (setting && !setting.orderNotifications) return;
-          const itemsText = order.items
-            .map(
-              (i) =>
-                `• ${i.product.name} (${i.quantity}x) - ${(i.price * i.quantity).toLocaleString()} ت`,
-            )
-            .join("\n");
-
-          const message = `
-✅ سفارش جدید
-🆔 ${order.trackingCode}
-👤 ${order.customerName}
-📞 ${order.customerPhone}
-💳 روش پرداخت: ${order.paymentMethod}
-💰 ${order.total.toLocaleString()} تومان
-
-📦 اقلام:
-${itemsText}
-          `.trim();
-
-          return fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              chat_id: ADMIN_TELEGRAM_ID,
-              text: message,
-            }),
-            signal: AbortSignal.timeout(5_000),
-          });
-        })
-        .catch(() => {});
+    // Best-effort dispatch AFTER the DB transaction has durably committed.
+    // Telegram outage, block, timeout, or missing destination NEVER fails order creation.
+    let notificationStatus: string | undefined;
+    try {
+      const dispatch = await dispatchOrderNotification(notificationId);
+      notificationStatus = dispatch.status;
+    } catch {
+      notificationStatus = "FAILED";
     }
 
     return successResponse({
@@ -543,6 +480,7 @@ ${itemsText}
       total: order.total,
       trackingCode: order.trackingCode,
       orderId: order.id,
+      notificationStatus,
     });
   } catch (error: unknown) {
     if (error instanceof Error && error.message === "UNAUTHORIZED") {
