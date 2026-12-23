@@ -45,8 +45,8 @@ interface AdminCheckRow extends CheckSubmissionInfo {
 const filterOptions: { label: string; value: CheckStatus | "ALL" }[] = [
   { label: "همه چک‌ها", value: "ALL" },
   { label: "در انتظار بررسی", value: "PENDING" },
-  { label: "تأیید شده", value: "APPROVED" },
-  { label: "رد شده", value: "REJECTED" },
+  { label: "تأییدشده", value: "APPROVED" },
+  { label: "ردشده", value: "REJECTED" },
 ];
 
 export default function AdminChecksPage() {

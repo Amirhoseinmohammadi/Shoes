@@ -93,35 +93,35 @@ export const ORDER_STATUS_META: Record<
     dot: "#A68E0C",
   },
   CONFIRMED: {
-    label: "تأیید شده",
+    label: "تأییدشده",
     bg: "var(--artman-status-confirmed-bg)",
     fg: "var(--artman-status-confirmed-fg)",
     border: "var(--artman-status-confirmed-border)",
     dot: "#2f608d",
   },
   PROCESSING: {
-    label: "در حال پردازش",
+    label: "در حال آماده‌سازی",
     bg: "var(--artman-status-processing-bg)",
     fg: "var(--artman-status-processing-fg)",
     border: "var(--artman-status-processing-border)",
     dot: "#4B494E",
   },
   SHIPPED: {
-    label: "ارسال شده",
+    label: "ارسال‌شده",
     bg: "var(--artman-status-shipped-bg)",
     fg: "var(--artman-status-shipped-fg)",
     border: "var(--artman-status-shipped-border)",
     dot: "#184735",
   },
   DELIVERED: {
-    label: "تحویل داده شده",
+    label: "تحویل‌شده",
     bg: "var(--artman-status-delivered-bg)",
     fg: "var(--artman-status-delivered-fg)",
     border: "var(--artman-status-delivered-border)",
     dot: "#1d4b23",
   },
   CANCELLED: {
-    label: "لغو شده",
+    label: "لغوشده",
     bg: "var(--artman-status-danger-bg)",
     fg: "var(--artman-status-danger-fg)",
     border: "var(--artman-status-danger-border)",
@@ -163,16 +163,16 @@ export function ArtmanButton({
   };
 
   const sizeClasses: Record<ButtonSize, string> = {
-    md: "min-h-[44px] px-4 py-2.5 text-sm font-medium rounded-[14px]",
-    lg: "min-h-[50px] px-6 py-3 text-base font-semibold rounded-[16px]",
-    icon: "min-h-[44px] min-w-[44px] p-2.5 rounded-[14px]",
+    md: "min-h-[44px] px-4 py-2.5 text-sm font-medium rounded-[16px]",
+    lg: "min-h-[50px] px-6 py-3 text-base font-semibold rounded-[18px]",
+    icon: "min-h-[44px] min-w-[44px] p-2.5 rounded-[16px]",
   };
 
   return (
     <button
       type={type}
       className={cx(
-        "inline-flex cursor-pointer items-center justify-center gap-2 transition-colors disabled:cursor-not-allowed",
+        "inline-flex cursor-pointer items-center justify-center gap-2 transition-[background-color,border-color,color,transform,box-shadow] duration-200 active:scale-[0.97] motion-reduce:transform-none disabled:cursor-not-allowed",
         variantClasses[variant],
         sizeClasses[size],
         fullWidth && "w-full",
@@ -202,7 +202,7 @@ export function ArtmanCard({
   };
 
   return (
-    <div className={cx("rounded-[18px] p-4 sm:p-5", toneClasses[tone], className)}>
+    <div className={cx("rounded-[20px] p-4 sm:p-5", toneClasses[tone], className)}>
       {children}
     </div>
   );
@@ -403,6 +403,9 @@ export function ProductImage({
   alt,
   aspectClass = "aspect-[4/3]",
   className,
+  imgClassName,
+  fit = "contain",
+  viewTransitionName,
   badge,
   priority = false,
 }: {
@@ -410,6 +413,9 @@ export function ProductImage({
   alt: string;
   aspectClass?: string;
   className?: string;
+  imgClassName?: string;
+  fit?: "contain" | "cover";
+  viewTransitionName?: string;
   badge?: React.ReactNode;
   priority?: boolean;
 }) {
@@ -418,25 +424,36 @@ export function ProductImage({
   return (
     <div
       className={cx(
-        "relative w-full overflow-hidden rounded-[16px] bg-[var(--artman-sand-soft)]",
+        "relative w-full overflow-hidden rounded-[18px] bg-[#F5F5F3]",
         aspectClass,
         className,
       )}
+      style={
+        viewTransitionName
+          ? ({ viewTransitionName } as React.CSSProperties)
+          : undefined
+      }
     >
       {src && !failed ? (
         <img
           src={src}
           alt={alt}
-          width={864}
-          height={648}
+          width={960}
+          height={720}
           loading={priority ? "eager" : "lazy"}
           decoding={priority ? "sync" : "async"}
           fetchPriority={priority ? "high" : "auto"}
           onError={() => setFailed(true)}
-          className="h-full w-full scale-[1.18] object-cover object-[50%_40%] transition-transform duration-300"
+          className={cx(
+            "h-full w-full transition-transform duration-300 motion-reduce:transition-none",
+            fit === "contain"
+              ? "object-contain object-center"
+              : "object-cover object-center",
+            imgClassName,
+          )}
         />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[var(--artman-sand-soft)] px-3 pt-8 pb-3 text-center text-[var(--artman-ink-muted)] sm:pt-6">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[#F5F5F3] px-3 pt-8 pb-3 text-center text-[var(--artman-ink-muted)] sm:pt-6">
           <ImageOff
             className="h-6 w-6 opacity-70 sm:h-7 sm:w-7"
             aria-hidden="true"

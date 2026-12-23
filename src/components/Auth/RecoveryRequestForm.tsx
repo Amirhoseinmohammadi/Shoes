@@ -122,7 +122,7 @@ export default function RecoveryRequestForm({
             onClick={() => setChannel(ch)}
             className={`min-h-9 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
               channel === ch
-                ? "bg-[#c4fa62] text-[#111111]"
+                ? "bg-[#C9AF0F] text-[#110F13]"
                 : "text-gray-600 hover:text-gray-900 dark:text-[#afb1b8] dark:hover:text-white"
             }`}
           >
@@ -246,7 +246,7 @@ export default function RecoveryRequestForm({
       <button
         type="submit"
         disabled={submitting}
-        className="flex min-h-10 w-full items-center justify-center rounded-xl border border-gray-300 bg-gray-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-gray-800 disabled:opacity-50 dark:border-[#34363a] dark:bg-[#c4fa62] dark:text-[#111111] dark:hover:brightness-95"
+        className="flex min-h-10 w-full items-center justify-center rounded-[14px] border border-[#110F13] bg-[#110F13] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#242129] disabled:opacity-50"
       >
         {submitting ? "در حال ثبت درخواست..." : "ثبت درخواست بازیابی"}
       </button>

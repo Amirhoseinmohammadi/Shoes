@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   FiSettings,
   FiBell,
@@ -23,6 +24,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import OtpAuthForm from "@/components/Auth/OtpAuthForm";
 import RecoveryRequestForm from "@/components/Auth/RecoveryRequestForm";
 import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
+import {
+  AnimatedNumber,
+  RewardUnboxCard,
+} from "@/components/artman/ArtmanFeedbackAnimations";
+import { ARTMAN_EASE } from "@/components/artman/ArtmanMotion";
 import type { AuthChannel, AuthUser, RecoveryStatus } from "@/types/auth";
 import type {
   CreditLedgerEntry,
@@ -90,12 +96,12 @@ const RECOVERY_STATUS_META: Record<
       "border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] text-[var(--artman-gold-ink)]",
   },
   APPROVED: {
-    label: "تأیید شده",
+    label: "تأییدشده",
     className:
       "border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]",
   },
   REJECTED: {
-    label: "رد شده",
+    label: "ردشده",
     className:
       "border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]",
   },
@@ -130,7 +136,7 @@ function formatRewardValue(
 
 function formatCouponSourceLabel(source: LoyaltyCouponItem["source"]): string {
   if (source === "POINTS_AUTO") return "جایزه امتیازی خودکار";
-  if (source === "AUTO") return "خودکار (قدیمی)";
+  if (source === "AUTO") return "جایزهٔ دورهٔ قبل";
   return "دستی";
 }
 
@@ -157,6 +163,7 @@ const ProfilePage = () => {
   const { user, loading, isAdmin, logout, refreshSession, setAuthenticatedUser } =
     useAuth();
   const router = useRouter();
+  const prefersReduced = useReducedMotion();
   const [account, setAccount] = useState<ProfileCreditData | null>(null);
   const [ledger, setLedger] = useState<CreditLedgerEntry[]>([]);
   const [coupons, setCoupons] = useState<LoyaltyCouponItem[]>([]);
@@ -371,9 +378,9 @@ const ProfilePage = () => {
 
   if (loading) {
     return (
-      <div className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-white)]">
+      <div className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-soft)]">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[var(--artman-charcoal)]" />
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[#110F13]" />
           <p className="text-sm text-[var(--artman-ink-muted)]">
             در حال بارگذاری...
           </p>
@@ -388,14 +395,14 @@ const ProfilePage = () => {
         dir="rtl"
         className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-soft)] px-4"
       >
-        <div className="w-full max-w-md overflow-hidden rounded-[20px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-center shadow-[var(--artman-shadow-card)]">
+        <div className="w-full max-w-md overflow-hidden rounded-[22px] border border-[var(--artman-border)] bg-[var(--artman-white)] text-center shadow-[var(--artman-shadow-card)]">
           <div className="artman-gold-bar" aria-hidden="true" />
           <div className="p-6 sm:p-8">
             <div className="mx-auto mb-4 flex w-fit items-center justify-center">
-              <ArtmanLogo variant="mark" className="h-12 w-12" />
+              <ArtmanLogo variant="full" animateDraw className="h-14 w-auto max-w-[220px]" />
             </div>
             <h2 className="mb-2 text-lg font-bold text-[var(--artman-charcoal)]">
-              پروفایل و حساب کاربری
+              حساب کاربری
             </h2>
             <p className="mb-5 text-xs leading-relaxed text-[var(--artman-ink-muted)]">
               برای مشاهدهٔ اطلاعات حساب، امتیاز و جوایز و سابقهٔ سفارش‌ها، لطفاً
@@ -404,7 +411,7 @@ const ProfilePage = () => {
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
               <Link
                 href="/login?next=/profile"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--artman-gold)] px-6 py-2.5 text-sm font-bold text-[var(--artman-charcoal)] transition hover:bg-[var(--artman-gold-hover)]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#C9AF0F] px-6 py-2.5 text-sm font-bold text-[#110F13] transition hover:bg-[#A68E0C]"
               >
                 ورود / ثبت‌نام
               </Link>
@@ -412,7 +419,7 @@ const ProfilePage = () => {
                 href="/"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-6 py-2.5 text-sm font-semibold text-[var(--artman-charcoal)] transition hover:bg-[var(--artman-soft)]"
               >
-                بازگشت به صفحه اصلی
+                بازگشت به صفحهٔ اصلی
               </Link>
             </div>
           </div>
@@ -432,7 +439,7 @@ const ProfilePage = () => {
     {
       id: "orders",
       icon: <FiShoppingCart size={20} />,
-      label: "سفارشات و پیگیری مرسوله",
+      label: "سفارش‌ها و پیگیری مرسوله",
       href: "/orders",
       color: "bg-[var(--artman-gold-soft)] text-[var(--artman-gold-ink)]",
     },
@@ -464,7 +471,7 @@ const ProfilePage = () => {
       icon: <FiTool size={20} />,
       label: "پنل مدیریت",
       href: "/admin",
-      color: "bg-[var(--artman-charcoal)] text-[var(--artman-gold)]",
+      color: "bg-[#110F13] text-[#C9AF0F]",
       adminOnly: true,
     },
     {
@@ -481,13 +488,25 @@ const ProfilePage = () => {
     `${account?.firstName || user.first_name || ""} ${account?.lastName || user.last_name || ""}`.trim() ||
     "مشتری";
   const displayUsername = account?.username || user.username;
+  const displayPhone = account?.authPhone || user.authPhone;
+  const displayEmail = account?.authEmail || user.authEmail;
   const successfulOrders = account?.successfulOrdersCount ?? 0;
   const currentPoints = loyaltyPoints?.points ?? account?.loyaltyPoints ?? 0;
   const pointsPerOrder = loyaltyPoints?.pointsPerDeliveredOrder ?? 100;
   const usableCoupons = coupons.filter((c) => !c.isUsed);
   const usedCoupons = coupons.filter((c) => c.isUsed);
 
-  const renderCouponCard = (coupon: LoyaltyCouponItem) => {
+  const nextRule = loyaltyPoints?.nextRule ?? null;
+  const pointsRemaining = nextRule
+    ? loyaltyPoints?.pointsRemaining ?? Math.max(0, nextRule.minPoints - currentPoints)
+    : 0;
+  const progressPercent = nextRule
+    ? Math.min(100, Math.round((currentPoints / Math.max(1, nextRule.minPoints)) * 100))
+    : loyaltyPoints?.reachedHighestTier
+      ? 100
+      : 0;
+
+  const renderCouponInner = (coupon: LoyaltyCouponItem, inUnbox = false) => {
     const feedback = copyFeedback?.couponId === coupon.id ? copyFeedback : null;
     const rewardValue = formatRewardValue(
       coupon.rewardType,
@@ -502,14 +521,7 @@ const ProfilePage = () => {
           : null;
 
     return (
-      <li
-        key={coupon.id}
-        className={`min-w-0 rounded-[14px] border p-3.5 transition ${
-          coupon.isUsed
-            ? "border-[var(--artman-border)] bg-[var(--artman-soft)]/80"
-            : "border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)]/55"
-        }`}
-      >
+      <div className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <code
@@ -521,7 +533,11 @@ const ProfilePage = () => {
             <button
               type="button"
               onClick={() => handleCopyCoupon(coupon.id, coupon.code)}
-              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-3 py-1.5 text-xs font-semibold text-[var(--artman-charcoal)] transition hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)]"
+              className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)] ${
+                inUnbox && !feedback?.ok
+                  ? "border border-[#A68E0C]/50 bg-[#C9AF0F] text-[#110F13] hover:bg-[#A68E0C]"
+                  : "border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-charcoal)] hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-soft)]"
+              }`}
             >
               {feedback?.ok ? (
                 <>
@@ -550,7 +566,7 @@ const ProfilePage = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span className="artman-tabular rounded-full border border-[var(--artman-gold-hover)]/40 bg-[var(--artman-gold)] px-2.5 py-0.5 font-bold text-[var(--artman-charcoal)]">
+            <span className="artman-tabular rounded-full border border-[#A68E0C]/40 bg-[#C9AF0F] px-2.5 py-0.5 font-bold text-[#110F13]">
               {rewardValue} تخفیف
             </span>
             <span
@@ -601,7 +617,7 @@ const ProfilePage = () => {
             )}
           </div>
         )}
-      </li>
+      </div>
     );
   };
 
@@ -635,145 +651,285 @@ const ProfilePage = () => {
             </svg>
           </Link>
           <h1 className="min-w-0 truncate text-lg font-bold text-[var(--artman-charcoal)] sm:text-xl">
-            پروفایل، امتیاز و جوایز
+            حساب کاربری، امتیاز و جوایز
           </h1>
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-white)]">
             <ArtmanLogo variant="mark" className="h-7 w-7" />
           </div>
         </div>
 
-        {/* Account Identity Card */}
-        <div className="artman-diagonal-cut overflow-hidden rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-white)] p-5 shadow-[var(--artman-shadow-soft)]">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-[var(--artman-gold)] bg-[var(--artman-charcoal)] text-xl font-bold text-[var(--artman-gold)]">
-              {displayName.charAt(0) || "م"}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate text-lg font-bold text-[var(--artman-charcoal)]">
-                  {displayName}
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFirstNameDraft(
-                      account?.firstName || user.first_name || "",
-                    );
-                    setLastNameDraft(account?.lastName || user.last_name || "");
-                    setNameFeedback(null);
-                    setEditingName((prev) => !prev);
-                  }}
-                  className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-[10px] border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--artman-charcoal)] transition hover:bg-[var(--artman-sand)]"
-                >
-                  <FiEdit2 size={11} aria-hidden="true" />
-                  ویرایش نام
-                </button>
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--artman-ink-muted)]">
-                {(account?.authPhone || user.authPhone) && (
-                  <span className="artman-ltr truncate" dir="ltr">
-                    {account?.authPhone || user.authPhone}
-                  </span>
-                )}
-                {(account?.authEmail || user.authEmail) && (
-                  <span className="artman-ltr truncate" dir="ltr">
-                    {account?.authEmail || user.authEmail}
-                  </span>
-                )}
-                {displayUsername && (
-                  <span className="artman-ltr truncate" dir="ltr">
-                    @{displayUsername}
-                  </span>
-                )}
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                <span className="artman-tabular inline-flex items-center gap-1 rounded-full border border-[var(--artman-gold-hover)]/40 bg-[var(--artman-gold)] px-2.5 py-0.5 font-bold text-[var(--artman-charcoal)]">
-                  <FiAward size={12} aria-hidden="true" />
-                  {formatFa(currentPoints)} امتیاز
-                </span>
+        {/* Flagship Black-and-Gold ARTMan Studio Membership Card */}
+        <motion.section
+          aria-label="کارت عضویت باشگاه آرتمن شوز"
+          initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.36, ease: ARTMAN_EASE }}
+          className="relative overflow-hidden rounded-[22px] border border-[#C9AF0F]/45 bg-[#110F13] text-[#FFFFFF] shadow-[0_18px_40px_rgba(17,15,19,0.24)]"
+        >
+          {/* Business-card diagonal gold hairline top strip */}
+          <div
+            aria-hidden="true"
+            className="h-1.5 w-full bg-[linear-gradient(110deg,#110F13_0%,#110F13_50%,#C9AF0F_50%,#C9AF0F_76%,#242129_76%,#242129_100%)]"
+          />
+
+          {/* Subtle diagonal brand cut & soft ambient gold sheen — clipped cleanly inside */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rotate-12 bg-[radial-gradient(circle,rgba(201,175,15,0.24)_0%,transparent_68%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-36 -skew-x-12 -translate-x-16 bg-gradient-to-l from-[#C9AF0F]/14 via-[#C9AF0F]/5 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-10 left-8 h-24 w-48 -rotate-12 border-t border-[#C9AF0F]/25"
+          />
+
+          <div className="relative z-10 space-y-5 p-5 sm:p-6">
+            {/* Card top row: inverted logo + membership tier pill */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <ArtmanLogo
+                variant="full"
+                inverted
+                className="h-10 w-auto max-w-[155px] sm:h-11 sm:max-w-[180px]"
+              />
+              <div className="flex flex-wrap items-center gap-1.5">
                 {isAdmin && (
-                  <span className="rounded-full bg-[var(--artman-charcoal)] px-2.5 py-0.5 font-bold text-[var(--artman-gold)]">
+                  <span className="rounded-full border border-[#C9AF0F]/55 bg-[#C9AF0F] px-2.5 py-0.5 text-[11px] font-bold text-[#110F13]">
                     مدیر فروشگاه
                   </span>
                 )}
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#C9AF0F]/40 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#FBF7DF]">
+                  <FiAward size={12} aria-hidden="true" className="text-[#C9AF0F]" />
+                  عضویت آرتمن
+                </span>
               </div>
             </div>
+
+            {/* Card middle: member identity + AnimatedNumber points balance */}
+            <div className="flex flex-wrap items-end justify-between gap-4 border-t border-white/10 pt-4">
+              <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border-2 border-[#C9AF0F] bg-[#1B1820] text-lg font-extrabold text-[#C9AF0F] shadow-[0_0_0_4px_rgba(201,175,15,0.12)]">
+                  {displayName.charAt(0) || "م"}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="truncate text-lg font-bold text-[#FFFFFF]">
+                      {displayName}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFirstNameDraft(
+                          account?.firstName || user.first_name || "",
+                        );
+                        setLastNameDraft(
+                          account?.lastName || user.last_name || "",
+                        );
+                        setNameFeedback(null);
+                        setEditingName((prev) => !prev);
+                      }}
+                      className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[9px] border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-[#FFFFFF] transition hover:border-[#C9AF0F] hover:bg-white/15"
+                    >
+                      <FiEdit2 size={11} aria-hidden="true" className="text-[#C9AF0F]" />
+                      ویرایش نام
+                    </button>
+                  </div>
+
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#E4E3DE]">
+                    {displayPhone && (
+                      <span className="artman-ltr truncate font-mono" dir="ltr">
+                        {displayPhone}
+                      </span>
+                    )}
+                    {displayEmail && (
+                      <span className="artman-ltr truncate" dir="ltr">
+                        {displayEmail}
+                      </span>
+                    )}
+                    {displayUsername && (
+                      <span className="artman-ltr truncate" dir="ltr">
+                        @{displayUsername}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="shrink-0 text-right sm:text-left">
+                <div className="text-[11px] font-medium text-[#E4E3DE]/80">
+                  امتیازهای شما
+                </div>
+                <div className="mt-0.5 flex items-baseline gap-1.5">
+                  <AnimatedNumber
+                    value={currentPoints}
+                    className="text-3xl font-extrabold tracking-tight text-[#C9AF0F] sm:text-4xl"
+                  />
+                  <span className="text-xs font-bold text-[#FBF7DF]">امتیاز</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Sleek animated reward progress bar directly on the membership card */}
+            <div className="rounded-[14px] border border-white/10 bg-white/[0.06] p-3.5 backdrop-blur-xs">
+              {profileLoading ? (
+                <p className="text-xs text-[#E4E3DE]/80">
+                  در حال محاسبهٔ پیشرفت جوایز...
+                </p>
+              ) : loyaltyPoints?.reachedHighestTier ? (
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[#F3DC4B]">
+                      بالاترین پلهٔ باشگاه آرتمن فعال است
+                    </span>
+                    <span className="artman-tabular font-semibold text-[#E4E3DE]">
+                      +{formatFa(pointsPerOrder)} امتیاز / تحویل
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
+                    <motion.div
+                      initial={prefersReduced ? false : { scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.65, ease: ARTMAN_EASE }}
+                      className="h-full w-full origin-right rounded-full bg-gradient-to-l from-[#F3DC4B] via-[#C9AF0F] to-[#B7A11A]"
+                    />
+                  </div>
+                </div>
+              ) : nextRule ? (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="min-w-0 font-bold text-[#FFFFFF]">
+                      فاصله تا جایزهٔ بعدی:{" "}
+                      <span className="text-[#C9AF0F]">
+                        {formatFa(pointsRemaining)} امتیاز
+                      </span>
+                    </span>
+                    <span className="artman-tabular shrink-0 text-[11px] font-medium text-[#E4E3DE]">
+                      {formatFa(currentPoints)} از {formatFa(nextRule.minPoints)}
+                    </span>
+                  </div>
+                  <div
+                    className="h-2.5 w-full overflow-hidden rounded-full bg-white/15"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={nextRule.minPoints}
+                    aria-valuenow={Math.min(currentPoints, nextRule.minPoints)}
+                    aria-label="فاصله تا جایزهٔ بعدی"
+                  >
+                    <motion.div
+                      initial={prefersReduced ? false : { width: "0%" }}
+                      animate={{ width: `${progressPercent}%` }}
+                      transition={{ duration: 0.7, ease: ARTMAN_EASE }}
+                      className="h-full rounded-full bg-gradient-to-l from-[#F3DC4B] via-[#C9AF0F] to-[#B7A11A]"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#E4E3DE]/90">
+                    <span>
+                      پاداش پیش‌رو:{" "}
+                      <strong className="text-[#F3DC4B]">
+                        {formatRewardValue(
+                          nextRule.rewardType,
+                          nextRule.discountPercent,
+                          nextRule.discountAmount,
+                        )}{" "}
+                        تخفیف
+                      </strong>
+                      {nextRule.label?.trim() ? ` (${nextRule.label.trim()})` : ""}
+                    </span>
+                    <span className="artman-tabular">
+                      {formatFa(successfulOrders)} سفارش موفق
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#E4E3DE]">
+                  <span>بابت هر سفارش تحویل‌شده</span>
+                  <span className="artman-tabular font-bold text-[#C9AF0F]">
+                    +{formatFa(pointsPerOrder)} امتیاز •{" "}
+                    {formatFa(successfulOrders)} سفارش موفق
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
+        </motion.section>
 
-          {editingName && (
-            <form
-              onSubmit={handleSaveName}
-              className="mt-4 space-y-3 border-t border-[var(--artman-border)] pt-4"
-            >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="profile-first-name"
-                    className="mb-1 block text-xs font-semibold text-[var(--artman-charcoal)]"
-                  >
-                    نام
-                  </label>
-                  <input
-                    id="profile-first-name"
-                    type="text"
-                    value={firstNameDraft}
-                    disabled={savingName}
-                    onChange={(e) => setFirstNameDraft(e.target.value)}
-                    placeholder="نام"
-                    className="box-border min-h-[44px] w-full rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-3 py-2 text-xs text-[var(--artman-charcoal)] outline-none focus:border-[var(--artman-charcoal)] focus-visible:ring-2 focus-visible:ring-[var(--artman-gold)]/50"
-                  />
+        {/* Inline Edit Name Panel */}
+        {(editingName || nameFeedback) && (
+          <div className="mt-3 rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-white)] p-4 shadow-[var(--artman-shadow-soft)]">
+            {editingName && (
+              <form onSubmit={handleSaveName} className="space-y-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="profile-first-name"
+                      className="mb-1 block text-xs font-semibold text-[var(--artman-charcoal)]"
+                    >
+                      نام
+                    </label>
+                    <input
+                      id="profile-first-name"
+                      type="text"
+                      value={firstNameDraft}
+                      disabled={savingName}
+                      onChange={(e) => setFirstNameDraft(e.target.value)}
+                      placeholder="نام"
+                      className="box-border min-h-[44px] w-full rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-3 py-2 text-xs text-[var(--artman-charcoal)] outline-none focus:border-[var(--artman-charcoal)] focus-visible:ring-2 focus-visible:ring-[var(--artman-gold)]/50"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="profile-last-name"
+                      className="mb-1 block text-xs font-semibold text-[var(--artman-charcoal)]"
+                    >
+                      نام خانوادگی
+                    </label>
+                    <input
+                      id="profile-last-name"
+                      type="text"
+                      value={lastNameDraft}
+                      disabled={savingName}
+                      onChange={(e) => setLastNameDraft(e.target.value)}
+                      placeholder="نام خانوادگی"
+                      className="box-border min-h-[44px] w-full rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-3 py-2 text-xs text-[var(--artman-charcoal)] outline-none focus:border-[var(--artman-charcoal)] focus-visible:ring-2 focus-visible:ring-[var(--artman-gold)]/50"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label
-                    htmlFor="profile-last-name"
-                    className="mb-1 block text-xs font-semibold text-[var(--artman-charcoal)]"
-                  >
-                    نام خانوادگی
-                  </label>
-                  <input
-                    id="profile-last-name"
-                    type="text"
-                    value={lastNameDraft}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="submit"
                     disabled={savingName}
-                    onChange={(e) => setLastNameDraft(e.target.value)}
-                    placeholder="نام خانوادگی"
-                    className="box-border min-h-[44px] w-full rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-3 py-2 text-xs text-[var(--artman-charcoal)] outline-none focus:border-[var(--artman-charcoal)] focus-visible:ring-2 focus-visible:ring-[var(--artman-gold)]/50"
-                  />
+                    className="inline-flex min-h-[42px] cursor-pointer items-center rounded-[12px] bg-[#C9AF0F] px-4 py-1.5 text-xs font-bold text-[#110F13] transition hover:bg-[#A68E0C] disabled:opacity-50"
+                  >
+                    {savingName ? "در حال ذخیره..." : "ذخیره تغییرات"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingName}
+                    onClick={() => setEditingName(false)}
+                    className="inline-flex min-h-[42px] cursor-pointer items-center rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--artman-charcoal)]"
+                  >
+                    انصراف
+                  </button>
                 </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="submit"
-                  disabled={savingName}
-                  className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[12px] bg-[var(--artman-gold)] px-4 py-1.5 text-xs font-bold text-[var(--artman-charcoal)] transition hover:bg-[var(--artman-gold-hover)] disabled:opacity-50"
-                >
-                  {savingName ? "در حال ذخیره..." : "ذخیره تغییرات"}
-                </button>
-                <button
-                  type="button"
-                  disabled={savingName}
-                  onClick={() => setEditingName(false)}
-                  className="inline-flex min-h-[40px] cursor-pointer items-center rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--artman-charcoal)]"
-                >
-                  انصراف
-                </button>
-              </div>
-            </form>
-          )}
+              </form>
+            )}
 
-          {nameFeedback && (
-            <p
-              role={nameFeedback.ok ? "status" : "alert"}
-              className={`mt-3 rounded-[12px] border px-3 py-2 text-xs font-medium ${
-                nameFeedback.ok
-                  ? "border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]"
-                  : "border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]"
-              }`}
-            >
-              {nameFeedback.message}
-            </p>
-          )}
-        </div>
+            {nameFeedback && (
+              <p
+                role={nameFeedback.ok ? "status" : "alert"}
+                className={`${editingName ? "mt-3" : ""} rounded-[12px] border px-3 py-2 text-xs font-medium ${
+                  nameFeedback.ok
+                    ? "border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]"
+                    : "border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]"
+                }`}
+              >
+                {nameFeedback.message}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Section 1: Loyalty Points & Rewards («امتیاز و جوایز») */}
         <section
@@ -784,7 +940,7 @@ const ProfilePage = () => {
             <div className="flex min-w-0 items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--artman-gold)] text-[var(--artman-charcoal)]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#C9AF0F] text-[#110F13]"
               >
                 <FiGift size={20} />
               </span>
@@ -801,7 +957,7 @@ const ProfilePage = () => {
               </div>
             </div>
             {usableCoupons.length > 0 && (
-              <span className="artman-tabular shrink-0 rounded-full border border-[var(--artman-gold-hover)]/40 bg-[var(--artman-gold)] px-2.5 py-1 text-xs font-bold text-[var(--artman-charcoal)]">
+              <span className="artman-tabular shrink-0 rounded-full border border-[#A68E0C]/40 bg-[#C9AF0F] px-2.5 py-1 text-xs font-bold text-[#110F13]">
                 {formatFa(usableCoupons.length)} جایزه آمادهٔ استفاده
               </span>
             )}
@@ -818,35 +974,35 @@ const ProfilePage = () => {
             </div>
           ) : (
             <div className="space-y-4">
-              {/* Points Balance & Per-Order Rule */}
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {/* Quick Loyalty Summary (non-duplicate with membership card) */}
+              <div className="grid grid-cols-2 gap-2.5">
                 <div className="rounded-[14px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] p-3.5">
                   <div className="text-xs font-medium text-[var(--artman-gold-ink)]">
-                    امتیاز فعلی
+                    جوایز قابل استفاده
                   </div>
-                  <div className="artman-tabular mt-1 text-2xl font-bold text-[var(--artman-charcoal)]">
-                    {formatFa(currentPoints)}{" "}
-                    <span className="text-sm font-semibold">امتیاز</span>
+                  <div className="artman-tabular mt-1 text-xl font-bold text-[var(--artman-charcoal)] sm:text-2xl">
+                    {formatFa(usableCoupons.length)}{" "}
+                    <span className="text-sm font-semibold">کد</span>
                   </div>
                 </div>
 
                 <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5">
                   <div className="text-xs font-medium text-[var(--artman-ink-muted)]">
-                    بابت هر سفارش تحویل‌شده
+                    سفارش‌های تحویل‌شده
                   </div>
-                  <div className="artman-tabular mt-1 text-2xl font-bold text-[var(--artman-charcoal)]">
-                    +{formatFa(pointsPerOrder)}{" "}
-                    <span className="text-sm font-semibold">امتیاز</span>
+                  <div className="artman-tabular mt-1 text-xl font-bold text-[var(--artman-charcoal)] sm:text-2xl">
+                    {formatFa(successfulOrders)}{" "}
+                    <span className="text-sm font-semibold">سفارش</span>
                   </div>
                 </div>
               </div>
 
               <p className="rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3 py-2 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
                 توجه: ثبت سفارش به‌تنهایی امتیازی ایجاد نمی‌کند؛ امتیاز هر سفارش
-                پس از تغییر وضعیت به «تحویل داده شده» به حساب شما اضافه می‌شود.
+                پس از تغییر وضعیت به «تحویل‌شده» به حساب شما اضافه می‌شود.
               </p>
 
-              {/* Progress to Next Reward Threshold */}
+              {/* Progress to Next Reward Threshold (Detailed) */}
               {loyaltyPoints && !loyaltyPoints.hasActiveRules ? (
                 <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
                   {coupons.length === 0
@@ -882,62 +1038,42 @@ const ProfilePage = () => {
                     </p>
                   )}
                 </div>
-              ) : loyaltyPoints?.nextRule ? (
+              ) : nextRule ? (
                 <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="min-w-0 text-sm font-bold break-words text-[var(--artman-charcoal)]">
-                      فاصله تا جایزهٔ بعدی:{" "}
-                      {formatFa(
-                        loyaltyPoints.pointsRemaining ??
-                          Math.max(
-                            0,
-                            loyaltyPoints.nextRule.minPoints - currentPoints,
-                          ),
-                      )}{" "}
-                      امتیاز
+                      فاصله تا جایزهٔ بعدی: {formatFa(pointsRemaining)} امتیاز
                     </p>
                     <span className="artman-tabular shrink-0 text-xs font-semibold text-[var(--artman-ink-muted)]">
-                      {formatFa(currentPoints)} از{" "}
-                      {formatFa(loyaltyPoints.nextRule.minPoints)} امتیاز
+                      {formatFa(currentPoints)} از {formatFa(nextRule.minPoints)}{" "}
+                      امتیاز
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-[var(--artman-gold-ink)]">
                     جایزهٔ بعدی:{" "}
                     <strong>
                       {formatRewardValue(
-                        loyaltyPoints.nextRule.rewardType,
-                        loyaltyPoints.nextRule.discountPercent,
-                        loyaltyPoints.nextRule.discountAmount,
+                        nextRule.rewardType,
+                        nextRule.discountPercent,
+                        nextRule.discountAmount,
                       )}{" "}
                       تخفیف
                     </strong>
-                    {loyaltyPoints.nextRule.label?.trim()
-                      ? ` (${loyaltyPoints.nextRule.label.trim()})`
-                      : ""}
+                    {nextRule.label?.trim() ? ` (${nextRule.label.trim()})` : ""}
                   </p>
                   <div
                     className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[var(--artman-sand)]"
                     role="progressbar"
                     aria-valuemin={0}
-                    aria-valuemax={loyaltyPoints.nextRule.minPoints}
-                    aria-valuenow={Math.min(
-                      currentPoints,
-                      loyaltyPoints.nextRule.minPoints,
-                    )}
-                    aria-label="فاصله تا جایزهٔ بعدی"
+                    aria-valuemax={nextRule.minPoints}
+                    aria-valuenow={Math.min(currentPoints, nextRule.minPoints)}
+                    aria-label="پیشرفت تا جایزهٔ بعدی"
                   >
-                    <div
-                      className="h-full rounded-full bg-[var(--artman-gold)] transition-all"
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          Math.round(
-                            (currentPoints /
-                              Math.max(1, loyaltyPoints.nextRule.minPoints)) *
-                              100,
-                          ),
-                        )}%`,
-                      }}
+                    <motion.div
+                      initial={prefersReduced ? false : { width: "0%" }}
+                      animate={{ width: `${progressPercent}%` }}
+                      transition={{ duration: 0.7, ease: ARTMAN_EASE }}
+                      className="h-full rounded-full bg-[#C9AF0F]"
                     />
                   </div>
                 </div>
@@ -957,7 +1093,7 @@ const ProfilePage = () => {
                           key={rule.id}
                           className={`artman-tabular rounded-full border px-2.5 py-0.5 font-semibold ${
                             reached
-                              ? "border-[var(--artman-gold-hover)]/40 bg-[var(--artman-gold)] text-[var(--artman-charcoal)]"
+                              ? "border-[#A68E0C]/40 bg-[#C9AF0F] text-[#110F13]"
                               : "border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-ink-muted)]"
                           }`}
                         >
@@ -974,7 +1110,7 @@ const ProfilePage = () => {
                   </div>
                 )}
 
-              {/* Usable Personal Reward Codes */}
+              {/* Usable Personal Reward Codes — Upgraded with RewardUnboxCard */}
               <div>
                 <h4 className="mb-2.5 text-xs font-bold text-[var(--artman-charcoal)]">
                   جوایز قابل استفاده ({formatFa(usableCoupons.length)})
@@ -987,8 +1123,28 @@ const ProfilePage = () => {
                     خودکار اینجا نمایش داده می‌شود.
                   </p>
                 ) : (
-                  <ul className="space-y-2.5">
-                    {usableCoupons.map(renderCouponCard)}
+                  <ul className="space-y-3">
+                    {usableCoupons.map((coupon) => {
+                      const rewardValue = formatRewardValue(
+                        coupon.rewardType,
+                        coupon.percent,
+                        coupon.discountAmount,
+                      );
+                      return (
+                        <li key={coupon.id} className="min-w-0">
+                          <RewardUnboxCard
+                            autoOpenOnMount
+                            badgeText="پاداش آماده"
+                            title={
+                              coupon.label?.trim() || `${rewardValue} تخفیف ویژه`
+                            }
+                            subtitle="برای مشاهده و کپی کد ضربه بزنید"
+                          >
+                            {renderCouponInner(coupon, true)}
+                          </RewardUnboxCard>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>
@@ -1000,7 +1156,14 @@ const ProfilePage = () => {
                     کدهای استفاده‌شده ({formatFa(usedCoupons.length)})
                   </h4>
                   <ul className="space-y-2">
-                    {usedCoupons.map(renderCouponCard)}
+                    {usedCoupons.map((coupon) => (
+                      <li
+                        key={coupon.id}
+                        className="min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)]/80 p-3.5"
+                      >
+                        {renderCouponInner(coupon, false)}
+                      </li>
+                    ))}
                   </ul>
                 </div>
               )}
@@ -1136,7 +1299,7 @@ const ProfilePage = () => {
                       : "border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-ink-muted)]"
                   }`}
                 >
-                  {account?.phoneVerified ? "تأیید شده" : "ثبت نشده"}
+                  {account?.phoneVerified ? "تأییدشده" : account?.authPhone ? "تأییدنشده" : "ثبت‌نشده"}
                 </span>
               </div>
               <p
@@ -1159,7 +1322,7 @@ const ProfilePage = () => {
                       : "border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-ink-muted)]"
                   }`}
                 >
-                  {account?.emailVerified ? "تأیید شده" : "ثبت نشده"}
+                  {account?.emailVerified ? "تأییدشده" : "ثبت‌نشده"}
                 </span>
               </div>
               <p

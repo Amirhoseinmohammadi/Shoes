@@ -69,13 +69,13 @@ const EMPTY_COUNTS: OrderCounts = {
 };
 
 const statusOptions: { label: string; value: OrderStatus | "ALL" }[] = [
-  { label: "همه سفارشات", value: "ALL" },
+  { label: "همه سفارش‌ها", value: "ALL" },
   { label: "در انتظار بررسی", value: "PENDING" },
-  { label: "تأیید شده", value: "CONFIRMED" },
-  { label: "در حال پردازش", value: "PROCESSING" },
-  { label: "ارسال شده", value: "SHIPPED" },
-  { label: "تحویل داده شده", value: "DELIVERED" },
-  { label: "لغو شده", value: "CANCELLED" },
+  { label: "تأییدشده", value: "CONFIRMED" },
+  { label: "در حال آماده‌سازی", value: "PROCESSING" },
+  { label: "ارسال‌شده", value: "SHIPPED" },
+  { label: "تحویل‌شده", value: "DELIVERED" },
+  { label: "لغوشده", value: "CANCELLED" },
 ];
 
 const CARRIER_PRESETS = CARRIER_OPTIONS.slice(0, 3);
@@ -186,7 +186,7 @@ function OrderDetailPanel({
               {new Date(order.createdAt).toLocaleDateString("fa-IR")}
             </span>
             <span>
-              پرداخت:{" "}
+              شرایط فروش:{" "}
               <strong className="font-semibold text-[var(--artman-ink)]">
                 {PAYMENT_METHOD_LABEL[order.paymentMethod] ??
                   order.paymentMethod}
@@ -210,7 +210,7 @@ function OrderDetailPanel({
               {(order.paymentTermLabel || order.paymentTermSnapshot) && (
                 <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-2.5 py-0.5 text-[var(--artman-charcoal)]">
                   <strong className="font-semibold">
-                    شرایط تسویه ثبت‌شده:
+                    شرایط فروش ثبت‌شده:
                   </strong>
                   <span>{order.paymentTermLabel || "ثبت‌شده"}</span>
                   {order.paymentTermSnapshot && (
@@ -259,7 +259,7 @@ function OrderDetailPanel({
                 className="text-xs sm:text-sm"
               >
                 <CheckCircleIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>تأیید پرداخت نقدی</span>
+                <span>تأیید تسویهٔ نقدی</span>
               </ArtmanButton>
             )}
 
@@ -300,7 +300,7 @@ function OrderDetailPanel({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="min-w-0 space-y-2.5 rounded-[14px] border border-[var(--artman-sand)] bg-[var(--artman-sand-soft)]/60 p-3.5 text-sm">
           <div className="text-xs font-semibold text-[var(--artman-ink-muted)]">
-            اطلاعات گیرنده
+            تحویل‌گیرنده
           </div>
           <div className="font-bold text-[var(--artman-ink)]">
             {order.customerName}
@@ -403,7 +403,7 @@ function OrderDetailPanel({
           <div className="min-w-0">
             <ArtmanInput
               id={`carrier-${order.id}`}
-              label="نام حمل‌کننده"
+              label="باربری / روش ارسال"
               type="text"
               list="artman-carriers"
               value={draft.carrierName}
@@ -657,7 +657,7 @@ export default function AdminOrdersPage() {
       }
     } catch (err) {
       console.error("Error fetching admin orders:", err);
-      toast.error("خطا در بارگذاری سفارشات");
+      toast.error("بارگذاری سفارش‌ها انجام نشد");
     } finally {
       setLoading(false);
     }
@@ -824,7 +824,7 @@ export default function AdminOrdersPage() {
     const shipmentCode = draft.shipmentCode.trim();
 
     if (newStatus === "SHIPPED" && (!carrierName || !shipmentCode)) {
-      const msg = "برای وضعیت ارسال‌شده، نام حمل‌کننده و کد مرسوله الزامی است.";
+      const msg = "برای وضعیت ارسال‌شده، باربری / روش ارسال و کد مرسوله الزامی است.";
       setValidationErrors((prev) => ({ ...prev, [order.id]: msg }));
       toast.error(msg);
       return;
@@ -853,8 +853,8 @@ export default function AdminOrdersPage() {
 
     if (!carrierName || !shipmentCode) {
       const msg = markShipped
-        ? "برای ثبت ارسال، نام حمل‌کننده و کد مرسوله الزامی است."
-        : "نام حمل‌کننده و کد مرسوله را وارد کنید.";
+        ? "برای ثبت ارسال، باربری / روش ارسال و کد مرسوله الزامی است."
+        : "باربری / روش ارسال و کد مرسوله را وارد کنید.";
       setValidationErrors((prev) => ({ ...prev, [order.id]: msg }));
       toast.error(msg);
       return;
@@ -968,10 +968,10 @@ export default function AdminOrdersPage() {
                   className="h-6 w-6 shrink-0 text-[var(--artman-forest)] sm:h-7 sm:w-7"
                   aria-hidden="true"
                 />
-                <span className="truncate">مدیریت سفارشات و ارسال</span>
+                <span className="truncate">مدیریت سفارش‌ها و ارسال</span>
               </h1>
               <p className="mt-0.5 text-xs text-[var(--artman-ink-muted)] sm:text-sm">
-                ثبت حمل‌کننده، کد مرسوله و کنترل وضعیت سفارش‌های مشتریان
+                ثبت روش ارسال، کد مرسوله و به‌روزرسانی وضعیت سفارش‌ها
               </p>
             </div>
           </div>
@@ -992,7 +992,7 @@ export default function AdminOrdersPage() {
 
         {/* Top KPI Strip */}
         <section
-          aria-label="خلاصه وضعیت سفارشات"
+          aria-label="خلاصه وضعیت سفارش‌ها"
           className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
         >
           <ArtmanCard tone="ivory" className="min-w-0 p-3.5 sm:p-4">
@@ -1023,7 +1023,7 @@ export default function AdminOrdersPage() {
 
           <ArtmanCard tone="ivory" className="min-w-0 p-3.5 sm:p-4">
             <div className="text-xs font-medium text-[var(--artman-ink-muted)]">
-              ارسال شده
+              ارسال‌شده
             </div>
             <div className="artman-tabular mt-1.5 text-xl font-bold text-[var(--artman-ink)] sm:text-2xl">
               {loading && !allCounts ? "—" : formatFaNumber(liveCounts.SHIPPED)}
@@ -1035,7 +1035,7 @@ export default function AdminOrdersPage() {
 
           <ArtmanCard tone="ivory" className="min-w-0 p-3.5 sm:p-4">
             <div className="text-xs font-medium text-[var(--artman-ink-muted)]">
-              تحویل شده
+              تحویل‌شده
             </div>
             <div className="artman-tabular mt-1.5 text-xl font-bold text-[var(--artman-ink)] sm:text-2xl">
               {loading && !allCounts

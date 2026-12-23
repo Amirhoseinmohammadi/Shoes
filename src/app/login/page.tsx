@@ -3,10 +3,14 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, CheckCircle2, ChevronDown, KeyRound, UserPlus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import OtpAuthForm from "@/components/Auth/OtpAuthForm";
 import PasswordAuthForm from "@/components/Auth/PasswordAuthForm";
 import RecoveryRequestForm from "@/components/Auth/RecoveryRequestForm";
+import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
+import { ARTMAN_EASE } from "@/components/artman/ArtmanMotion";
 import type { AuthChannel, AuthUser } from "@/types/auth";
 
 interface AuthConfig {
@@ -32,17 +36,17 @@ function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = sanitizeNextPath(searchParams.get("next"));
+  const prefersReduced = useReducedMotion();
 
   const { user, loading: authLoading, isAuthenticated, setAuthenticatedUser } =
     useAuth();
 
   const [config, setConfig] = useState<AuthConfig>({
-    smsEnabled: true,
-    emailEnabled: true,
+    smsEnabled: false,
+    emailEnabled: false,
     legacyTelegramEnabled: false,
   });
-  const [configLoaded, setConfigLoaded] = useState(false);
-  const [authMode, setAuthMode] = useState<"OTP" | "PASSWORD">("PASSWORD");
+  const [authMode, setAuthMode] = useState<"OTP" | "PASSWORD" | "REGISTER">("PASSWORD");
 
   const [showRecovery, setShowRecovery] = useState(false);
   const [recoverySeed, setRecoverySeed] = useState<{
@@ -68,14 +72,8 @@ function LoginPageContent() {
           emailEnabled,
           legacyTelegramEnabled: Boolean(data.legacyTelegramEnabled),
         });
-        if (smsEnabled || emailEnabled) {
-          setAuthMode("OTP");
-        }
       })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setConfigLoaded(true);
-      });
+      .catch(() => {});
 
     return () => {
       cancelled = true;
@@ -96,10 +94,10 @@ function LoginPageContent() {
     return (
       <div
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[var(--artman-ivory)] px-4"
+        className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-soft)] px-4"
       >
         <div className="text-center">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-forest)] border-t-transparent" />
+          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[#110F13]" />
           <p className="text-sm text-[var(--artman-ink-muted)]">
             در حال بررسی وضعیت ورود...
           </p>
@@ -111,157 +109,228 @@ function LoginPageContent() {
   return (
     <div
       dir="rtl"
-      className="flex min-h-screen flex-col items-center justify-center overflow-x-hidden bg-[var(--artman-ivory)] px-4 py-8"
+      className="artman-surface relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden bg-[var(--artman-soft)] px-4 py-8 sm:py-12"
     >
-      <div className="w-full max-w-md space-y-4">
-        <div className="flex items-center justify-between">
+      {/* Subtle studio diagonal backdrop cut — strictly clipped inside viewport */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div className="absolute -top-32 -left-24 h-72 w-[140%] -rotate-6 bg-gradient-to-l from-[#C9AF0F]/12 via-[#C9AF0F]/5 to-transparent" />
+        <div className="absolute -bottom-28 -right-20 h-64 w-[130%] -rotate-6 border-t border-[#C9AF0F]/20 bg-[var(--artman-white)]/60" />
+      </div>
+
+      <div className="relative z-10 w-full max-w-md space-y-4">
+        <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-ivory-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand-soft)]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-white)] px-3.5 py-2 text-xs font-semibold text-[var(--artman-ink)] shadow-[var(--artman-shadow-soft)] transition-colors hover:border-[var(--artman-sand-strong)] hover:bg-[var(--artman-soft)]"
           >
-            بازگشت به فروشگاه
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>بازگشت به فروشگاه</span>
           </Link>
-          <span className="text-xs font-bold text-[var(--artman-forest)]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--artman-ink)]">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full bg-[#C9AF0F]"
+            />
             آرتمان شوز
           </span>
         </div>
 
-        <main className="rounded-[20px] border border-[var(--artman-sand-strong)]/80 bg-[var(--artman-ivory-elevated)] p-5 shadow-[var(--artman-shadow-card)] sm:p-6">
-          {isAuthenticated && user ? (
-            <div className="space-y-4 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--artman-forest-soft)] text-xl font-bold text-[var(--artman-forest)]">
-                ✓
+        <motion.main
+          initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.36, ease: ARTMAN_EASE }}
+          className="relative overflow-hidden rounded-[22px] border border-[var(--artman-border)] bg-[var(--artman-white)] shadow-[var(--artman-shadow-card)]"
+        >
+          {/* Business-card diagonal charcoal & gold header bar */}
+          <div className="artman-gold-bar" aria-hidden="true" />
+          {/* Restrained diagonal gold corner cut inside card */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 h-28 w-28 overflow-hidden"
+          >
+            <div className="absolute -top-12 -left-12 h-24 w-24 rotate-45 bg-[#C9AF0F]/14" />
+            <div className="absolute -top-14 -left-14 h-20 w-20 rotate-45 border-b-2 border-[#C9AF0F]/55" />
+          </div>
+
+          <div className="relative p-5 sm:p-7">
+            {/* Animated vector ArtmanLogo (~800ms line draw) */}
+            <div className="mb-5 flex flex-col items-center border-b border-[var(--artman-border)] pb-5">
+              <div className="flex w-full items-center justify-center rounded-[16px] bg-[var(--artman-soft)]/70 px-4 py-3.5">
+                <ArtmanLogo
+                  variant="full"
+                  animateDraw
+                  className="h-auto w-full max-w-[235px] sm:max-w-[265px]"
+                />
               </div>
-              <div>
-                <h1 className="text-lg font-bold text-[var(--artman-ink)]">
-                  شما وارد حساب خود شده‌اید
-                </h1>
-                <p className="mt-1 text-xs text-[var(--artman-ink-muted)]">
-                  {user.authPhone ||
-                    user.authEmail ||
-                    `${user.first_name || ""} ${user.last_name || ""}`.trim() ||
-                    "مشتری گرامی"}
-                </p>
-              </div>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Link
-                  href={nextPath !== "/" ? nextPath : "/profile"}
-                  className="flex min-h-[44px] flex-1 items-center justify-center rounded-[14px] bg-[var(--artman-forest)] px-4 py-2.5 text-sm font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)]"
-                >
-                  {nextPath !== "/" ? "ادامه مسیر قبلی" : "مشاهده پروفایل"}
-                </Link>
-                <Link
-                  href="/"
-                  className="flex min-h-[44px] flex-1 items-center justify-center rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-ivory)] px-4 py-2.5 text-sm font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand-soft)]"
-                >
-                  صفحه اصلی
-                </Link>
-              </div>
+              <p className="mt-2.5 text-[11px] font-medium text-[var(--artman-ink-muted)]">
+                سامانه سفارش عمده و پیگیری کارتن آرتمان شوز
+              </p>
             </div>
-          ) : (
-            <div className="space-y-5">
-              <div>
-                <h1 className="text-xl font-bold text-[var(--artman-ink)]">
-                  ورود یا ثبت‌نام
-                </h1>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--artman-ink-muted)]">
-                  {authMode === "PASSWORD"
-                    ? "با شماره موبایل و رمز عبور ثبت‌شده وارد حساب کاربری یا پنل مدیریت شوید."
-                    : "با شماره موبایل یا ایمیل وارد شوید. اگر هنوز حسابی ندارید، حساب شما به‌صورت خودکار ساخته می‌شود."}
-                </p>
-              </div>
 
-              <div
-                role="tablist"
-                aria-label="روش ورود"
-                className="grid grid-cols-2 gap-1.5 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-1"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={authMode === "PASSWORD"}
-                  onClick={() => setAuthMode("PASSWORD")}
-                  className={`min-h-[40px] cursor-pointer rounded-[11px] px-3 py-1.5 text-xs font-bold transition-colors ${
-                    authMode === "PASSWORD"
-                      ? "bg-[var(--artman-charcoal)] text-[#FFFFFF]"
-                      : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
-                  }`}
-                >
-                  رمز عبور
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={authMode === "OTP"}
-                  onClick={() => setAuthMode("OTP")}
-                  className={`min-h-[40px] cursor-pointer rounded-[11px] px-3 py-1.5 text-xs font-bold transition-colors ${
-                    authMode === "OTP"
-                      ? "bg-[var(--artman-charcoal)] text-[#FFFFFF]"
-                      : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
-                  }`}
-                >
-                  کد یک‌بارمصرف
-                </button>
+            {isAuthenticated && user ? (
+              <div className="space-y-4 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C9AF0F] bg-[#110F13] text-[#C9AF0F]">
+                  <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+                </div>
+                <div>
+                  <h1 className="text-lg font-bold text-[var(--artman-ink)]">
+                    شما وارد حساب خود شده‌اید
+                  </h1>
+                  <p
+                    dir="ltr"
+                    className="artman-ltr mt-1.5 text-xs font-medium text-[var(--artman-ink-muted)]"
+                  >
+                    {user.authPhone ||
+                      user.authEmail ||
+                      `${user.first_name || ""} ${user.last_name || ""}`.trim() ||
+                      "مشتری گرامی"}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+                  <Link
+                    href={nextPath !== "/" ? nextPath : "/profile"}
+                    className="flex min-h-[44px] flex-1 items-center justify-center rounded-[14px] bg-[#C9AF0F] px-4 py-2.5 text-sm font-bold text-[#110F13] transition-colors hover:bg-[#A68E0C]"
+                  >
+                    {nextPath !== "/" ? "ادامه مسیر قبلی" : "مشاهده حساب کاربری"}
+                  </Link>
+                  <Link
+                    href="/"
+                    className="flex min-h-[44px] flex-1 items-center justify-center rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-4 py-2.5 text-sm font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-soft)]"
+                  >
+                    صفحهٔ اصلی
+                  </Link>
+                </div>
               </div>
+            ) : (
+              <div className="space-y-5">
+                <div className="text-center sm:text-right">
+                  <h1 className="text-xl font-bold text-[var(--artman-ink)]">
+                    ورود یا ثبت‌نام
+                  </h1>
+                </div>
 
-              {authMode === "PASSWORD" ? (
-                <PasswordAuthForm onSuccess={handleSuccess} />
-              ) : (
-                <>
-                  {configLoaded && !config.smsEnabled && !config.emailEnabled && (
-                    <div className="rounded-[14px] border border-[var(--artman-status-pending-border)] bg-[var(--artman-status-pending-bg)] p-3 text-xs leading-relaxed text-[var(--artman-status-pending-fg)]">
-                      در حال حاضر سرویس ارسال پیامک و ایمیل هنوز پیکربندی نشده است.
-                      می‌توانید از تب «رمز عبور» یا بخش بازیابی حساب در پایین صفحه
-                      استفاده کنید.
+                {/* Clean studio segmented toggle */}
+                <div
+                  role="tablist"
+                  aria-label="روش ورود"
+                  className="grid grid-cols-2 gap-1 rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-1"
+                >
+                  {(
+                    [
+                      {
+                        id: "PASSWORD",
+                        label: "ورود",
+                        icon: KeyRound,
+                      },
+                      {
+                        id: "REGISTER",
+                        label: "ثبت‌نام",
+                        icon: UserPlus,
+                      },
+                    ] as const
+                  ).map((tab) => {
+                    const active = authMode === tab.id || (authMode === "OTP" && tab.id === "PASSWORD");
+                    const Icon = tab.icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setAuthMode(tab.id)}
+                        className={`relative flex min-h-[44px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[12px] px-2.5 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9AF0F] ${
+                          active
+                            ? "text-[#FFFFFF]"
+                            : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId={
+                              prefersReduced ? undefined : "artman-auth-mode-pill"
+                            }
+                            transition={{ duration: 0.24, ease: ARTMAN_EASE }}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-[12px] bg-[#110F13] shadow-[0_6px_16px_rgba(17,15,19,0.18)]"
+                          />
+                        )}
+                        <Icon
+                          className={`relative z-10 h-3.5 w-3.5 shrink-0 ${
+                            active ? "text-[#C9AF0F]" : "opacity-75"
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span className="relative z-10 truncate">
+                          {tab.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Auth form content with crisp LTR input support */}
+                <div className="min-w-0">
+                  {authMode === "OTP" ? (
+                    <OtpAuthForm
+                      purpose="LOGIN"
+                      smsEnabled={config.smsEnabled}
+                      emailEnabled={config.emailEnabled}
+                      onSuccess={handleSuccess}
+                      onConflict={handleConflict}
+                    />
+                  ) : (
+                    <PasswordAuthForm
+                      key={authMode}
+                      registering={authMode === "REGISTER"}
+                      onSuccess={handleSuccess}
+                    />
+                  )}
+                  {(config.smsEnabled || config.emailEnabled) && (
+                    <button
+                      type="button"
+                      className="mt-2 min-h-11 w-full text-sm font-semibold text-[#725E00]"
+                      onClick={() => setAuthMode(authMode === "OTP" ? "PASSWORD" : "OTP")}
+                    >
+                      {authMode === "OTP" ? "ورود با رمز عبور" : "ورود با کد یک‌بارمصرف"}
+                    </button>
+                  )}
+                </div>
+
+                <div className="border-t border-[var(--artman-border)] pt-4">
+                  <button
+                    type="button"
+                    aria-expanded={showRecovery}
+                    onClick={() => setShowRecovery((prev) => !prev)}
+                    className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[12px] px-1 text-right text-xs font-semibold text-[var(--artman-ink)] transition-colors hover:text-[var(--artman-gold-ink)]"
+                  >
+                    <span className="min-w-0 leading-relaxed">
+                      حساب قدیمی تلگرام دارید یا دسترسی به آن را از دست داده‌اید؟
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[var(--artman-ink-muted)] transition-transform duration-200 ${
+                        showRecovery ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {showRecovery && (
+                    <div className="mt-3">
+                      <RecoveryRequestForm
+                        key={recoverySeed.key}
+                        defaultChannel={recoverySeed.channel}
+                        defaultIdentifier={recoverySeed.identifier}
+                      />
                     </div>
                   )}
-
-                  {configLoaded &&
-                    config.smsEnabled !== config.emailEnabled && (
-                      <p className="rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-sand-soft)] px-3 py-2 text-[11px] text-[var(--artman-ink-muted)]">
-                        {!config.smsEnabled
-                          ? "توجه: سرویس پیامک موقتاً غیرفعال است؛ لطفاً با ایمیل وارد شوید."
-                          : "توجه: سرویس ایمیل موقتاً غیرفعال است؛ لطفاً با شماره موبایل وارد شوید."}
-                      </p>
-                    )}
-
-                  <OtpAuthForm
-                    purpose="LOGIN"
-                    smsEnabled={config.smsEnabled}
-                    emailEnabled={config.emailEnabled}
-                    onSuccess={handleSuccess}
-                    onConflict={handleConflict}
-                  />
-                </>
-              )}
-
-              <div className="border-t border-[var(--artman-sand-strong)]/70 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowRecovery((prev) => !prev)}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 text-right text-xs font-semibold text-[var(--artman-ink)] transition-colors hover:text-[var(--artman-forest)]"
-                >
-                  <span>
-                    حساب قدیمی تلگرام دارید یا دسترسی به آن را از دست داده‌اید؟
-                  </span>
-                  <span className="shrink-0 text-sm">
-                    {showRecovery ? "−" : "+"}
-                  </span>
-                </button>
-
-                {showRecovery && (
-                  <div className="mt-3">
-                    <RecoveryRequestForm
-                      key={recoverySeed.key}
-                      defaultChannel={recoverySeed.channel}
-                      defaultIdentifier={recoverySeed.identifier}
-                    />
-                  </div>
-                )}
+                </div>
               </div>
-            </div>
-          )}
-        </main>
+            )}
+          </div>
+        </motion.main>
       </div>
     </div>
   );
@@ -273,9 +342,9 @@ export default function LoginPage() {
       fallback={
         <div
           dir="rtl"
-          className="flex min-h-screen items-center justify-center bg-[var(--artman-ivory)] px-4"
+          className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-soft)] px-4"
         >
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-forest)] border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[#110F13]" />
         </div>
       }
     >

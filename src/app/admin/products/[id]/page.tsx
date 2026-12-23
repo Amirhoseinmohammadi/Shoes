@@ -132,7 +132,7 @@ export default function EditProductPage() {
         });
         if (!res.ok) {
           if (res.status === 404) throw new Error("محصول یافت نشد");
-          throw new Error(`خطای HTTP! وضعیت: ${res.status}`);
+          throw new Error("دریافت اطلاعات محصول انجام نشد؛ لطفاً دوباره تلاش کنید.");
         }
 
         const toLocalInput = (v?: string | null) =>
@@ -258,7 +258,7 @@ export default function EditProductPage() {
           });
 
           if (!res.ok) {
-            throw new Error(`خطا در آپلود: ${res.status}`);
+            throw new Error("بارگذاری تصویر انجام نشد؛ لطفاً دوباره تلاش کنید.");
           }
 
           const result = await res.json();
@@ -266,11 +266,11 @@ export default function EditProductPage() {
           if (result.success && result.imageUrl) {
             uploadedUrls.push(result.imageUrl);
           } else {
-            setError(result.message || "خطا در آپلود عکس");
+            setError(result.message || "بارگذاری تصویر انجام نشد");
           }
         } catch (uploadErr: any) {
           console.error("خطا در آپلود این فایل:", uploadErr);
-          setError(`خطا در آپلود ${file.name}`);
+          setError(`بارگذاری تصویر «${file.name}» انجام نشد`);
         }
       }
 

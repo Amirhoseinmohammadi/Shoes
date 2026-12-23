@@ -23,7 +23,7 @@ export default function ErrorBoundary({
         مشکلی در بارگذاری صفحه رخ داد
       </h2>
       <p className="mb-6 max-w-md text-sm text-gray-600 dark:text-gray-400">
-        لطفاً دوباره تلاش کنید یا برنامه را مجدداً بارگذاری کنید.
+        لطفاً دوباره تلاش کنید یا صفحه را دوباره بارگذاری کنید.
       </p>
       <button
         onClick={() => reset()}

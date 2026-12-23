@@ -10,6 +10,7 @@ import {
   VARIANT_AVAILABILITY_LABEL,
   type VariantAvailabilityStatus,
 } from "@/lib/pricing";
+import { ColorCrossfade } from "@/components/artman/ArtmanMotion";
 import {
   ArtmanBadge,
   COLOR_SWATCH_MAP,
@@ -53,8 +54,7 @@ const ColorButton = memo(
     onClick: () => void;
   }) => {
     const swatch = COLOR_SWATCH_MAP[color] || "#d5cbb8";
-    const isLight =
-      color === "سفید" || color === "کرم" || color === "شنی";
+    const isLight = color === "سفید" || color === "کرم" || color === "شنی";
     return (
       <button
         type="button"
@@ -70,9 +70,7 @@ const ColorButton = memo(
       >
         <span
           className={`h-4 w-4 rounded-full sm:h-5 sm:w-5 ${
-            isLight
-              ? "border border-[#E4E3DE]"
-              : "border border-black/15"
+            isLight ? "border border-[#D0CFC8]" : "border border-black/15"
           }`}
           style={{ backgroundColor: swatch }}
           aria-hidden="true"
@@ -86,7 +84,6 @@ ColorButton.displayName = "ColorButton";
 
 export default memo(function SingleShoe({ shoe }: SingleShoeProps) {
   const [selectedVariant, setSelectedVariant] = useState(0);
-  const [swapCount, setSwapCount] = useState(0);
 
   const currentShoe = shoe as AugmentedShoe;
   const variants = useMemo(() => currentShoe?.variants ?? [], [currentShoe]);
@@ -136,42 +133,58 @@ export default memo(function SingleShoe({ shoe }: SingleShoeProps) {
 
   if (!currentShoe?.id) return null;
 
-  const metaParts = [currentShoe.category, currentShoe.subCategory].filter(
-    Boolean,
+  const safeTransitionId = String(currentShoe.id).replace(
+    /[^a-zA-Z0-9_-]/g,
+    "-",
   );
+  const metaParts = [
+    currentShoe.brand,
+    currentShoe.category,
+    currentShoe.subCategory,
+  ].filter(Boolean);
 
   return (
     <article
-      className="group artman-card-lift artman-card-accent-top flex h-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-[#E4E3DE] bg-[#FFFFFF] shadow-[var(--artman-shadow-soft)]"
+      className="group artman-card-lift artman-card-accent-top flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-[#E4E3DE] bg-[#FFFFFF] shadow-[0_6px_22px_rgba(17,15,19,0.04)]"
       style={{ backgroundColor: "#FFFFFF", borderColor: "#E4E3DE" }}
     >
+      {/* Clean #F5F5F3 Studio Image Frame with smooth color crossfade */}
       <Link
         href={`/products/${currentShoe.id}`}
-        className={`block p-1.5 pb-0 sm:p-2 sm:pb-0 [&_img]:transition-transform [&_img]:duration-500 [&_img]:ease-out group-hover:[&_img]:scale-[1.24] motion-reduce:group-hover:[&_img]:scale-[1.18] ${
-          swapCount > 0 ? "artman-img-swap" : ""
-        }`}
+        className="relative block p-1.5 pb-0 sm:p-2 sm:pb-0"
         aria-label={`مشاهده جزئیات ${currentShoe.name}`}
       >
-        <ProductImage
-          key={swapCount > 0 ? `${safeVariantIndex}-${swapCount}` : "initial"}
-          src={primaryImage}
-          alt={currentShoe.name}
-          aspectClass="aspect-[4/3]"
-          className="rounded-[14px]"
-          badge={
+        <div className="relative overflow-hidden rounded-[16px] bg-[#F5F5F3]">
+          <ColorCrossfade
+            colorKey={`${safeVariantIndex}-${primaryImage ?? "empty"}`}
+            duration={0.24}
+          >
+            <ProductImage
+              src={primaryImage}
+              alt={`${currentShoe.name}${variant?.color ? ` - رنگ ${variant.color}` : ""}`}
+              aspectClass="aspect-[4/3]"
+              fit="contain"
+              viewTransitionName={`product-img-${safeTransitionId}`}
+              className="rounded-[16px] bg-[#F5F5F3]"
+              imgClassName="group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+            />
+          </ColorCrossfade>
+
+          <div className="pointer-events-none absolute top-2 right-2 z-10 sm:top-2.5 sm:right-2.5">
             <ArtmanBadge
               tone={getBadgeTone(availStatus)}
               label={availLabel}
-              className="px-2 py-0.5 text-[10px] shadow-sm sm:px-2.5 sm:text-[11px]"
+              className="px-2 py-0.5 text-[10px] shadow-xs backdrop-blur-xs sm:px-2.5 sm:text-[11px]"
             />
-          }
-        />
+          </div>
+        </div>
       </Link>
 
+      {/* Minimalist Card Body */}
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-2.5 sm:gap-2.5 sm:p-3.5">
         {metaParts.length > 0 && (
           <p className="truncate text-[10px] font-medium text-[#4B494E] sm:text-xs">
-            {metaParts.join(" • ")}
+            {metaParts.slice(0, 2).join(" • ")}
           </p>
         )}
 
@@ -194,7 +207,6 @@ export default memo(function SingleShoe({ shoe }: SingleShoeProps) {
                 onClick={() => {
                   if (idx !== safeVariantIndex) {
                     setSelectedVariant(idx);
-                    setSwapCount((c) => c + 1);
                   }
                 }}
               />
@@ -205,15 +217,17 @@ export default memo(function SingleShoe({ shoe }: SingleShoeProps) {
         {cartonCapacity !== null && (
           <div className="flex flex-wrap items-center gap-1 text-[10px] sm:gap-1.5 sm:text-[11px]">
             <span
-              className="rounded-md border border-[#E4E3DE] bg-[#F6F6F5] px-1.5 py-0.5 font-medium text-[#110F13] sm:px-2"
-              style={{ backgroundColor: "#F6F6F5", borderColor: "#E4E3DE", color: "#110F13" }}
+              className="rounded-md border border-[#E4E3DE] bg-[#F5F5F3] px-1.5 py-0.5 font-medium text-[#110F13] sm:px-2"
+              style={{
+                backgroundColor: "#F5F5F3",
+                borderColor: "#E4E3DE",
+                color: "#110F13",
+              }}
             >
               کارتن {formatFaNumber(cartonCapacity)} جفتی
             </span>
             {cartonRange && (
-              <span className="truncate text-[#4B494E]">
-                {cartonRange}
-              </span>
+              <span className="truncate text-[#4B494E]">{cartonRange}</span>
             )}
           </div>
         )}
@@ -222,7 +236,7 @@ export default memo(function SingleShoe({ shoe }: SingleShoeProps) {
           {cartonPrice !== null ? (
             <>
               <div className="flex flex-wrap items-baseline gap-1">
-                <span className="text-[13px] font-bold text-[#110F13] sm:text-base">
+                <span className="text-[13px] font-extrabold text-[#110F13] sm:text-[15px]">
                   {formatToman(cartonPrice)}
                 </span>
                 {pricing.hasActiveDiscount && baseCartonPrice !== null && (
@@ -237,11 +251,11 @@ export default memo(function SingleShoe({ shoe }: SingleShoeProps) {
             </>
           ) : (
             <div className="flex flex-wrap items-baseline gap-1.5">
-              <span className="text-[13px] font-bold text-[#110F13] sm:text-base">
+              <span className="text-[13px] font-extrabold text-[#110F13] sm:text-[15px]">
                 {formatToman(pricing.effectivePairPrice)}
               </span>
               <span className="text-[10px] text-[#4B494E] sm:text-xs">
-                / جفت
+                هر جفت
               </span>
               {pricing.hasActiveDiscount && (
                 <del className="text-[10px] text-[#4B494E]/80 sm:text-xs">
@@ -254,7 +268,7 @@ export default memo(function SingleShoe({ shoe }: SingleShoeProps) {
 
         <Link
           href={`/products/${currentShoe.id}`}
-          className="artman-cta-sweep mt-0.5 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[12px] px-2.5 py-2 text-center text-xs font-semibold transition-[transform,opacity,background-color] duration-200 hover:opacity-95 active:scale-[0.98] motion-reduce:transition-none sm:rounded-[14px] sm:px-4 sm:text-sm"
+          className="artman-cta-sweep mt-0.5 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[14px] px-2.5 py-2 text-center text-xs font-semibold transition-[transform,opacity,background-color] duration-200 hover:opacity-95 active:scale-[0.97] motion-reduce:transition-none sm:px-4 sm:text-sm"
           style={{ backgroundColor: "#110F13", color: "#FFFFFF" }}
         >
           <span>انتخاب کارتن</span>

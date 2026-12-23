@@ -382,7 +382,7 @@ export default function OtpAuthForm({
               placeholder={
                 channel === "PHONE" ? "09123456789" : "you@example.com"
               }
-              className="box-border min-h-11 w-full min-w-0 rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-right text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-lime-500 focus:ring-2 focus:ring-lime-400/30 disabled:opacity-50 dark:border-[#34363a] dark:bg-[#141518] dark:text-[#fafafa] dark:placeholder:text-[#7c7f87] dark:focus:border-[#c4fa62] dark:focus:ring-[#c4fa62]/25"
+              className="box-border min-h-11 w-full min-w-0 rounded-[14px] border border-[#E4E3DE] bg-white px-3.5 py-2.5 text-right text-sm text-[#110F13] outline-none placeholder:text-[#4B494E]/60 focus:border-[#110F13] focus:ring-2 focus:ring-[#C9AF0F]/35 disabled:opacity-50"
             />
             {channel === "PHONE" && (
               <p className="mt-1 text-[11px] text-gray-500 dark:text-[#afb1b8]">
@@ -413,7 +413,7 @@ export default function OtpAuthForm({
           <button
             type="submit"
             disabled={loading || !activeChannelEnabled}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#c4fa62] px-4 py-2.5 text-sm font-black text-[#111111] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[16px] bg-[#C9AF0F] px-4 py-2.5 text-sm font-bold text-[#110F13] shadow-[0_6px_18px_rgba(201,175,15,0.28)] transition hover:bg-[#A68E0C] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {loading ? (
               <>
@@ -488,7 +488,7 @@ export default function OtpAuthForm({
                 if (error) setError("");
               }}
               placeholder="------"
-              className="box-border min-h-12 w-full min-w-0 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-center font-mono text-xl font-bold tracking-[0.4em] text-gray-900 outline-none placeholder:tracking-normal placeholder:text-gray-400 focus:border-lime-500 focus:ring-2 focus:ring-lime-400/30 disabled:opacity-50 dark:border-[#34363a] dark:bg-[#141518] dark:text-[#fafafa] dark:placeholder:text-[#7c7f87] dark:focus:border-[#c4fa62] dark:focus:ring-[#c4fa62]/25"
+              className="box-border min-h-12 w-full min-w-0 rounded-[14px] border border-[#E4E3DE] bg-white px-4 py-2.5 text-center font-mono text-xl font-bold tracking-[0.4em] text-[#110F13] outline-none placeholder:tracking-normal placeholder:text-[#4B494E]/60 focus:border-[#110F13] focus:ring-2 focus:ring-[#C9AF0F]/35 disabled:opacity-50"
             />
           </div>
 
@@ -522,7 +522,7 @@ export default function OtpAuthForm({
           <button
             type="submit"
             disabled={loading || code.length !== 6}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#c4fa62] px-4 py-2.5 text-sm font-black text-[#111111] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[16px] bg-[#C9AF0F] px-4 py-2.5 text-sm font-bold text-[#110F13] shadow-[0_6px_18px_rgba(201,175,15,0.28)] transition hover:bg-[#A68E0C] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {loading ? (
               <>
@@ -544,7 +544,7 @@ export default function OtpAuthForm({
               type="button"
               disabled={loading || resendTimer > 0}
               onClick={() => void requestOtp(true)}
-              className="font-bold text-lime-700 transition hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline dark:text-[#c4fa62] dark:disabled:text-[#7c7f87]"
+              className="font-bold text-[#725E00] transition hover:underline disabled:cursor-not-allowed disabled:text-[#4B494E]/50 disabled:no-underline"
             >
               {resendTimer > 0
                 ? `ارسال مجدد تا ${formatCountdown(resendTimer)}`

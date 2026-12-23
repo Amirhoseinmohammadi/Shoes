@@ -1,9 +1,20 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
-import { Package, Truck, AlertTriangle, RotateCcw } from "lucide-react";
+import {
+  Package,
+  Truck,
+  AlertTriangle,
+  RotateCcw,
+  Copy,
+  Check,
+  XCircle,
+  Boxes,
+  MapPin,
+} from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
 import {
   CHECK_STATUS_LABEL,
   PAYMENT_METHOD_LABEL,
@@ -17,6 +28,7 @@ import {
   ArtmanCard,
   ArtmanEmptyState,
   ArtmanInput,
+  COLOR_SWATCH_MAP,
   ORDER_STATUS_META,
   formatFaNumber,
   formatMillionsLabel,
@@ -27,6 +39,139 @@ interface CheckDraft {
   checkNumber: string;
   checkDueDate: string;
   bankName: string;
+}
+
+const TIMELINE_STEPS: Array<{ status: OrderStatus; label: string }> = [
+  { status: "PENDING", label: "ثبت" },
+  { status: "CONFIRMED", label: "تأیید" },
+  { status: "PROCESSING", label: "آماده‌سازی" },
+  { status: "SHIPPED", label: "ارسال" },
+  { status: "DELIVERED", label: "تحویل" },
+];
+
+const STATUS_STEP_INDEX: Record<OrderStatus, number> = {
+  PENDING: 0,
+  CONFIRMED: 1,
+  PROCESSING: 2,
+  SHIPPED: 3,
+  DELIVERED: 4,
+  CANCELLED: -1,
+};
+
+function legacyCopyText(text: string): boolean {
+  if (typeof document === "undefined") return false;
+  const previousFocus = document.activeElement as HTMLElement | null;
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+  document.body.append(field);
+  field.select();
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+    previousFocus?.focus?.({ preventScroll: true });
+  }
+}
+
+function OrderTrackingTimeline({ status }: { status: OrderStatus }) {
+  const isCancelled = status === "CANCELLED";
+  const activeIdx = STATUS_STEP_INDEX[status] ?? 0;
+
+  return (
+    <div
+      className="rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)]/75 px-2.5 py-3.5 sm:px-4 sm:py-4"
+      aria-label="مراحل پیگیری سفارش"
+    >
+      {isCancelled ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] px-3 py-2.5 text-xs text-[var(--artman-status-danger-fg)]">
+          <span className="flex items-center gap-1.5 font-bold">
+            <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            این سفارش لغو شده است
+          </span>
+          <span className="text-[11px] opacity-90">
+            ثبت ← تأیید ← آماده‌سازی ← ارسال ← تحویل (متوقف شده)
+          </span>
+        </div>
+      ) : (
+        <ol className="grid grid-cols-5 items-start">
+          {TIMELINE_STEPS.map((step, idx) => {
+            const isCompleted = idx < activeIdx;
+            const isActive = idx === activeIdx;
+            // In RTL, the first item (idx=0) sits on the far right.
+            // Line connecting to the previous step sits on the right half; line to the next sits on the left half.
+            const hasPrev = idx > 0;
+            const hasNext = idx < TIMELINE_STEPS.length - 1;
+            const prevDone = idx <= activeIdx;
+            const nextDone = idx < activeIdx;
+
+            return (
+              <li
+                key={step.status}
+                aria-current={isActive ? "step" : undefined}
+                className="relative flex min-w-0 flex-col items-center gap-1.5 px-0.5 text-center"
+              >
+                {/* Connector line segments (RTL right-to-left) */}
+                {hasPrev && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-[13px] right-0 h-[2.5px] w-1/2 transition-colors ${
+                      prevDone
+                        ? "bg-[#110F13]"
+                        : "bg-[var(--artman-sand-strong)]"
+                    }`}
+                  />
+                )}
+                {hasNext && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-[13px] left-0 h-[2.5px] w-1/2 transition-colors ${
+                      nextDone
+                        ? "bg-[#110F13]"
+                        : "bg-[var(--artman-sand-strong)]"
+                    }`}
+                  />
+                )}
+
+                {/* Node */}
+                <span
+                  className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-bold transition-all ${
+                    isActive
+                      ? "border-[#110F13] bg-[#C9AF0F] text-[#110F13] ring-4 ring-[#C9AF0F]/25"
+                      : isCompleted
+                        ? "border-[#110F13] bg-[#110F13] text-[#FFFFFF]"
+                        : "border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-ink-muted)]"
+                  }`}
+                >
+                  {isCompleted ? (
+                    <Check className="h-3.5 w-3.5 stroke-[2.8]" aria-hidden="true" />
+                  ) : (
+                    <span className="artman-tabular">{formatFaNumber(idx + 1)}</span>
+                  )}
+                </span>
+
+                {/* Step label */}
+                <span
+                  className={`w-full text-[10px] leading-tight sm:text-xs ${
+                    isActive
+                      ? "font-bold text-[var(--artman-ink)]"
+                      : isCompleted
+                        ? "font-semibold text-[var(--artman-ink)]"
+                        : "font-medium text-[var(--artman-ink-muted)]"
+                  }`}
+                >
+                  {step.label}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
 }
 
 const OrdersPage = () => {
@@ -43,6 +188,8 @@ const OrdersPage = () => {
   const [checkFeedback, setCheckFeedback] = useState<Record<number, string>>(
     {},
   );
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   const fetchOrders = useCallback(async () => {
     try {
@@ -72,7 +219,7 @@ const OrdersPage = () => {
 
       setOrders(orderList);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "خطا در دریافت سفارشات";
+      const msg = err instanceof Error ? err.message : "دریافت فهرست سفارش‌ها انجام نشد";
       setError(msg);
       setOrders([]);
     } finally {
@@ -89,6 +236,38 @@ const OrdersPage = () => {
     }
     fetchOrders();
   }, [user?.id, authLoading, fetchOrders]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyCode = useCallback(async (key: string, value: string) => {
+    let ok = false;
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+        ok = true;
+      } else {
+        ok = legacyCopyText(value);
+      }
+    } catch {
+      ok = legacyCopyText(value);
+    }
+
+    if (!ok) return;
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    setCopiedKey(key);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedKey(null);
+      copyTimerRef.current = null;
+    }, 2000);
+  }, []);
 
   const handleResubmitCheck = async (order: Order) => {
     const draft = checkDrafts[order.id];
@@ -139,10 +318,10 @@ const OrdersPage = () => {
     return (
       <div
         dir="rtl"
-        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-ivory)] px-4"
+        className="artman-surface flex min-h-[70vh] items-center justify-center bg-[var(--artman-soft)] px-4"
       >
         <div className="text-center">
-          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-forest)] border-t-transparent" />
+          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[#110F13]" />
           <p className="text-sm font-medium text-[var(--artman-ink-muted)]">
             در حال بررسی دسترسی...
           </p>
@@ -155,33 +334,36 @@ const OrdersPage = () => {
     return (
       <div
         dir="rtl"
-        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-ivory)] px-4 py-10"
+        className="artman-surface flex min-h-[70vh] items-center justify-center bg-[var(--artman-soft)] px-4 py-10"
       >
-        <ArtmanCard className="w-full max-w-md text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--artman-forest-soft)] text-[var(--artman-forest)]">
-            <Package className="h-6 w-6" aria-hidden="true" />
+        <div className="w-full max-w-md overflow-hidden rounded-[22px] border border-[var(--artman-border)] bg-[var(--artman-white)] text-center shadow-[var(--artman-shadow-card)]">
+          <div className="artman-gold-bar" aria-hidden="true" />
+          <div className="p-6 sm:p-8">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#C9AF0F]/50 bg-[#110F13] text-[#C9AF0F]">
+              <Package className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h1 className="mb-2 text-lg font-bold text-[var(--artman-ink)]">
+              مشاهده و پیگیری سفارش‌ها
+            </h1>
+            <p className="mb-5 text-sm leading-relaxed text-[var(--artman-ink-muted)]">
+              برای مشاهدهٔ تاریخچه سفارش‌ها و کد مرسوله، لطفاً وارد حساب خود شوید.
+            </p>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+              <Link
+                href="/login?next=/orders"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#C9AF0F] px-6 py-2.5 text-sm font-bold text-[#110F13] transition-colors hover:bg-[#A68E0C]"
+              >
+                ورود / ثبت‌نام
+              </Link>
+              <Link
+                href="/"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-6 py-2.5 text-sm font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-soft)]"
+              >
+                بازگشت به صفحه اصلی
+              </Link>
+            </div>
           </div>
-          <h1 className="mb-2 text-lg font-bold text-[var(--artman-ink)]">
-            مشاهده و پیگیری سفارش‌ها
-          </h1>
-          <p className="mb-5 text-sm leading-relaxed text-[var(--artman-ink-muted)]">
-            برای مشاهدهٔ تاریخچه سفارش‌ها و کد مرسوله، لطفاً وارد حساب خود شوید.
-          </p>
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-            <Link
-              href="/login?next=/orders"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--artman-forest)] px-6 py-2.5 text-sm font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)]"
-            >
-              ورود / ثبت‌نام
-            </Link>
-            <Link
-              href="/"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-ivory-elevated)] px-6 py-2.5 text-sm font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand-soft)]"
-            >
-              بازگشت به صفحه اصلی
-            </Link>
-          </div>
-        </ArtmanCard>
+        </div>
       </div>
     );
   }
@@ -190,12 +372,12 @@ const OrdersPage = () => {
     return (
       <div
         dir="rtl"
-        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-ivory)] px-4"
+        className="artman-surface flex min-h-[70vh] items-center justify-center bg-[var(--artman-soft)] px-4"
       >
         <div className="text-center">
-          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-forest)] border-t-transparent" />
+          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[#110F13]" />
           <p className="text-sm font-medium text-[var(--artman-ink-muted)]">
-            در حال بارگذاری سفارشات...
+            در حال بارگذاری سفارش‌ها...
           </p>
         </div>
       </div>
@@ -206,7 +388,7 @@ const OrdersPage = () => {
     return (
       <div
         dir="rtl"
-        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-ivory)] px-4 py-10"
+        className="artman-surface flex min-h-[70vh] items-center justify-center bg-[var(--artman-soft)] px-4 py-10"
       >
         <ArtmanCard className="w-full max-w-md text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]">
@@ -228,17 +410,17 @@ const OrdersPage = () => {
     return (
       <div
         dir="rtl"
-        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-ivory)] px-4 py-10"
+        className="artman-surface flex min-h-[70vh] items-center justify-center bg-[var(--artman-soft)] px-4 py-10"
       >
         <ArtmanEmptyState
-          className="w-full max-w-md"
+          className="w-full max-w-md bg-[var(--artman-white)]"
           icon={<Package className="h-6 w-6" aria-hidden="true" />}
           title="هیچ سفارشی ثبت نشده است"
-          description="می‌توانید از کاتالوگ عمده آرتمن کارتن‌های مورد نیاز خود را انتخاب و ثبت کنید."
+          description="می‌توانید از کاتالوگ عمده آرتمان شوز کارتن‌های مورد نیاز خود را انتخاب و ثبت کنید."
           action={
             <Link
               href="/products"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--artman-forest)] px-6 py-2.5 text-sm font-semibold text-[#FCFAF4] transition-colors hover:bg-[var(--artman-forest-hover)]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#C9AF0F] px-6 py-2.5 text-sm font-bold text-[#110F13] transition-colors hover:bg-[#A68E0C]"
             >
               مشاهده محصولات
             </Link>
@@ -251,16 +433,28 @@ const OrdersPage = () => {
   return (
     <div
       dir="rtl"
-      className="min-h-screen overflow-x-clip bg-[var(--artman-ivory)] px-3 py-5 pb-12 sm:px-6 sm:py-6"
+      className="artman-surface min-h-screen overflow-x-clip bg-[var(--artman-soft)] pb-14"
     >
-      <div className="mx-auto max-w-2xl space-y-5">
-        <header className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold text-[var(--artman-ink)] sm:text-2xl">
-            سفارشات من ({formatFaNumber(orders.length)})
-          </h1>
+      <div className="artman-gold-bar" aria-hidden="true" />
+
+      <div className="mx-auto max-w-2xl space-y-5 px-3 pt-5 sm:px-6 sm:pt-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-white)] shadow-[var(--artman-shadow-soft)]">
+              <ArtmanLogo variant="mark" className="h-7 w-7" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="truncate text-lg font-bold text-[var(--artman-ink)] sm:text-2xl">
+                سفارش‌های من ({formatFaNumber(orders.length)})
+              </h1>
+              <p className="text-[11px] text-[var(--artman-ink-muted)]">
+                پیگیری وضعیت کارتن‌ها و کد مرسوله
+              </p>
+            </div>
+          </div>
           <Link
             href="/products"
-            className="inline-flex min-h-[40px] items-center justify-center rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-ivory-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand-soft)]"
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[13px] bg-[#C9AF0F] px-4 py-2 text-xs font-bold text-[#110F13] transition-colors hover:bg-[#A68E0C]"
           >
             ثبت سفارش جدید
           </Link>
@@ -275,26 +469,78 @@ const OrdersPage = () => {
             };
             const hasShipment = Boolean(order.carrierName || order.shipmentCode);
             const isShipped = order.status === "SHIPPED";
+            const totalCartons = order.items.reduce(
+              (sum, item) => sum + (Number(item.quantity) || 0),
+              0,
+            );
+            const trackingCopyId = `tracking-${order.id}`;
+            const shipmentCopyId = `shipment-${order.id}`;
 
             return (
-              <ArtmanCard key={order.id} className="min-w-0 space-y-4 p-4 sm:p-5">
+              <ArtmanCard
+                key={order.id}
+                className="relative min-w-0 space-y-4 overflow-hidden p-4 sm:p-5"
+              >
+                {/* Subtle studio gold top accent strip on shipped/active orders */}
+                <div
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 top-0 h-[3px] ${
+                    order.status === "DELIVERED"
+                      ? "bg-[#110F13]"
+                      : order.status === "CANCELLED"
+                        ? "bg-[var(--artman-status-danger-fg)]/60"
+                        : "bg-[linear-gradient(110deg,#C9AF0F_0%,#C9AF0F_42%,#110F13_42%,#110F13_100%)]"
+                  }`}
+                />
+
                 {/* Order Header */}
-                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--artman-sand)] pb-3">
-                  <div className="min-w-0 space-y-1">
-                    <h2 className="artman-tabular text-base font-bold text-[var(--artman-ink)]">
-                      شناسه سفارش: #{formatFaNumber(order.id)}
-                    </h2>
+                <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-[var(--artman-border)] pt-1 pb-3">
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="artman-tabular text-base font-bold text-[var(--artman-ink)]">
+                        شماره سفارش: #{formatFaNumber(order.id)}
+                      </h2>
+                      <span className="artman-tabular inline-flex items-center gap-1 rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--artman-ink)]">
+                        <Boxes className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        {formatFaNumber(totalCartons)} کارتن
+                      </span>
+                    </div>
+
                     {order.trackingCode && (
-                      <p className="text-xs text-[var(--artman-ink-muted)]">
-                        شماره پیگیری داخلی:{" "}
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--artman-ink-muted)]">
+                        <span>کد پیگیری:</span>
                         <span
                           dir="ltr"
-                          className="artman-ltr font-mono font-semibold text-[var(--artman-ink)]"
+                          className="artman-ltr rounded-[8px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--artman-ink)]"
                         >
                           {order.trackingCode}
                         </span>
-                      </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopyCode(trackingCopyId, order.trackingCode!)
+                          }
+                          aria-label="کپی کد پیگیری سفارش"
+                          className="inline-flex min-h-[28px] cursor-pointer items-center gap-1 rounded-[8px] border border-[var(--artman-border)] bg-[var(--artman-white)] px-2 py-0.5 text-[10px] font-semibold text-[var(--artman-ink)] transition-colors hover:border-[#110F13] hover:bg-[var(--artman-soft)]"
+                        >
+                          {copiedKey === trackingCopyId ? (
+                            <>
+                              <Check
+                                className="h-3 w-3 text-[var(--artman-status-delivered-fg)]"
+                                aria-hidden="true"
+                              />
+                              <span>کپی شد</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" aria-hidden="true" />
+                              <span>کپی</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     )}
+
                     <p className="artman-tabular text-xs text-[var(--artman-ink-muted)]">
                       {new Date(order.createdAt).toLocaleDateString("fa-IR", {
                         year: "numeric",
@@ -312,43 +558,79 @@ const OrdersPage = () => {
                   <ArtmanBadge status={order.status as OrderStatus} />
                 </div>
 
+                {/* Visual Order Tracking Timeline */}
+                <OrderTrackingTimeline status={order.status as OrderStatus} />
+
                 {/* Shipment & Carrier Tracking Box */}
                 <div
                   className={`rounded-[16px] border p-3.5 ${
                     isShipped || hasShipment
-                      ? "border-[var(--artman-forest-border)] bg-[var(--artman-forest-soft)]"
-                      : "border-[var(--artman-sand-strong)]/80 bg-[var(--artman-sand-soft)]"
+                      ? "border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)]/80"
+                      : "border-[var(--artman-border)] bg-[var(--artman-soft)]"
                   }`}
                 >
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <h3 className="flex items-center gap-1.5 text-xs font-bold text-[var(--artman-ink)]">
                       <Truck
-                        className="h-4 w-4 text-[var(--artman-forest)]"
+                        className="h-4 w-4 text-[var(--artman-gold-ink)]"
                         aria-hidden="true"
                       />
                       وضعیت و کد مرسوله
                     </h3>
                     {isShipped && (
-                      <ArtmanBadge status="SHIPPED" label="ارسال شده" />
+                      <ArtmanBadge status="SHIPPED" label="ارسال‌شده" />
                     )}
                   </div>
 
                   {hasShipment ? (
-                    <div className="space-y-1.5 text-xs text-[var(--artman-ink-muted)]">
+                    <div className="space-y-2 text-xs text-[var(--artman-ink-muted)]">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span>حمل‌کننده:</span>
-                        <span className="font-semibold text-[var(--artman-ink)]">
+                        <span>باربری / روش ارسال:</span>
+                        <span className="font-bold text-[var(--artman-ink)]">
                           {order.carrierName || "ثبت نشده"}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span>کد مرسوله:</span>
-                        <span
-                          dir="ltr"
-                          className="artman-ltr artman-tabular rounded-[10px] border border-[var(--artman-forest-border)] bg-[var(--artman-ivory-elevated)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--artman-forest)]"
-                        >
-                          {order.shipmentCode || "—"}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            dir="ltr"
+                            className="artman-ltr artman-tabular rounded-[10px] border border-[var(--artman-gold-border)] bg-[var(--artman-white)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--artman-ink)]"
+                          >
+                            {order.shipmentCode || "—"}
+                          </span>
+                          {order.shipmentCode && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleCopyCode(
+                                  shipmentCopyId,
+                                  order.shipmentCode!,
+                                )
+                              }
+                              aria-label="کپی کد مرسوله"
+                              className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[10px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-2.5 py-1 text-[11px] font-semibold text-[var(--artman-ink)] transition-colors hover:border-[#110F13] hover:bg-[var(--artman-soft)]"
+                            >
+                              {copiedKey === shipmentCopyId ? (
+                                <>
+                                  <Check
+                                    className="h-3.5 w-3.5 text-[var(--artman-status-delivered-fg)]"
+                                    aria-hidden="true"
+                                  />
+                                  <span>کپی شد</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                  <span>کپی</span>
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
                       </div>
                       {order.shippedAt && (
                         <div className="artman-tabular flex flex-wrap items-center justify-between gap-2">
@@ -361,13 +643,13 @@ const OrdersPage = () => {
                     </div>
                   ) : (
                     <p className="text-xs text-[var(--artman-ink-muted)]">
-                      هنوز حمل‌کننده و کد مرسوله برای این سفارش ثبت نشده است.
+                      هنوز باربری / روش ارسال و کد مرسوله برای این سفارش ثبت نشده است.
                     </p>
                   )}
                 </div>
 
                 {/* Settlement & Check Status */}
-                <div className="rounded-[14px] border border-[var(--artman-sand-strong)]/80 bg-[var(--artman-sand-soft)] p-3 text-xs">
+                <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[var(--artman-ink-muted)]">
                       شرایط تسویه:{" "}
@@ -498,58 +780,97 @@ const OrdersPage = () => {
 
                 {/* Address */}
                 {order.address && (
-                  <div className="rounded-[14px] border border-[var(--artman-sand-strong)]/70 bg-[var(--artman-sand-soft)]/60 p-3 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
-                    <span className="font-semibold text-[var(--artman-ink)]">
-                      نشانی گیرنده:{" "}
-                    </span>
-                    {order.address}
+                  <div className="flex items-start gap-2 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)]/60 p-3 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
+                    <MapPin
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--artman-gold-ink)]"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <span className="font-semibold text-[var(--artman-ink)]">
+                        نشانی تحویل:{" "}
+                      </span>
+                      {order.address}
+                    </div>
                   </div>
                 )}
 
                 {/* Items */}
                 <div>
-                  <h3 className="mb-2.5 text-sm font-bold text-[var(--artman-ink)]">
-                    اقلام سفارش:
-                  </h3>
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-[var(--artman-ink)]">
+                      اقلام سفارش
+                    </h3>
+                    <span className="artman-tabular text-[11px] font-medium text-[var(--artman-ink-muted)]">
+                      {formatFaNumber(order.items.length)} ردیف •{" "}
+                      {formatFaNumber(totalCartons)} کارتن
+                    </span>
+                  </div>
                   <ul className="space-y-2">
-                    {order.items.map((item) => (
-                      <li
-                        key={item.id}
-                        className="flex flex-wrap items-start justify-between gap-2 rounded-[14px] border border-[var(--artman-sand-strong)]/70 bg-[var(--artman-ivory)] p-3"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold break-words text-[var(--artman-ink)]">
-                            {item.product.name}
-                          </span>
-                          <div className="artman-tabular mt-1 flex flex-wrap gap-1.5 text-xs text-[var(--artman-ink-muted)]">
-                            <span>
-                              {formatFaNumber(item.quantity)} کارتن
-                            </span>
-                            {item.color && (
-                              <>
-                                <span>•</span>
-                                <span>رنگ: {item.color}</span>
-                              </>
-                            )}
-                            {item.size && (
-                              <>
-                                <span>•</span>
-                                <span className="break-words">{item.size}</span>
-                              </>
+                    {order.items.map((item) => {
+                      const swatch = item.color
+                        ? COLOR_SWATCH_MAP[item.color.trim()]
+                        : undefined;
+                      return (
+                        <li
+                          key={item.id}
+                          className="flex items-start gap-3 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)]/45 p-3"
+                        >
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[var(--artman-border)] bg-[#F5F5F3]">
+                            {item.product.image ? (
+                              <img
+                                src={item.product.image}
+                                alt={item.product.name}
+                                className="h-full w-full object-contain p-0.5"
+                              />
+                            ) : (
+                              <Package
+                                className="h-5 w-5 text-[var(--artman-ink-muted)]/70"
+                                aria-hidden="true"
+                              />
                             )}
                           </div>
-                        </div>
-                        <span className="artman-tabular shrink-0 text-sm font-bold text-[var(--artman-forest)]">
-                          {formatToman(item.price * item.quantity)}
-                        </span>
-                      </li>
-                    ))}
+
+                          <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1 space-y-1.5">
+                              <span className="block text-sm font-bold break-words text-[var(--artman-ink)]">
+                                {item.product.name}
+                              </span>
+                              <div className="artman-tabular flex flex-wrap items-center gap-1.5 text-[11px]">
+                                <span className="inline-flex items-center rounded-full border border-[#C9AF0F]/50 bg-[var(--artman-gold-soft)] px-2 py-0.5 font-bold text-[var(--artman-ink)]">
+                                  {formatFaNumber(item.quantity)} کارتن
+                                </span>
+                                {item.color && (
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--artman-border)] bg-[var(--artman-white)] px-2 py-0.5 font-medium text-[var(--artman-ink)]">
+                                    {swatch && (
+                                      <span
+                                        aria-hidden="true"
+                                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-black/15"
+                                        style={{ backgroundColor: swatch }}
+                                      />
+                                    )}
+                                    رنگ: {item.color}
+                                  </span>
+                                )}
+                                {item.size && (
+                                  <span className="inline-flex items-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-white)] px-2 py-0.5 font-medium break-words text-[var(--artman-ink-muted)]">
+                                    {item.size}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <span className="artman-tabular shrink-0 text-sm font-bold text-[var(--artman-ink)]">
+                              {formatToman(item.price * item.quantity)}
+                            </span>
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
 
                 {/* Status History */}
                 {order.statusHistory && order.statusHistory.length > 0 && (
-                  <div className="rounded-[14px] border border-[var(--artman-sand-strong)]/70 bg-[var(--artman-sand-soft)]/70 p-3">
+                  <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)]/70 p-3">
                     <h3 className="mb-2 text-xs font-bold text-[var(--artman-ink)]">
                       تاریخچهٔ وضعیت و ارسال
                     </h3>
@@ -590,12 +911,12 @@ const OrdersPage = () => {
                 )}
 
                 {/* Order Total */}
-                <div className="artman-tabular flex flex-wrap items-center justify-between gap-2 border-t border-[var(--artman-sand)] pt-3">
+                <div className="artman-tabular flex flex-wrap items-center justify-between gap-2 border-t border-[var(--artman-border)] pt-3">
                   <span className="text-sm font-bold text-[var(--artman-ink)]">
                     جمع کل:
                   </span>
                   <div className="text-left">
-                    <span className="block text-base font-bold text-[var(--artman-forest)] sm:text-lg">
+                    <span className="block text-base font-extrabold text-[var(--artman-ink)] sm:text-lg">
                       {formatToman(order.total)}
                     </span>
                     <span className="block text-xs text-[var(--artman-ink-muted)]">
@@ -616,6 +937,11 @@ const OrdersPage = () => {
             );
           })}
         </div>
+
+        {/* Accessible live region for clipboard copy announcements */}
+        <span role="status" aria-live="polite" className="sr-only">
+          {copiedKey ? "کد با موفقیت کپی شد" : ""}
+        </span>
       </div>
     </div>
   );

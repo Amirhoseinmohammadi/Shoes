@@ -72,16 +72,18 @@ export default function ArtmanTopBar() {
 
   return (
     <header
-      className={`relative overflow-x-clip border-b border-[var(--artman-border)] bg-[var(--artman-white)]/95 backdrop-blur-sm transition-shadow duration-300 sm:sticky sm:top-0 sm:z-30 ${
-        scrolled ? "shadow-[0_6px_22px_rgba(17,15,19,0.08)]" : "shadow-none"
+      className={`relative overflow-x-clip border-b border-[var(--artman-border)] bg-white/92 backdrop-blur-md transition-[shadow,background-color] duration-300 sm:sticky sm:top-0 sm:z-30 ${
+        scrolled ? "shadow-[0_8px_28px_rgba(17,15,19,0.07)]" : "shadow-none"
       }`}
       style={{
-        backgroundColor: "rgba(255, 255, 255, 0.96)",
-        borderBottomColor: "var(--artman-border)",
+        backgroundColor: scrolled
+          ? "rgba(255, 255, 255, 0.94)"
+          : "rgba(255, 255, 255, 0.98)",
+        borderBottomColor: scrolled ? "var(--artman-border)" : "rgba(228, 227, 222, 0.65)",
       }}
     >
       <div className="artman-gold-bar artman-gold-sheen" aria-hidden="true" />
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-2.5">
         <Link
           href="/"
           className="flex min-h-[44px] min-w-0 shrink-0 items-center gap-2 rounded-[12px] text-[var(--artman-charcoal)]"

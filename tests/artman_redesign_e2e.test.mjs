@@ -595,6 +595,9 @@ test("Artman live redesign E2E: guest -> 2 cartons -> login -> checkout -> admin
     await cdp.goto(`${baseUrl}/login?next=${encodeURIComponent("/cart?checkout=1")}`);
     await cdp.waitForText("ورود یا ثبت‌نام");
     await cdp.checkOverflowAndTheme("login-360");
+    await cdp.waitForText("ورود با کد یک‌بارمصرف");
+    await cdp.clickButton("ورود با کد یک‌بارمصرف");
+    await cdp.waitForText("دریافت کد تأیید");
     await cdp.fillInput('input[type="tel"], input[inputmode="tel"], input[dir="ltr"]', "09151234567");
     await cdp.clickButton("دریافت کد تأیید");
     let custOtp = null;

@@ -6,32 +6,45 @@ import FontLoader from "@/components/FontLoader.client";
 
 // ✅ SEO Metadata (بدون تغییر)
 export const metadata: Metadata = {
-  title: "فروشگاه کفش - Artmanshoes",
-  description: "فروشگاه آنلاین کفش با بهترین قیمت‌ها و کیفیت تضمین‌شده",
-  applicationName: "Artmanshoes",
-  authors: [{ name: "Artmanshoes Team" }],
-  creator: "Artmanshoes",
-  keywords: ["کفش", "کفش ورزشی", "کفش اصل", "خرید آنلاین", "فروشگاه", "Artmanshoes"],
+  title: "آرتمان شوز | فروش عمده و کارتنی کفش",
+  description:
+    "خرید عمده و کارتنی کفش از آرتمان شوز؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی) و تسویهٔ نقدی یا چکی خارج از سایت.",
+  applicationName: "آرتمان شوز",
+  authors: [{ name: "آرتمان شوز" }],
+  creator: "آرتمان شوز",
+  keywords: [
+    "خرید عمده کفش",
+    "فروش کارتنی کفش",
+    "پخش عمده کفش",
+    "آرتمان شوز",
+    "کارتن ۱۰ جفتی",
+    "کارتن ۱۲ جفتی",
+    "سری‌دوزی کفش",
+    "کارتن با سایزبندی متنوع",
+    "Artman Shoes",
+  ],
   openGraph: {
     type: "website",
     locale: "fa_IR",
     url: "https://shoes-tau-self.vercel.app",
-    siteName: "Artmanshoes",
-    title: "فروشگاه کفش - Artmanshoes",
-    description: "فروشگاه آنلاین کفش با بهترین قیمت‌ها",
+    siteName: "آرتمان شوز",
+    title: "آرتمان شوز | فروش عمده و کارتنی کفش",
+    description:
+      "سفارش عمده کفش از آرتمان شوز؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی)، قیمت شفاف هر کارتن و پیگیری ارسال با کد مرسوله.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Artmanshoes",
+        alt: "آرتمان شوز — فروش عمده و کارتنی کفش",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "فروشگاه کفش - Artmanshoes",
-    description: "فروشگاه آنلاین کفش با بهترین قیمت‌ها",
+    title: "آرتمان شوز | فروش عمده و کارتنی کفش",
+    description:
+      "پخش عمده کفش کارتنی ۱۰ و ۱۲ جفتی؛ هر کارتن یک رنگ با سایزبندی متنوع و شرایط فروش نقدی و چکی خارج از سایت.",
     images: ["/og-image.png"],
   },
   icons: {

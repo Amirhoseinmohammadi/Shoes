@@ -28,11 +28,11 @@ const RUNWAY_SLIDES: RunwaySlide[] = [
     num: "۰۱",
     latin: "JORDAN",
     title: "جردن کرم کلاسیک",
-    color: "تک‌رنگ کرم",
+    color: "رنگ کرم (هر کارتن یک رنگ)",
     tag: "پرفروش عمده",
     summary:
       "طراحی پرطرفدار برای ویترین فروشگاه‌ها با زیره خوش‌فرم، دوخت تمیز و ترکیب سایز استاندارد در کارتن.",
-    specs: ["کارتن ۱۰ و ۱۲ جفتی", "بسته‌بندی تک‌رنگ", "مناسب ویترین"],
+    specs: ["کارتن ۱۰ و ۱۲ جفتی", "هر کارتن یک رنگ", "سایزبندی متنوع"],
     src: "/images/products/jordan/jordan-kerem.webp",
     alt: "کفش جردن کرم آرتمان شوز",
   },
@@ -45,7 +45,7 @@ const RUNWAY_SLIDES: RunwaySlide[] = [
     tag: "استایل روزمره",
     summary:
       "ترکیب رنگ ماندگار و سبک با تقاضای ثابت چهارفصل؛ ایده‌آل برای فروش سریع و شارژ مجدد فروشگاه.",
-    specs: ["کارتن تک‌رنگ", "ترکیب سایز مشخص", "تقاضای چهارفصل"],
+    specs: ["هر کارتن یک رنگ", "سایزبندی متنوع", "تقاضای چهارفصل"],
     src: "/images/products/lacoste/lacoste-sefid-meshki.webp",
     alt: "کفش لاکوست سفید مشکی آرتمان شوز",
   },
@@ -57,8 +57,8 @@ const RUNWAY_SLIDES: RunwaySlide[] = [
     color: "مشکی سفید",
     tag: "پیشنهاد عمده",
     summary:
-      "مدل اقتصادی و پرگردش با رنگ‌بندی عامه‌پسند، آماده ثبت سفارش آنلاین و پیگیری لحظه‌ای ارسال.",
-    specs: ["حاشیه سود عالی", "ارسال سریع", "پیگیری لحظه‌ای"],
+      "مدل پرکاربرد با رنگ‌بندی ساده، آماده ثبت سفارش کارتنی و پیگیری ارسال.",
+    specs: ["هر کارتن یک رنگ", "سایزبندی متنوع", "پیگیری با کد مرسوله"],
     src: "/images/products/doKhat/doKhat-meshki-sefid.webp",
     alt: "کفش دو خط مشکی سفید آرتمان شوز",
   },
@@ -328,7 +328,7 @@ export default function ArtmanGsapShowcase() {
     <section
       ref={sectionRef}
       dir="rtl"
-      aria-label="ویترین تعاملی مدل‌های منتخب آرتمان شوز"
+      aria-label="مدل‌های منتخب عمدهٔ آرتمان شوز"
       className="mx-auto max-w-7xl px-3 pt-4 pb-1 sm:px-6 sm:pt-6"
     >
       {/* Desktop & Tablet Pinned GSAP ScrollTrigger Runway */}
@@ -384,7 +384,7 @@ export default function ArtmanGsapShowcase() {
         <div className="relative z-10 mb-5 flex items-center justify-between gap-4">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#C9AF0F]/40 bg-[#C9AF0F]/15 px-3 py-1 text-xs font-bold text-[#C9AF0F]">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>ویترین تعاملی — اسکرول کنید</span>
+            <span>مدل‌های منتخب عمده</span>
           </div>
 
           <div className="flex items-center gap-2 text-xs text-[#E4E3DE]">
@@ -449,13 +449,13 @@ export default function ArtmanGsapShowcase() {
                       className="artman-cta-sweep inline-flex min-h-[46px] items-center gap-2 rounded-[14px] px-5 py-2.5 text-sm font-bold transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
                       style={{ backgroundColor: "#C9AF0F", color: "#110F13" }}
                     >
-                      <span>سفارش عمده این مدل‌ها</span>
+                      <span>جزئیات و رنگ‌های {slide.title}</span>
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </ArtmanMagnetic>
                   <span className="inline-flex items-center gap-1.5 text-xs text-[#E4E3DE]/80">
                     <Truck className="h-3.5 w-3.5 text-[#C9AF0F]" aria-hidden="true" />
-                    پیگیری لحظه‌ای ارسال
+                    پیگیری با کد مرسوله
                   </span>
                 </div>
               </div>
@@ -547,7 +547,7 @@ export default function ArtmanGsapShowcase() {
               })}
             </div>
             <span className="text-[11px] text-[#E4E3DE]/75">
-              اسکرول پیوسته با GSAP ScrollTrigger
+              برای دیدن مدل بعدی، صفحه را پایین بکشید
             </span>
           </div>
 

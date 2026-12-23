@@ -15,21 +15,21 @@ const heroSlides: HeroSlide[] = [
   {
     image: "/images/products/doKhat/doKhat-sefid-kerem.webp",
     title: "کفش‌های ورزشی مدرن",
-    subtitle: "طراحی شده برای راحتی و سبکی",
-    cta: "مشاهده محصولات",
+    subtitle: "طراحی‌شده برای راحتی و سبکی",
+    cta: "مشاهده مدل‌ها",
     ctaLink: "/products",
   },
   {
     image: "/images/products/jordan/jordan-tosi.webp",
-    title: "کلکسیون جردن",
-    subtitle: "اصالت و کیفیت در هر قدم",
-    cta: "خرید آنلاین",
+    title: "مجموعه جردن",
+    subtitle: "هر کارتن یک رنگ، با سایزبندی متنوع",
+    cta: "مشاهده و ثبت سفارش",
     ctaLink: "/products?brand=jordan",
   },
   {
     image: "/images/products/lacoste/lacoste-sefid-abi.webp",
-    title: "لاکوست اورجینال",
-    subtitle: "شیک و مدرن برای هر موقعیت",
+    title: "مدل لاکوست",
+    subtitle: "مناسب فروش روزمره و ویترین فروشگاه",
     cta: "مشاهده مدل‌ها",
     ctaLink: "/products?brand=lacoste",
   },
@@ -114,7 +114,7 @@ const HeroSlider = () => {
                 ? "w-8 bg-yellow-400"
                 : "w-3 bg-white/50 hover:bg-white/70"
             }`}
-            aria-label={`Go to slide ${index + 1}`}
+            aria-label={`رفتن به اسلاید ${index + 1}`}
           />
         ))}
       </div>

@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: "حجم فایل نباید بیشتر از 5MB باشد",
+          error: "حجم فایل نباید بیشتر از ۵ مگابایت باشد",
         },
         { status: 400 },
       );

@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (existingOwner && existingOwner.id === session.userId) {
+      if (existingOwner && (channel !== "PHONE" || session.user.phoneVerified)) {
         return errorResponse(
           channel === "PHONE"
             ? "این شماره موبایل هم‌اکنون به حساب شما متصل و تأیید شده است"

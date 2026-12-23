@@ -177,7 +177,7 @@ export default function NewProductPage() {
         });
 
         if (!res.ok) {
-          throw new Error(`خطا در آپلود: ${res.status}`);
+          throw new Error("بارگذاری تصویر انجام نشد؛ لطفاً دوباره تلاش کنید.");
         }
 
         const result = await res.json();
@@ -185,7 +185,7 @@ export default function NewProductPage() {
         if (result.success) {
           uploadedUrls.push(result.imageUrl);
         } else {
-          setError(result.message || "خطا در آپلود عکس");
+          setError(result.message || "بارگذاری تصویر انجام نشد");
         }
       }
 

@@ -6,9 +6,9 @@
 .artman-surface {
   color-scheme: light;
 
-  /* Official business-card palette */
+  /* Official business-card palette (ARTMan Studio) */
   --artman-white: #ffffff;
-  --artman-soft: #f6f6f5;
+  --artman-soft: #f5f5f3;
   --artman-border: #e4e3de;
   --artman-charcoal: #110f13;
   --artman-charcoal-soft: #242129;
@@ -60,14 +60,77 @@
   --artman-status-danger-fg: #8b1e16;
   --artman-status-danger-border: #e6b8b3;
 
-  /* Spacing rhythm: 4 / 8 / 16 / 24 / 32px */
-  --artman-radius-sm: 10px;
-  --artman-radius-md: 14px;
-  --artman-radius-lg: 18px;
-  --artman-radius-xl: 20px;
+  /* Spacing rhythm: 4 / 8 / 16 / 24 / 32px & Studio Radii (16–24px) */
+  --artman-radius-sm: 12px;
+  --artman-radius-md: 16px;
+  --artman-radius-lg: 20px;
+  --artman-radius-xl: 24px;
 
-  --artman-shadow-soft: 0 2px 10px rgba(17, 15, 19, 0.05);
-  --artman-shadow-card: 0 10px 26px rgba(17, 15, 19, 0.08);
+  --artman-shadow-soft: 0 2px 12px rgba(17, 15, 19, 0.045);
+  --artman-shadow-card: 0 12px 30px rgba(17, 15, 19, 0.075);
+  --artman-shadow-elevated: 0 18px 44px rgba(17, 15, 19, 0.12);
+}
+
+/* Scoped Admin Dark Theme (preserves light storefront strictly) */
+[data-admin-theme="dark"],
+.artman-surface[data-admin-theme="dark"] {
+  color-scheme: dark;
+  --artman-white: #18161d;
+  --artman-soft: #110f13;
+  --artman-border: #2c2934;
+  --artman-ivory: #110f13;
+  --artman-ivory-elevated: #1e1b24;
+  --artman-sand: #24212b;
+  --artman-sand-soft: #18161d;
+  --artman-sand-strong: #373342;
+  --artman-ink: #f7f6f2;
+  --artman-ink-muted: #b8b4aa;
+  --artman-charcoal: #f7f6f2;
+  --artman-charcoal-soft: #e2dfd7;
+  --artman-forest: #c9af0f;
+  --artman-forest-hover: #dfca3d;
+  --artman-gold-soft: rgba(201, 175, 15, 0.14);
+  --artman-gold-border: rgba(201, 175, 15, 0.42);
+  --artman-gold-ink: #e9d14f;
+  --artman-status-pending-bg: rgba(201, 175, 15, 0.16);
+  --artman-status-pending-fg: #f0da5b;
+  --artman-status-pending-border: rgba(201, 175, 15, 0.36);
+  --artman-status-confirmed-bg: rgba(59, 130, 246, 0.16);
+  --artman-status-confirmed-fg: #93c5fd;
+  --artman-status-confirmed-border: rgba(59, 130, 246, 0.32);
+  --artman-status-processing-bg: rgba(255, 255, 255, 0.08);
+  --artman-status-processing-fg: #e2dfd7;
+  --artman-status-processing-border: rgba(255, 255, 255, 0.16);
+  --artman-status-shipped-bg: rgba(16, 185, 129, 0.16);
+  --artman-status-shipped-fg: #6ee7b7;
+  --artman-status-shipped-border: rgba(16, 185, 129, 0.32);
+  --artman-status-delivered-bg: rgba(34, 197, 94, 0.16);
+  --artman-status-delivered-fg: #86efac;
+  --artman-status-delivered-border: rgba(34, 197, 94, 0.32);
+  --artman-status-danger-bg: rgba(239, 68, 68, 0.16);
+  --artman-status-danger-fg: #fca5a5;
+  --artman-status-danger-border: rgba(239, 68, 68, 0.34);
+  --artman-shadow-soft: 0 2px 14px rgba(0, 0, 0, 0.28);
+  --artman-shadow-card: 0 12px 32px rgba(0, 0, 0, 0.42);
+  background-color: #110f13;
+  color: #f7f6f2;
+}
+
+[data-admin-theme="dark"] .artman-btn-primary {
+  background-color: #c9af0f;
+  color: #110f13;
+}
+
+[data-admin-theme="dark"] .artman-btn-dark {
+  background-color: #f7f6f2;
+  color: #110f13;
+}
+
+[data-admin-theme="dark"] select.artman-select {
+  background-color: #1e1b24;
+  border-color: #373342;
+  color: #f7f6f2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F7F6F2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 .artman-surface {
@@ -810,17 +873,29 @@
 
   @keyframes artman-img-swap-kf {
     from {
-      opacity: 0.45;
-      transform: scale(1.12);
+      opacity: 0.35;
+      transform: scale(1.03);
     }
     to {
       opacity: 1;
-      transform: scale(1.18);
+      transform: scale(1);
     }
   }
 
   .artman-img-swap img {
-    animation: artman-img-swap-kf 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: artman-img-swap-kf 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Smooth Shared Element View Transitions */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 240ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Scroll-driven parallax watermark & staggered wholesale journey cards */

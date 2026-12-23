@@ -29,12 +29,12 @@ export type CreditEventType =
   | "RULE_APPLY";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
-  PENDING: "در انتظار",
-  CONFIRMED: "تأیید شده",
-  PROCESSING: "در حال پردازش",
-  SHIPPED: "ارسال شده",
-  DELIVERED: "تحویل داده شده",
-  CANCELLED: "لغو شده",
+  PENDING: "در انتظار بررسی",
+  CONFIRMED: "تأییدشده",
+  PROCESSING: "در حال آماده‌سازی",
+  SHIPPED: "ارسال‌شده",
+  DELIVERED: "تحویل‌شده",
+  CANCELLED: "لغوشده",
 };
 
 export const ORDER_STATUS_COLOR: Record<OrderStatus, string> = {
@@ -54,18 +54,18 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
 
 export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
   PENDING: "در انتظار تسویه",
-  PAID: "پرداخت تأیید شده",
+  PAID: "پرداخت تأییدشده",
   CHECK_PENDING: "چک در انتظار بررسی",
-  CHECK_APPROVED: "چک تأیید شده (نیازمند وصول)",
-  CHECK_REJECTED: "چک رد شده",
-  CREDIT_RESERVED: "اعتبار رزرو شده",
-  RELEASED: "آزاد شده",
+  CHECK_APPROVED: "چک تأییدشده (نیازمند وصول)",
+  CHECK_REJECTED: "چک ردشده",
+  CREDIT_RESERVED: "اعتبار رزروشده",
+  RELEASED: "آزادشده",
 };
 
 export const CHECK_STATUS_LABEL: Record<CheckStatus, string> = {
   PENDING: "در انتظار بررسی",
-  APPROVED: "تأیید شده",
-  REJECTED: "رد شده",
+  APPROVED: "تأییدشده",
+  REJECTED: "ردشده",
 };
 
 export interface OrderItem {

@@ -79,7 +79,12 @@ async function main() {
   }
 
   const updated = await prisma.user.update({
-    where: { id: user.id },
+    where: {
+      id: user.id,
+      ...(role === "ADMIN" && where.authPhone
+        ? { authPhone: where.authPhone, phoneVerifiedAt: { not: null } }
+        : {}),
+    },
     data: {
       role,
       sessionVersion: { increment: 1 },

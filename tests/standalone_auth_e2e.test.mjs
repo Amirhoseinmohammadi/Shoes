@@ -390,6 +390,30 @@ test("standalone web auth, migration, RBAC, and 360px mobile E2E", async () => {
     assert.equal(cfg.json.smsEnabled, true);
     assert.equal(cfg.json.emailEnabled, true);
 
+    const passwordJar = new Map();
+    const password = crypto.randomBytes(16).toString("hex");
+    const phone = "09120004321";
+    const passwordRequest = (fields, jar) => api("/api/auth/password", {
+      method: "POST",
+      body: JSON.stringify({ phone, password, ...fields }),
+    }, jar);
+    const signup = await passwordRequest({
+      action: "register", phone: "+۹۸۹۱۲۰۰۰۴۳۲۱", role: "ADMIN",
+    }, passwordJar);
+    assert.equal(signup.status, 200);
+    assert.equal(signup.json.user.role, "CUSTOMER");
+    assert.equal(signup.json.user.phoneVerified, false);
+    assert.equal(signup.json.user.authPhone, phone);
+    assert.ok(!signup.text.includes(password) && !signup.text.includes("passwordHash"));
+    assert.equal((await api("/api/auth/session", {}, passwordJar)).status, 200);
+    assert.equal((await passwordRequest({ action: "register", password: "different-password" })).status, 409);
+    assert.equal((await passwordRequest({ password: "different-password" })).status, 401);
+    assert.equal((await passwordRequest({})).json.user.id, signup.json.user.id);
+    for (let attempt = 0; attempt < 6; attempt++) {
+      assert.equal((await passwordRequest({ password: "wrong-password" })).status, 401);
+    }
+    assert.equal((await passwordRequest({ password: "wrong-password" })).status, 429);
+
     // --- Test B: Phone registration with +98 & Persian digits, re-login with 09 ---
     const phoneJar = new Map();
     const reqPhone = await api("/api/auth/otp/request", {
@@ -843,6 +867,9 @@ test("standalone web auth, migration, RBAC, and 360px mobile E2E", async () => {
 
     // Navigate to login preserving checkout step
     await cdp.goto(`${baseUrl}/login?next=${encodeURIComponent("/cart?checkout=1")}`);
+    await cdp.waitFor("[...document.querySelectorAll('button')].some(b => b.innerText.includes('ورود با کد'))");
+    await cdp.eval("[...document.querySelectorAll('button')].find(b => b.innerText.includes('ورود با کد')).click()");
+    await cdp.waitFor("!document.querySelector('#password-login-phone')");
     await cdp.waitFor("document.querySelector('input[type=\"tel\"]') !== null");
     const loginOverflow = await cdp.eval(
       "document.documentElement.scrollWidth - window.innerWidth",
@@ -884,6 +911,7 @@ test("standalone web auth, migration, RBAC, and 360px mobile E2E", async () => {
     assert.ok(!modalText.includes("تلگرام"), "CheckoutModal must not ask for Telegram");
 
     // Fill receiver details and submit carton order
+    await cdp.waitFor(`document.querySelector('[autocomplete=tel]')?.value === '${buyerPhone}'`);
     await cdp.eval(`(() => {
       const dialog = document.querySelector('[role="dialog"]');
       const nameInp = dialog.querySelector('input[autoComplete="name"], input[type="text"]');
@@ -897,10 +925,10 @@ test("standalone web auth, migration, RBAC, and 360px mobile E2E", async () => {
       setVal(nameInp, 'خریدار وب موبایل');
       setVal(phoneInp, '${buyerPhone}');
       setVal(addrInp, 'تهران، خیابان ولیعصر، پلاک ۱۲');
-      dialog.querySelector('form').requestSubmit();
     })()`);
-
-    await cdp.waitFor("document.querySelector('[role=\"dialog\"]') === null", 15_000);
+    await cdp.waitFor("document.querySelector('[role=dialog] button[type=submit]')?.disabled === false");
+    await cdp.eval("document.querySelector('[role=dialog] form').requestSubmit()");
+    await cdp.waitFor("document.body.innerText.includes('سفارش شما ثبت شد')", 15_000);
 
     // Go to /orders and verify order appears & no horizontal overflow at 360px
     await cdp.goto(`${baseUrl}/orders`);

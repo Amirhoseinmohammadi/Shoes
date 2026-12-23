@@ -13,8 +13,13 @@ import {
   ShieldCheck,
   Truck,
 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import ArtmanLogo from "@/components/artman/ArtmanLogo";
 import ArtmanMagnetic from "@/components/artman/ArtmanMagnetic";
-import { loadGsapCore } from "@/lib/gsap-motion";
+import {
+  ARTMAN_EASE,
+  ShoeStageReveal,
+} from "@/components/artman/ArtmanMotion";
 
 interface FeaturedShoe {
   id: string;
@@ -25,6 +30,7 @@ interface FeaturedShoe {
   src: string;
   alt: string;
   swatch: string;
+  accentTint: string;
 }
 
 const FEATURED_SHOES: FeaturedShoe[] = [
@@ -32,333 +38,205 @@ const FEATURED_SHOES: FeaturedShoe[] = [
     id: "jordan",
     name: "مدل جردن",
     color: "کرم کلاسیک",
-    cartonLabel: "کارتن تک‌رنگ • ۱۰ و ۱۲ جفتی",
+    cartonLabel: "هر کارتن یک رنگ • ۱۰ و ۱۲ جفتی",
     tag: "پرفروش عمده",
     src: "/images/products/jordan/jordan-kerem.webp",
     alt: "کفش جردن کرم آرتمان شوز",
     swatch: "#D8CBB8",
+    accentTint: "#C9AF0F",
   },
   {
     id: "lacoste",
     name: "مدل لاکوست",
     color: "سفید مشکی",
-    cartonLabel: "کارتن تک‌رنگ • ترکیب سایز مشخص",
+    cartonLabel: "هر کارتن یک رنگ • سایزبندی متنوع",
     tag: "طراحی روزمره",
     src: "/images/products/lacoste/lacoste-sefid-meshki.webp",
     alt: "کفش لاکوست سفید مشکی آرتمان شوز",
     swatch: "#F5F2EB",
+    accentTint: "#4A6FA5",
   },
   {
     id: "dokhat",
     name: "مدل دو خط",
     color: "مشکی سفید",
-    cartonLabel: "کارتن تک‌رنگ • ارسال فوری",
+    cartonLabel: "هر کارتن یک رنگ • سایزبندی متنوع",
     tag: "محبوب فروشگاه‌ها",
     src: "/images/products/doKhat/doKhat-meshki-sefid.webp",
     alt: "کفش دو خط مشکی سفید آرتمان شوز",
     swatch: "#110F13",
+    accentTint: "#6B6870",
   },
 ];
 
 const AUTO_INTERVAL_MS = 5500;
+const SWIPE_THRESHOLD_PX = 40;
 
 export default function WholesaleHero() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoPaused, setAutoPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
-  const [prefersReduced, setPrefersReduced] = useState(false);
+  const [cycleSeed, setCycleSeed] = useState(0);
+  const [swipeDir, setSwipeDir] = useState(1);
 
-  const tiltRef = useRef<HTMLDivElement>(null);
-  const stageImgRef = useRef<HTMLImageElement>(null);
-  const metaRef = useRef<HTMLDivElement>(null);
-  const quickTiltRef = useRef<{
-    rx: (v: number) => void;
-    ry: (v: number) => void;
-  } | null>(null);
-  const loadingQuickRef = useRef(false);
+  const prefersReduced = useReducedMotion() ?? false;
+  const dragStartRef = useRef<{ x: number; y: number; active: boolean }>({
+    x: 0,
+    y: 0,
+    active: false,
+  });
 
   const activeShoe = FEATURED_SHOES[activeIndex];
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReduced(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
-    mq.addEventListener?.("change", onChange);
-    return () => mq.removeEventListener?.("change", onChange);
-  }, []);
-
-  const animateModelSwitch = useCallback(async (dir: number) => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    // Lazy-load GSAP only on interactive/auto switch (zero initial-load cost)
-    const gsap = await loadGsapCore();
-    if (stageImgRef.current) {
-      gsap.fromTo(
-        stageImgRef.current,
-        {
-          opacity: 0.25,
-          scale: 1.06,
-          x: dir > 0 ? -18 : 18,
-          rotate: dir > 0 ? -3 : 3,
-          clipPath: "inset(0 10% 0 0 round 12px)",
-        },
-        {
-          opacity: 1,
-          scale: 1.18,
-          x: 0,
-          rotate: 0,
-          clipPath: "inset(0 0% 0 0 round 12px)",
-          duration: 0.56,
-          ease: "expo.out",
-          clearProps: "opacity,transform,clipPath",
-        },
-      );
-    }
-    if (metaRef.current) {
-      gsap.fromTo(
-        metaRef.current,
-        { opacity: 0.3, y: 10 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.4,
-          ease: "power3.out",
-          clearProps: "opacity,transform",
-        },
-      );
-    }
-  }, []);
-
   const handleSelectModel = useCallback(
-    (index: number, isManual = true) => {
+    (index: number) => {
       const normalized =
         (index + FEATURED_SHOES.length) % FEATURED_SHOES.length;
       if (normalized === activeIndex) return;
-      const dir = normalized > activeIndex ? 1 : -1;
+      setSwipeDir(normalized > activeIndex ? 1 : -1);
       setActiveIndex(normalized);
-      if (isManual) setHasInteracted(true);
-      void animateModelSwitch(dir);
+      setCycleSeed((s) => s + 1);
     },
-    [activeIndex, animateModelSwitch],
+    [activeIndex],
   );
 
-  // Subtle editorial auto-rotation (stops on hover, reduced motion, or pause)
+  // Editorial auto-rotation (paused on hover, focus, pause toggle, or reduced motion)
   useEffect(() => {
     if (autoPaused || isHovered || prefersReduced) return;
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => {
-        const next = (prev + 1) % FEATURED_SHOES.length;
-        void animateModelSwitch(1);
-        return next;
-      });
+      setSwipeDir(1);
+      setActiveIndex((prev) => (prev + 1) % FEATURED_SHOES.length);
+      setCycleSeed((s) => s + 1);
     }, AUTO_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [autoPaused, isHovered, prefersReduced, animateModelSwitch]);
+  }, [autoPaused, isHovered, prefersReduced]);
 
-  useEffect(() => {
-    return () => {
-      quickTiltRef.current = null;
-    };
-  }, []);
-
-  const ensureQuickTilt = useCallback(async () => {
-    if (quickTiltRef.current || loadingQuickRef.current || prefersReduced) return;
-    if (!tiltRef.current) return;
-    loadingQuickRef.current = true;
-    try {
-      const gsap = await loadGsapCore();
-      if (!tiltRef.current) return;
-      quickTiltRef.current = {
-        rx: gsap.quickTo(tiltRef.current, "rotationX", {
-          duration: 0.48,
-          ease: "power3.out",
-        }),
-        ry: gsap.quickTo(tiltRef.current, "rotationY", {
-          duration: 0.48,
-          ease: "power3.out",
-        }),
-      };
-    } finally {
-      loadingQuickRef.current = false;
-    }
-  }, [prefersReduced]);
-
-  const handlePointerMove = useCallback(
+  const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      const card = tiltRef.current;
-      if (!card || e.pointerType !== "mouse" || prefersReduced) return;
-
-      if (!quickTiltRef.current) {
-        void ensureQuickTilt();
-      }
-
-      const rect = card.getBoundingClientRect();
-      const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-      const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-      const rx = (0.5 - py) * 9;
-      const ry = (px - 0.5) * 11;
-
-      if (quickTiltRef.current) {
-        quickTiltRef.current.rx(rx);
-        quickTiltRef.current.ry(ry);
-      } else {
-        card.style.setProperty("--tilt-rx", `${rx.toFixed(2)}deg`);
-        card.style.setProperty("--tilt-ry", `${ry.toFixed(2)}deg`);
-      }
-      card.style.setProperty("--glare-x", `${Math.round(px * 100)}%`);
-      card.style.setProperty("--glare-y", `${Math.round(py * 100)}%`);
-      card.style.setProperty("--glare-opacity", "1");
+      if ((e.target as HTMLElement).closest("button, a")) return;
+      dragStartRef.current = { x: e.clientX, y: e.clientY, active: true };
     },
-    [prefersReduced, ensureQuickTilt],
+    [],
   );
 
-  const handlePointerLeave = useCallback(() => {
-    setIsHovered(false);
-    const card = tiltRef.current;
-    if (!card) return;
-    if (quickTiltRef.current) {
-      quickTiltRef.current.rx(0);
-      quickTiltRef.current.ry(0);
-    } else {
-      card.style.setProperty("--tilt-rx", "0deg");
-      card.style.setProperty("--tilt-ry", "0deg");
-    }
-    card.style.setProperty("--glare-opacity", "0");
+  const handlePointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!dragStartRef.current.active) return;
+      const dx = e.clientX - dragStartRef.current.x;
+      const dy = e.clientY - dragStartRef.current.y;
+      dragStartRef.current.active = false;
+
+      if (Math.abs(dx) < SWIPE_THRESHOLD_PX || Math.abs(dx) < Math.abs(dy)) {
+        return;
+      }
+      // Swipe left -> next model; swipe right -> previous model
+      if (dx < 0) {
+        handleSelectModel(activeIndex + 1);
+      } else {
+        handleSelectModel(activeIndex - 1);
+      }
+    },
+    [activeIndex, handleSelectModel],
+  );
+
+  const handlePointerCancel = useCallback(() => {
+    dragStartRef.current.active = false;
   }, []);
 
-  const progressActive = !autoPaused && !isHovered && !prefersReduced;
+  const progressRunning = !autoPaused && !isHovered && !prefersReduced;
 
   return (
     <section
       dir="rtl"
-      className="mx-auto max-w-7xl overflow-x-clip px-3 pt-3 pb-2 sm:px-6 sm:pt-5"
+      aria-label="معرفی آرتمان شوز"
+      className="mx-auto max-w-7xl overflow-x-clip px-3 pt-3 pb-2 sm:px-6 sm:pt-5 sm:pb-3"
     >
-      <div
-        className="artman-diagonal-cut relative grid grid-cols-1 items-center gap-5 overflow-hidden rounded-[22px] border border-[#E4E3DE] bg-[#F6F6F5] p-3.5 sm:gap-6 sm:p-6 md:grid-cols-12 lg:gap-9 lg:p-8"
-        style={{ backgroundColor: "#F6F6F5", borderColor: "#E4E3DE" }}
-      >
-        {/* Oversized kinetic ghost watermark drifting subtly with scroll */}
-        <span
-          aria-hidden="true"
-          className="artman-hero-watermark pointer-events-none absolute right-2 bottom-[-18px] select-none font-extrabold tracking-[0.14em] text-[#110F13]/[0.035] sm:bottom-[-28px]"
-        >
-          ARTMAN
-        </span>
-
-        {/* Subtle decorative compass drafting arc */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 400 400"
-          className="artman-orbit-slow pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 opacity-[0.07] sm:h-88 sm:w-88"
-          fill="none"
-        >
-          <circle cx="200" cy="200" r="185" stroke="#110F13" strokeWidth="1.5" />
-          <circle
-            cx="200"
-            cy="200"
-            r="138"
-            stroke="#C9AF0F"
-            strokeWidth="1.5"
-            strokeDasharray="6 6"
-          />
-          <circle cx="200" cy="200" r="90" stroke="#110F13" strokeWidth="1" />
-        </svg>
-
-        {/* Interactive Charcoal & Gold Showcase Stage */}
+      <div className="relative grid grid-cols-1 items-center gap-3.5 md:grid-cols-12 md:gap-8 lg:gap-12">
+        {/* Studio Showcase Stage (#F5F5F3 airy editorial backdrop) */}
         <div
-          className="artman-hero-tilt-wrap order-1 min-w-0 md:order-2 md:col-span-6 lg:col-span-6"
+          className="order-1 min-w-0 md:order-2 md:col-span-6 lg:col-span-7"
           onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
           onFocus={() => setIsHovered(true)}
           onBlur={() => setIsHovered(false)}
         >
           <div
-            ref={tiltRef}
-            onPointerMove={handlePointerMove}
-            onPointerLeave={handlePointerLeave}
-            className="artman-hero-tilt-card relative overflow-hidden rounded-[20px] border border-[#110F13] bg-[#110F13] p-3 shadow-[0_20px_50px_rgba(17,15,19,0.22)] sm:p-4"
-            style={{ backgroundColor: "#110F13", borderColor: "#110F13" }}
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
+            className="relative flex min-h-[215px] touch-pan-y select-none flex-col justify-between overflow-hidden rounded-[24px] border border-[#E4E3DE]/80 bg-[#F5F5F3] px-3 pt-2.5 pb-2.5 shadow-[0_14px_40px_rgba(17,15,19,0.05)] sm:min-h-[380px] sm:px-5 sm:pt-4 sm:pb-5 lg:min-h-[450px]"
           >
-            {/* Diagonal golden ribbon */}
+            {/* Subtle diagonal brand cut accent (business-card motif, strictly clipped) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
+              className="pointer-events-none absolute top-0 right-0 h-20 w-40 overflow-hidden sm:h-24 sm:w-52"
+            >
+              <div
+                className="h-full w-full"
+                style={{
+                  background:
+                    "linear-gradient(135deg, rgba(201,175,15,0.2) 0%, rgba(201,175,15,0.04) 55%, transparent 56%)",
+                  clipPath: "polygon(0 0, 100% 0, 100% 100%)",
+                }}
+              />
+            </div>
+
+            {/* Subtle top hairline gold/charcoal geometric accent */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
               style={{
                 background:
-                  "linear-gradient(115deg, #C9AF0F 0%, #C9AF0F 58%, #242129 58%, #242129 100%)",
+                  "linear-gradient(110deg, #C9AF0F 0%, #C9AF0F 44%, #110F13 44%, #110F13 62%, transparent 62%)",
               }}
             />
 
-            {/* Rotating editorial stamp seal inside top-left stage corner */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 92 92"
-              className="artman-stamp-spin pointer-events-none absolute top-11 left-3 z-20 hidden h-16 w-16 opacity-90 sm:block"
-            >
-              <defs>
-                <path
-                  id="artman-stamp-path"
-                  d="M46,46 m-32,0 a32,32 0 1,1 64,0 a32,32 0 1,1 -64,0"
-                />
-              </defs>
-              <circle
-                cx="46"
-                cy="46"
-                r="43"
-                fill="rgba(17,15,19,0.82)"
-                stroke="#C9AF0F"
-                strokeWidth="1.2"
-              />
-              <text
-                fill="#C9AF0F"
-                fontSize="8.5"
-                fontWeight="700"
-                letterSpacing="1.6"
-              >
-                <textPath href="#artman-stamp-path">
-                  ARTMAN • WHOLESALE • HIDJ •
-                </textPath>
-              </text>
-              <circle cx="46" cy="46" r="14" fill="#C9AF0F" />
-              <text
-                x="46"
-                y="50"
-                textAnchor="middle"
-                fill="#110F13"
-                fontSize="11"
-                fontWeight="800"
-              >
-                ۱۰/۱۲
-              </text>
-            </svg>
-
-            {/* Soft golden spotlight glow behind shoe */}
-            <div
+            {/* Subtle ambient colorway radial tint spanning full studio stage */}
+            <motion.div
+              key={`stage-tint-${activeShoe.id}`}
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
+              initial={prefersReduced ? false : { opacity: 0.4 }}
+              animate={{ opacity: 1 }}
+              transition={
+                prefersReduced
+                  ? { duration: 0 }
+                  : { duration: 0.45, ease: ARTMAN_EASE }
+              }
               style={{
-                background:
-                  "radial-gradient(64% 58% at 50% 44%, rgba(201,175,15,0.24) 0%, rgba(201,175,15,0.06) 46%, transparent 72%)",
+                background: `radial-gradient(72% 66% at 50% 48%, ${activeShoe.accentTint}20 0%, ${activeShoe.accentTint}08 50%, transparent 80%)`,
               }}
             />
 
-            {/* Top stage bar */}
-            <div className="relative z-10 mb-2.5 flex items-center justify-between gap-2 px-1 pt-1">
+            {/* Giant faded ARTMAN watermark typography behind the sneaker */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+            >
               <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
-                style={{ backgroundColor: "#C9AF0F", color: "#110F13" }}
+                className="whitespace-nowrap font-black tracking-[0.14em] text-[#110F13] opacity-[0.045]"
+                style={{
+                  fontSize: "clamp(3.2rem, 11vw, 7.6rem)",
+                  lineHeight: 0.9,
+                }}
               >
+                ARTMAN
+              </span>
+            </div>
+
+            {/* Top bar: tag + slide counter + pause/play */}
+            <div className="relative z-20 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/90 px-3 py-1.5 text-[11px] font-bold text-[#110F13] shadow-[0_2px_10px_rgba(17,15,19,0.04)] backdrop-blur-xs">
                 <span
                   aria-hidden="true"
-                  className="artman-pulse-dot h-1.5 w-1.5 rounded-full bg-[#110F13]"
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: "#C9AF0F" }}
                 />
                 {activeShoe.tag}
               </span>
 
               <div className="flex items-center gap-1.5">
-                <span className="artman-tabular text-[11px] font-semibold tracking-wider text-[#E4E3DE]">
+                <span className="artman-tabular rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/80 px-2.5 py-1 text-[11px] font-semibold text-[#4B494E] backdrop-blur-xs">
                   {(activeIndex + 1).toLocaleString("fa-IR").padStart(2, "۰")} /{" "}
                   {FEATURED_SHOES.length
                     .toLocaleString("fa-IR")
@@ -368,96 +246,98 @@ export default function WholesaleHero() {
                   type="button"
                   onClick={() => setAutoPaused((p) => !p)}
                   aria-label={
-                    autoPaused ? "شروع چرخش خودکار مدل‌ها" : "توقف چرخش خودکار مدل‌ها"
+                    autoPaused
+                      ? "شروع چرخش خودکار مدل‌ها"
+                      : "توقف چرخش خودکار مدل‌ها"
                   }
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#C9AF0F] transition-colors hover:bg-[#C9AF0F] hover:text-[#110F13]"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/90 text-[#110F13] shadow-[0_2px_10px_rgba(17,15,19,0.04)] backdrop-blur-xs transition-colors hover:border-[#110F13] hover:bg-[#110F13] hover:text-[#C9AF0F] sm:h-10 sm:w-10"
                 >
                   {autoPaused ? (
-                    <Play className="h-3 w-3" aria-hidden="true" />
+                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : (
-                    <Pause className="h-3 w-3" aria-hidden="true" />
+                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                 </button>
               </div>
             </div>
 
-            {/* Shoe pedestal frame */}
-            <div className="relative overflow-hidden rounded-[16px] border border-white/10 bg-[#FFFFFF]">
-              {/* Subtle blueprint crosshair */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 opacity-[0.06]"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(to right, #110F13 1px, transparent 1px), linear-gradient(to bottom, #110F13 1px, transparent 1px)",
-                  backgroundSize: "48px 48px",
-                }}
-              />
+            {/* Center sneaker showcase stage */}
+            <div className="relative z-10 my-1 flex flex-1 items-center justify-center sm:my-2">
+              <ShoeStageReveal
+                transitionKey={activeShoe.id}
+                accentColor="#F5F5F3"
+                tiltDeg={swipeDir > 0 ? -2.4 : 2.4}
+                showShadow={true}
+                className="flex w-full items-center justify-center py-1"
+              >
+                <div className="relative mx-auto flex h-[155px] w-full max-w-[540px] items-center justify-center sm:h-auto sm:aspect-[4/3]">
+                  <img
+                    src={activeShoe.src}
+                    alt={activeShoe.alt}
+                    width={960}
+                    height={720}
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
+                    draggable={false}
+                    className="h-full w-full select-none object-contain object-center mix-blend-multiply"
+                  />
+                </div>
+              </ShoeStageReveal>
 
-              <div className="artman-shoe-float relative aspect-[4/3] w-full overflow-hidden">
-                <img
-                  ref={stageImgRef}
-                  src={activeShoe.src}
-                  alt={activeShoe.alt}
-                  width={864}
-                  height={648}
-                  loading="eager"
-                  decoding="sync"
-                  fetchPriority="high"
-                  className="h-full w-full scale-[1.18] object-cover object-[50%_42%]"
-                />
-              </div>
-
-              <div
-                aria-hidden="true"
-                className="artman-shadow-breathe pointer-events-none absolute right-1/4 bottom-2 left-1/4 h-2.5 rounded-full bg-[#110F13]/20 blur-md"
-              />
-
-              {/* Subtle carousel prev/next buttons */}
+              {/* Crisp navigation arrows */}
               <button
                 type="button"
                 onClick={() => handleSelectModel(activeIndex - 1)}
                 aria-label="مدل قبلی"
-                className="absolute top-1/2 right-2 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#110F13]/15 bg-[#FFFFFF]/90 text-[#110F13] shadow-sm backdrop-blur-xs transition-[transform,background-color,color] duration-200 hover:scale-105 hover:bg-[#110F13] hover:text-[#C9AF0F]"
+                className="absolute top-1/2 right-0 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/90 text-[#110F13] shadow-[0_4px_14px_rgba(17,15,19,0.08)] backdrop-blur-xs transition-[transform,background-color,color,border-color] duration-200 hover:scale-105 hover:border-[#110F13] hover:bg-[#110F13] hover:text-[#C9AF0F] active:scale-95 motion-reduce:transform-none sm:h-11 sm:w-11"
               >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => handleSelectModel(activeIndex + 1)}
                 aria-label="مدل بعدی"
-                className="absolute top-1/2 left-2 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#110F13]/15 bg-[#FFFFFF]/90 text-[#110F13] shadow-sm backdrop-blur-xs transition-[transform,background-color,color] duration-200 hover:scale-105 hover:bg-[#110F13] hover:text-[#C9AF0F]"
+                className="absolute top-1/2 left-0 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/90 text-[#110F13] shadow-[0_4px_14px_rgba(17,15,19,0.08)] backdrop-blur-xs transition-[transform,background-color,color,border-color] duration-200 hover:scale-105 hover:border-[#110F13] hover:bg-[#110F13] hover:text-[#C9AF0F] active:scale-95 motion-reduce:transform-none sm:h-11 sm:w-11"
               >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Bottom progress indicator bar */}
-            <div
-              aria-hidden="true"
-              className="mt-2.5 h-0.5 w-full overflow-hidden rounded-full bg-white/15"
-            >
-              <div
-                key={`${activeIndex}-${hasInteracted ? "m" : "a"}`}
-                className={`artman-carousel-progress h-full w-full rounded-full bg-[#C9AF0F] ${
-                  progressActive ? "is-running" : ""
-                }`}
-              />
-            </div>
+            {/* Bottom bar: colorway info + animated indicator dots */}
+            <div className="relative z-20 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E4E3DE]/90 pt-3">
+              <motion.div
+                key={`meta-${activeShoe.id}`}
+                initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={
+                  prefersReduced
+                    ? { duration: 0 }
+                    : { duration: 0.28, ease: ARTMAN_EASE }
+                }
+                className="flex min-w-0 items-center gap-2.5"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-7 w-7 shrink-0 rounded-full border border-[#110F13]/15 shadow-inner"
+                  style={{ backgroundColor: activeShoe.swatch }}
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-[#110F13] sm:text-base">
+                    {activeShoe.name}{" "}
+                    <span className="font-medium text-[#4B494E]">
+                      — {activeShoe.color}
+                    </span>
+                  </p>
+                  <p className="truncate text-[11px] text-[#4B494E]">
+                    {activeShoe.cartonLabel}
+                  </p>
+                </div>
+              </motion.div>
 
-            {/* Bottom info & model switcher */}
-            <div className="relative z-10 mt-2.5 flex flex-wrap items-center justify-between gap-2.5 px-1">
-              <div ref={metaRef} className="min-w-0">
-                <p className="truncate text-sm font-bold text-[#FFFFFF] sm:text-base">
-                  {activeShoe.name} — {activeShoe.color}
-                </p>
-                <p className="truncate text-[11px] text-[#E4E3DE]/85">
-                  {activeShoe.cartonLabel}
-                </p>
-              </div>
-
+              {/* Animated progress dots */}
               <div
-                className="flex items-center gap-1.5"
+                className="flex items-center gap-1"
                 role="tablist"
                 aria-label="انتخاب مدل ویژه"
                 onKeyDown={(e) => {
@@ -480,52 +360,55 @@ export default function WholesaleHero() {
                       aria-selected={isActive}
                       aria-label={`نمایش ${shoe.name} ${shoe.color}`}
                       onClick={() => handleSelectModel(idx)}
-                      className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 transition-transform duration-200 ${
-                        isActive
-                          ? "scale-105 border-[#C9AF0F] bg-white/15"
-                          : "border-white/25 bg-white/5 hover:border-white/60"
-                      }`}
+                      className="flex h-9 cursor-pointer items-center justify-center rounded-full px-1 transition-colors hover:bg-[#110F13]/5"
                     >
                       <span
-                        className="h-5 w-5 rounded-full border border-black/25"
-                        style={{ backgroundColor: shoe.swatch }}
-                        aria-hidden="true"
-                      />
+                        className={`relative block h-2 overflow-hidden rounded-full transition-[width,background-color] duration-300 ${
+                          isActive
+                            ? "w-8 bg-[#110F13]/20"
+                            : "w-2 bg-[#D0CFC8] hover:bg-[#110F13]/45"
+                        }`}
+                      >
+                        {isActive && (
+                          <span
+                            key={`dot-${activeIndex}-${cycleSeed}`}
+                            className={`artman-carousel-progress block h-full w-full rounded-full bg-[#C9AF0F] ${
+                              progressRunning ? "is-running" : ""
+                            }`}
+                            style={
+                              progressRunning
+                                ? undefined
+                                : { transform: "scaleX(1)" }
+                            }
+                          />
+                        )}
+                      </span>
                     </button>
                   );
                 })}
               </div>
             </div>
-
-            {/* Interactive specular glare overlay */}
-            <div
-              className="artman-hero-glare absolute inset-0 rounded-[20px]"
-              aria-hidden="true"
-            />
           </div>
         </div>
 
         {/* Copy & Actions Column */}
-        <div className="relative z-10 order-2 flex min-w-0 flex-col gap-3.5 md:order-1 md:col-span-6 lg:col-span-6 lg:gap-4">
-          <div className="artman-hero-rise flex flex-wrap items-center gap-2">
+        <div className="relative z-10 order-2 flex min-w-0 flex-col gap-2.5 md:order-1 md:col-span-6 md:gap-4 lg:col-span-5 lg:gap-5">
+          {/* Wholesale badge (logo lives in TopBar — avoid duplicate on mobile) */}
+          <div className="artman-hero-rise flex flex-wrap items-center gap-2.5">
             <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E3D47E] bg-[#FBF7DF] px-3 py-1 text-xs font-bold text-[#110F13]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E3D47E] bg-[#FBF7DF] px-3 py-1 text-xs font-bold text-[#725E00]"
               style={{
                 backgroundColor: "#FBF7DF",
                 borderColor: "#E3D47E",
-                color: "#110F13",
+                color: "#725E00",
               }}
             >
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-[#C9AF0F]"
-              />
-              پخش عمده کفش کارتنی آرتمان
+              پخش عمدهٔ کفش کارتنی آرتمان شوز
             </span>
           </div>
 
           <h1
-            className="artman-hero-rise artman-hero-rise-d1 text-2xl leading-[1.55] font-extrabold text-[#110F13] sm:text-3xl lg:text-[2.65rem]"
+            className="artman-hero-rise artman-hero-rise-d1 text-2xl leading-[1.55] font-extrabold text-[#110F13] sm:text-3xl lg:text-[2.6rem]"
             style={{ color: "#110F13" }}
           >
             پخش عمدهٔ کفش،{" "}
@@ -533,21 +416,32 @@ export default function WholesaleHero() {
               <span className="relative z-10">روشن و بی‌دردسر</span>
               <span
                 aria-hidden="true"
-                className="artman-underline-draw absolute right-0 -bottom-0.5 left-0 h-2 rounded-full bg-[#C9AF0F]/70 sm:h-2.5"
+                className="artman-underline-draw absolute right-0 -bottom-0.5 left-0 h-2 rounded-full bg-[#C9AF0F]/75 sm:h-2.5"
               />
             </span>
           </h1>
 
-          <p className="artman-hero-rise artman-hero-rise-d2 text-sm leading-7 text-[#4B494E] sm:text-base">
-            مدل‌های تک‌رنگ با ترکیب سایز مشخص و قیمت شفاف هر کارتن. سفارش را
-            آنلاین ثبت کنید و ارسال و مرسوله را لحظه‌ای پیگیری نمایید.
+          {/* Diagonal business-card accent rule */}
+          <div
+            aria-hidden="true"
+            className="artman-hero-rise artman-hero-rise-d1 h-[3px] w-20 rounded-full"
+            style={{
+              background:
+                "linear-gradient(110deg, #C9AF0F 0%, #C9AF0F 62%, #110F13 62%, #110F13 100%)",
+            }}
+          />
+
+          <p className="artman-hero-rise artman-hero-rise-d2 text-[13px] leading-6 text-[#4B494E] sm:text-base sm:leading-7">
+            هر مدل در چند رنگ عرضه می‌شود؛ هر کارتن یک رنگ، با سایزبندی متنوع و
+            قیمت شفاف است. سفارش را ثبت کنید و ارسال را با کد مرسوله پیگیری
+            کنید.
           </p>
 
           <div className="artman-hero-rise artman-hero-rise-d3 flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center">
-            <ArtmanMagnetic strength={0.22} className="w-full sm:w-auto">
+            <ArtmanMagnetic strength={0.2} className="w-full sm:w-auto">
               <Link
                 href="/products"
-                className="artman-cta-sweep group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] px-6 py-3 text-sm font-bold shadow-[0_8px_22px_rgba(201,175,15,0.32)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(201,175,15,0.42)] active:scale-[0.98] motion-reduce:transform-none sm:min-h-[52px] sm:w-auto sm:rounded-[16px] sm:text-base"
+                className="artman-cta-sweep group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[16px] px-6 py-3 text-sm font-bold shadow-[0_8px_22px_rgba(201,175,15,0.28)] transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#B7A11A] hover:shadow-[0_12px_28px_rgba(201,175,15,0.38)] active:scale-[0.98] motion-reduce:transform-none sm:min-h-[52px] sm:w-auto sm:text-base"
                 style={{ backgroundColor: "#C9AF0F", color: "#110F13" }}
               >
                 <span>مشاهدهٔ رنگ‌ها و کارتن‌ها</span>
@@ -560,7 +454,7 @@ export default function WholesaleHero() {
 
             <a
               href="#catalog"
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] border border-[#110F13]/20 bg-[#FFFFFF] px-5 py-3 text-sm font-semibold text-[#110F13] transition-colors hover:border-[#110F13] hover:bg-[#110F13] hover:text-[#FFFFFF] sm:min-h-[52px] sm:w-auto sm:rounded-[16px]"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[16px] border border-[#E4E3DE] bg-[#FFFFFF] px-5 py-3 text-sm font-semibold text-[#110F13] transition-colors hover:border-[#110F13] hover:bg-[#110F13] hover:text-[#FFFFFF] sm:min-h-[52px] sm:w-auto"
             >
               <span>مرور سریع مدل‌ها</span>
               <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -568,8 +462,8 @@ export default function WholesaleHero() {
           </div>
 
           {/* Compact wholesale highlights */}
-          <dl className="artman-hero-rise artman-hero-rise-d4 grid grid-cols-3 gap-2 border-t border-[#E4E3DE] pt-3.5 sm:gap-3">
-            <div className="min-w-0 rounded-[12px] border border-[#E4E3DE] bg-[#FFFFFF] p-2.5 transition-colors hover:border-[#C9AF0F] sm:p-3">
+          <dl className="artman-hero-rise artman-hero-rise-d4 grid grid-cols-3 gap-2 border-t border-[#E4E3DE] pt-4 sm:gap-3">
+            <div className="min-w-0 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3]/60 p-2.5 transition-colors hover:border-[#C9AF0F] sm:p-3">
               <dt className="flex items-center gap-1 text-[10px] font-medium text-[#4B494E] sm:text-xs">
                 <Layers
                   className="h-3.5 w-3.5 shrink-0 text-[#725E00]"
@@ -582,7 +476,7 @@ export default function WholesaleHero() {
               </dd>
             </div>
 
-            <div className="min-w-0 rounded-[12px] border border-[#E4E3DE] bg-[#FFFFFF] p-2.5 transition-colors hover:border-[#C9AF0F] sm:p-3">
+            <div className="min-w-0 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3]/60 p-2.5 transition-colors hover:border-[#C9AF0F] sm:p-3">
               <dt className="flex items-center gap-1 text-[10px] font-medium text-[#4B494E] sm:text-xs">
                 <Truck
                   className="h-3.5 w-3.5 shrink-0 text-[#725E00]"
@@ -591,11 +485,11 @@ export default function WholesaleHero() {
                 <span className="truncate">پیگیری</span>
               </dt>
               <dd className="mt-1 text-xs font-bold text-[#110F13] sm:text-sm">
-                لحظه‌ای ارسال
+                با کد مرسوله
               </dd>
             </div>
 
-            <div className="min-w-0 rounded-[12px] border border-[#E4E3DE] bg-[#FFFFFF] p-2.5 transition-colors hover:border-[#C9AF0F] sm:p-3">
+            <div className="min-w-0 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3]/60 p-2.5 transition-colors hover:border-[#C9AF0F] sm:p-3">
               <dt className="flex items-center gap-1 text-[10px] font-medium text-[#4B494E] sm:text-xs">
                 <ShieldCheck
                   className="h-3.5 w-3.5 shrink-0 text-[#725E00]"

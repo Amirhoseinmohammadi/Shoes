@@ -647,7 +647,7 @@ export default function AdminRecoveryPage() {
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <label className="block text-xs sm:col-span-1">
                           <span className="mb-1 block font-bold text-gray-700 dark:text-gray-200">
-                            شناسه عددی حساب مقصد (#ID)
+                            شناسه عددی حساب مقصد
                           </span>
                           <input
                             type="number"
@@ -660,7 +660,7 @@ export default function AdminRecoveryPage() {
                                 targetUserId: e.target.value,
                               })
                             }
-                            placeholder="مثلاً 42"
+                            placeholder="مثلاً ۴۲"
                             className="w-full min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-mono text-gray-900 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-white"
                           />
                         </label>

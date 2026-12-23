@@ -6,7 +6,7 @@ Align visual identity with the official Artman Shoes Designer business card: cri
 
 Use 4/8/16/24/32px spacing, 14–20px card radii, 44px touch targets, Persian typeface and Persian digits for prices/quantities. Keep OTP, tracking, Telegram handles, and contact inputs directionally correct (`ltr` inside RTL).
 
-Storefront & Checkout: keep the approved mobile layout. On detail, show a large photo above color selector and compact two-row size/quantity matrix, carton capacity (10 or 12 pairs, single-color), carton price and secondary pair price. Before checkout, show color, size mix, carton & pair counts, final price, and admin-configured Cash/Check terms. No payment gateway, no credit deduction, and no bank/check detail form inside checkout; settlement happens outside the site. Final CTA must read «ثبت سفارش».
+Storefront & Checkout: keep the approved mobile layout. One card per model with interactive color selector updating image, stock, price, and packaging together. On detail, show a large photo above color selector and compact two-row size/quantity matrix, carton capacity («هر کارتن یک رنگ، با سایزبندی متنوع», 10 or 12 pairs), carton price and secondary pair price. Ensure sticky cart never overlaps the color selector and primary CTA is visible in the first mobile viewport. Before checkout, show separate rows per color and carton mix, carton & pair counts, final price, discount, and admin-configured Cash/Check terms. No payment gateway, no credit deduction, and no bank/check detail form inside checkout; settlement happens outside the site. Final CTA must read «ثبت سفارش».
 
 Profile & Loyalty: display points balance, points history, progress/distance to next reward threshold, and usable personal reward coupons (including preserved legacy coupons).
 

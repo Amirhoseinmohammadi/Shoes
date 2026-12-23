@@ -40,7 +40,7 @@ export default function TelegramWebApp() {
         if (response.success && response.user) {
           setAuthenticatedUser(response.user);
           setStatus("done");
-          setMessage("نشست قدیمی شما با موفقیت بازیابی شد. اکنون می‌توانید شماره موبایل یا ایمیل خود را در پروفایل متصل کنید.");
+          setMessage("نشست قدیمی شما بازیابی شد. اکنون می‌توانید شماره موبایل یا ایمیل خود را در حساب کاربری متصل کنید.");
         } else {
           setStatus("error");
           setMessage("اعتبارسنجی نشست تلگرام ناموفق بود.");
@@ -70,7 +70,7 @@ export default function TelegramWebApp() {
             onClick={() => router.push("/profile")}
             className="w-full rounded-xl bg-[#c4fa62] px-5 py-3 text-sm font-bold text-[#111111]"
           >
-            رفتن به پروفایل برای اتصال موبایل یا ایمیل
+            رفتن به حساب کاربری برای اتصال موبایل یا ایمیل
           </button>
         ) : status === "loading" ? (
           <div className="mx-auto h-7 w-7 animate-spin rounded-full border-4 border-lime-400 border-t-transparent" />

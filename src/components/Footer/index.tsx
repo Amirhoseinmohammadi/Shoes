@@ -1,32 +1,26 @@
 "use client";
 import Link from "next/link";
+import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
+  const currentYear = new Intl.DateTimeFormat("fa-IR", {
+    year: "numeric",
+  }).format(new Date());
 
   return (
     <footer
       dir="rtl"
-      className="border-t border-[var(--artman-sand-strong)]/80 bg-[var(--artman-sand-soft)] py-10 text-[var(--artman-ink)]"
+      className="relative overflow-x-clip border-t border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
       role="contentinfo"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="artman-gold-bar" aria-hidden="true" />
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="mb-8 grid grid-cols-1 gap-8 md:grid-cols-3">
-          <div>
-            <div className="mb-3 flex items-center gap-2.5">
-              <span
-                className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[var(--artman-forest)] text-sm font-bold text-[#FCFAF4]"
-                aria-hidden="true"
-              >
-                آ
-              </span>
-              <h3 className="text-base font-bold text-[var(--artman-ink)]">
-                آرتمان شوز
-              </h3>
-            </div>
-            <p className="text-sm leading-7 text-[var(--artman-ink-muted)]">
+          <div className="space-y-3">
+            <ArtmanLogo variant="full" className="h-9 w-auto" />
+            <p className="max-w-sm text-sm leading-7 text-[var(--artman-ink-muted)]">
               پخش عمده کفش کارتنی با ترکیب سایز مشخص و قیمت شفاف. ثبت و پیگیری
-              سفارش در سامانه انجام می‌شود و تسویهٔ وجه خارج از اپ است.
+              سفارش در سامانه انجام می‌شود و تسویه خارج از سایت است.
             </p>
           </div>
 
@@ -40,7 +34,7 @@ const Footer = () => {
                   href="/"
                   className="transition-colors hover:text-[var(--artman-forest)]"
                 >
-                  صفحه اصلی
+                  صفحهٔ اصلی
                 </Link>
               </li>
               <li>
@@ -48,7 +42,7 @@ const Footer = () => {
                   href="/products"
                   className="transition-colors hover:text-[var(--artman-forest)]"
                 >
-                  فروشگاه و فهرست مدل‌ها
+                  کاتالوگ مدل‌ها
                 </Link>
               </li>
               <li>
@@ -98,9 +92,9 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-2 border-t border-[var(--artman-sand-strong)]/70 pt-5 text-xs text-[var(--artman-ink-muted)] sm:flex-row sm:items-center">
-          <p>© {currentYear} آرتمان شوز — تمامی حقوق محفوظ است.</p>
-          <p>پرداخت و تسویه خارج از اپ انجام می‌شود.</p>
+        <div className="flex flex-col items-start justify-between gap-2 border-t border-[var(--artman-border)] pt-5 text-xs text-[var(--artman-ink-muted)] sm:flex-row sm:items-center">
+          <p>© {currentYear} آرتمان شوز — همهٔ حقوق محفوظ است.</p>
+          <p className="font-medium text-[var(--artman-gold-ink)]">تسویه نقدی و چکی خارج از سایت انجام می‌شود.</p>
         </div>
       </div>
     </footer>

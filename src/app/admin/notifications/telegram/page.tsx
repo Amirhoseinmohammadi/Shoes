@@ -777,7 +777,7 @@ export default function AdminTelegramNotificationsPage() {
                     </span>
                     {config.usingCustomApiBase && (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 font-medium text-amber-100 ring-1 ring-amber-400/40">
-                        آدرس API سفارشی
+                        نشانی سرویس سفارشی
                       </span>
                     )}
                     {config.botUsername && (

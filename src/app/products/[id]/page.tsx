@@ -1,16 +1,22 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Minus,
   Plus,
   ShoppingBag,
   AlertTriangle,
   Package,
+  X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { validMix } from "@/lib/cartons";
 import {
@@ -36,6 +42,14 @@ import {
   getCartonRangeText,
   getCartonSummaryText,
 } from "@/components/artman/ui";
+import {
+  ARTMAN_EASE,
+  ColorCrossfade,
+} from "@/components/artman/ArtmanMotion";
+import {
+  AnimatedNumber,
+  CartPulseBeacon,
+} from "@/components/artman/ArtmanFeedbackAnimations";
 
 const getBadgeTone = (
   status: VariantAvailabilityStatus,
@@ -52,20 +66,34 @@ export default function ProductPage() {
   const { data: product, error, isLoading } = useApi.useProduct(productId!);
   const { addItem, loading: cartLoading } = useCart();
   const { showToast } = useToast();
+  const prefersReduced = useReducedMotion();
 
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [selectedSizeId, setSelectedSizeId] = useState<number | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [cartPulseCount, setCartPulseCount] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [isLightboxZoomed, setIsLightboxZoomed] = useState(false);
+  const [lightboxOrigin, setLightboxOrigin] = useState({ x: 50, y: 50 });
   const [addedFeedback, setAddedFeedback] = useState<{
     cartons: number;
     pairs: number;
     color?: string;
   } | null>(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+
   const galleryRef = useRef<HTMLDivElement>(null);
-  const orderColRef = useRef<HTMLDivElement>(null);
-  const addedBannerRef = useRef<HTMLDivElement>(null);
-  const prevDisplayImageRef = useRef<string | null>(null);
+  const lightboxCloseBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowStickyBar(window.scrollY > 360);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const variants = useMemo(
     () => (Array.isArray(product?.variants) ? product.variants : []),
@@ -90,102 +118,52 @@ export default function ProductPage() {
     [currentVariant, product],
   );
 
-  const displayImage = images[currentImageIndex] || null;
+  const safeImageIndex =
+    currentImageIndex < images.length ? currentImageIndex : 0;
+  const displayImage = images[safeImageIndex] || null;
 
-  const productIdKey = product?.id ?? null;
+  const closeLightbox = useCallback(() => {
+    setIsLightboxOpen(false);
+    setIsLightboxZoomed(false);
+    setLightboxOrigin({ x: 50, y: 50 });
+  }, []);
 
-  useEffect(() => {
-    if (isLoading || !productIdKey || typeof window === "undefined") return;
-    const col = orderColRef.current;
-    if (!col) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let cancelled = false;
-    import("gsap").then(({ default: gsap }) => {
-      if (cancelled || !orderColRef.current) return;
-      const cards = orderColRef.current.querySelectorAll("[data-order-card]");
-      if (cards.length > 0) {
-        gsap.fromTo(
-          cards,
-          { opacity: 0, y: 12 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.4,
-            stagger: 0.05,
-            ease: "power2.out",
-            clearProps: "transform,opacity",
-          },
-        );
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoading, productIdKey]);
-
-  useEffect(() => {
-    if (!displayImage || typeof window === "undefined") return;
-    if (prevDisplayImageRef.current === null) {
-      prevDisplayImageRef.current = displayImage;
-      return;
-    }
-    if (prevDisplayImageRef.current === displayImage) return;
-    prevDisplayImageRef.current = displayImage;
-
-    const img = galleryRef.current?.querySelector("img");
-    if (!img) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let cancelled = false;
-    import("gsap").then(({ default: gsap }) => {
-      if (cancelled) return;
-      gsap.fromTo(
-        img,
-        { opacity: 0.4, scale: 1.13 },
-        {
-          opacity: 1,
-          scale: 1.18,
-          duration: 0.32,
-          ease: "power2.out",
-          clearProps: "opacity",
-        },
-      );
-    });
-
-    return () => {
-      cancelled = true;
-    };
+  const openLightbox = useCallback(() => {
+    if (!displayImage) return;
+    setIsLightboxZoomed(false);
+    setLightboxOrigin({ x: 50, y: 50 });
+    setIsLightboxOpen(true);
   }, [displayImage]);
 
+  // Lightbox keyboard dismissal, arrow navigation, and scroll lock
   useEffect(() => {
-    if (!addedFeedback || !addedBannerRef.current || typeof window === "undefined")
-      return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!isLightboxOpen || typeof window === "undefined") return;
 
-    const el = addedBannerRef.current;
-    let cancelled = false;
-    import("gsap").then(({ default: gsap }) => {
-      if (cancelled || !el) return;
-      gsap.fromTo(
-        el,
-        { opacity: 0, scale: 0.94, y: 8 },
-        {
-          opacity: 1,
-          scale: 1,
-          y: 0,
-          duration: 0.35,
-          ease: "back.out(1.6)",
-          clearProps: "transform,opacity",
-        },
-      );
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const rafId = window.requestAnimationFrame(() => {
+      lightboxCloseBtnRef.current?.focus();
     });
 
-    return () => {
-      cancelled = true;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeLightbox();
+      } else if (images.length > 1 && event.key === "ArrowLeft") {
+        setCurrentImageIndex((prev) => (prev + 1) % images.length);
+        setIsLightboxZoomed(false);
+      } else if (images.length > 1 && event.key === "ArrowRight") {
+        setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
+        setIsLightboxZoomed(false);
+      }
     };
-  }, [addedFeedback]);
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isLightboxOpen, closeLightbox, images.length]);
 
   // Auto-select the first purchasable carton option when the variant loads/changes
   useEffect(() => {
@@ -204,7 +182,9 @@ export default function ProductPage() {
       );
       if (check.allowed) {
         if (!check.isPresale && typeof stillValid.stock === "number") {
-          setQuantity((prev) => Math.min(Math.max(1, prev), Math.max(1, stillValid.stock)));
+          setQuantity((prev) =>
+            Math.min(Math.max(1, prev), Math.max(1, stillValid.stock)),
+          );
         }
         return;
       }
@@ -258,15 +238,15 @@ export default function ProductPage() {
         style={{ backgroundColor: "#FFFFFF" }}
       >
         <div className="mx-auto max-w-6xl">
-          <div className="mb-3 h-9 w-28 animate-pulse rounded-[12px] bg-[#ECEBE5]" />
+          <div className="mb-3 h-10 w-32 animate-pulse rounded-[14px] bg-[#ECEBE5]" />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
             <div className="lg:col-span-6">
-              <div className="aspect-[16/10] w-full animate-pulse rounded-[18px] bg-[#F6F6F5] sm:aspect-[4/3]" />
+              <div className="aspect-[4/3] w-full animate-pulse rounded-[24px] bg-[#F5F5F3]" />
             </div>
             <div className="space-y-3 lg:col-span-6">
-              <div className="h-24 animate-pulse rounded-[18px] bg-[#F6F6F5]" />
-              <div className="h-20 animate-pulse rounded-[18px] bg-[#F6F6F5]" />
-              <div className="h-40 animate-pulse rounded-[18px] bg-[#F6F6F5]" />
+              <div className="h-28 animate-pulse rounded-[20px] bg-[#F6F6F5]" />
+              <div className="h-24 animate-pulse rounded-[20px] bg-[#F6F6F5]" />
+              <div className="h-44 animate-pulse rounded-[20px] bg-[#F6F6F5]" />
             </div>
           </div>
         </div>
@@ -391,6 +371,7 @@ export default function ProductPage() {
         pairs: quantity * pairsPerCarton,
         color: currentVariant?.color || product.color || undefined,
       });
+      setCartPulseCount((c) => c + 1);
     }
   };
 
@@ -399,22 +380,44 @@ export default function ProductPage() {
     !selectedSizeId ||
     Boolean(selectedPurchaseCheck && !selectedPurchaseCheck.allowed);
 
+  const selectedColorName = currentVariant?.color || product.color || "";
+  const selectedSwatch = COLOR_SWATCH_MAP[selectedColorName] || "#d5cbb8";
+  const isSelectedSwatchLight =
+    selectedColorName === "سفید" ||
+    selectedColorName === "کرم" ||
+    selectedColorName === "شنی";
+
+  const stickyCtaLabel = cartLoading
+    ? "در حال افزودن..."
+    : variantBlockedReason
+      ? "ناموجود"
+      : availableSizes.length === 0
+        ? "ناموجود"
+        : selectedPurchaseCheck?.isPresale
+          ? "افزودن پیش‌فروش"
+          : "افزودن کارتن به سبد";
+
+  const sectionEnter = (delay: number) =>
+    prefersReduced
+      ? {}
+      : {
+          initial: { opacity: 0, y: 12 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.36, delay, ease: ARTMAN_EASE },
+        };
+
   return (
     <div
       dir="rtl"
-      className="min-h-screen overflow-x-clip bg-[#FFFFFF] px-3 py-3 pb-10 sm:px-6 sm:py-5"
+      className="min-h-screen overflow-x-clip bg-[#FFFFFF] px-3 py-3 pb-[172px] sm:px-6 sm:py-5 md:pb-12"
       style={{ backgroundColor: "#FFFFFF" }}
     >
       <div className="mx-auto max-w-6xl">
         {/* Top bar */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            {p.category && (
-              <ArtmanBadge tone="sand" label={p.category} />
-            )}
-            {p.subCategory && (
-              <ArtmanBadge tone="sand" label={p.subCategory} />
-            )}
+            {p.category && <ArtmanBadge tone="sand" label={p.category} />}
+            {p.subCategory && <ArtmanBadge tone="sand" label={p.subCategory} />}
             {p.brand && (
               <span className="px-1.5 text-xs font-medium text-[#4B494E]">
                 {p.brand}
@@ -423,8 +426,12 @@ export default function ProductPage() {
           </div>
           <Link
             href="/products"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[#E4E3DE] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#110F13] transition-colors hover:bg-[#F6F6F5] sm:text-sm"
-            style={{ backgroundColor: "#FFFFFF", borderColor: "#E4E3DE", color: "#110F13" }}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[14px] border border-[#E4E3DE] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#110F13] transition-colors hover:bg-[#F6F6F5] sm:text-sm"
+            style={{
+              backgroundColor: "#FFFFFF",
+              borderColor: "#E4E3DE",
+              color: "#110F13",
+            }}
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
             بازگشت به کاتالوگ
@@ -433,19 +440,31 @@ export default function ProductPage() {
 
         {/* Main 2-column layout on desktop (RTL: gallery right, ordering left) */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6">
-          {/* Gallery Column */}
+          {/* Studio Gallery Column */}
           <div className="min-w-0 space-y-3 lg:sticky lg:top-20 lg:col-span-6">
-            <ArtmanCard className="p-2.5 sm:p-3">
+            <div className="rounded-[24px] border border-[#E4E3DE] bg-[#F5F5F3] p-2.5 shadow-[var(--artman-shadow-soft)] sm:p-3">
+              {/* Outer stage holds viewTransitionName so only one node carries it during ColorCrossfade */}
               <div
                 ref={galleryRef}
-                className="artman-zoom-stage overflow-hidden rounded-[14px]"
+                className="artman-zoom-stage relative overflow-hidden rounded-[24px] bg-[#F5F5F3]"
+                style={
+                  {
+                    viewTransitionName: `product-img-${product.id}`,
+                  } as React.CSSProperties
+                }
                 onPointerMove={(e) => {
-                  if (e.pointerType !== "mouse") return;
+                  if (e.pointerType !== "mouse" || !displayImage) return;
                   const el = galleryRef.current;
                   if (!el) return;
                   const rect = el.getBoundingClientRect();
-                  const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
-                  const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+                  const x = Math.min(
+                    100,
+                    Math.max(0, ((e.clientX - rect.left) / rect.width) * 100),
+                  );
+                  const y = Math.min(
+                    100,
+                    Math.max(0, ((e.clientY - rect.top) / rect.height) * 100),
+                  );
                   el.style.setProperty("--zoom-x", `${x.toFixed(1)}%`);
                   el.style.setProperty("--zoom-y", `${y.toFixed(1)}%`);
                   el.dataset.zoomed = "true";
@@ -455,49 +474,112 @@ export default function ProductPage() {
                   if (el) delete el.dataset.zoomed;
                 }}
               >
-                <ProductImage
-                  src={displayImage}
-                  alt={product.name}
-                  aspectClass="aspect-[4/3]"
-                  priority
-                  badge={
-                    <ArtmanBadge
-                      tone={getBadgeTone(availStatus)}
-                      label={availLabel}
-                      className="shadow-sm"
-                    />
+                <div
+                  role={displayImage ? "button" : undefined}
+                  tabIndex={displayImage ? 0 : undefined}
+                  aria-label={
+                    displayImage
+                      ? `بزرگ‌نمایی تصویر ${product.name}`
+                      : undefined
                   }
-                />
+                  onClick={displayImage ? openLightbox : undefined}
+                  onKeyDown={
+                    displayImage
+                      ? (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            openLightbox();
+                          }
+                        }
+                      : undefined
+                  }
+                  className={
+                    displayImage
+                      ? "cursor-zoom-in rounded-[24px] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C9AF0F]"
+                      : ""
+                  }
+                >
+                  <ColorCrossfade
+                    colorKey={`${currentVariant?.id ?? safeColorIndex}-${safeImageIndex}`}
+                    duration={0.26}
+                  >
+                    <ProductImage
+                      src={displayImage}
+                      alt={
+                        selectedColorName
+                          ? `${product.name} — رنگ ${selectedColorName}`
+                          : product.name
+                      }
+                      aspectClass="aspect-[4/3] max-h-[245px] md:max-h-none"
+                      fit="contain"
+                      priority
+                      className="rounded-[24px] bg-[#F5F5F3]"
+                      imgClassName="p-2 sm:p-4"
+                    />
+                  </ColorCrossfade>
+                </div>
+
+                {/* Persistent studio status badge */}
+                <div className="pointer-events-none absolute top-3 right-3 z-10">
+                  <ArtmanBadge
+                    tone={getBadgeTone(availStatus)}
+                    label={availLabel}
+                    className="shadow-sm"
+                  />
+                </div>
+
+                {/* Explicit zoom button for touch & keyboard accessibility */}
+                {displayImage && (
+                  <button
+                    type="button"
+                    onClick={openLightbox}
+                    aria-label="باز کردن بزرگ‌نمایی تصویر"
+                    className="absolute bottom-3 left-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/92 text-[#110F13] shadow-[0_6px_16px_rgba(17,15,19,0.12)] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 hover:border-[#110F13] hover:bg-[#FFFFFF] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9AF0F] motion-reduce:transition-none"
+                  >
+                    <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
+
+                {/* Image count indicator when multiple photos exist */}
+                {images.length > 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="artman-tabular pointer-events-none absolute right-3 bottom-3 z-10 rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/90 px-2.5 py-1 text-[11px] font-semibold text-[#110F13] backdrop-blur-sm"
+                  >
+                    {formatFaNumber(safeImageIndex + 1)} /{" "}
+                    {formatFaNumber(images.length)}
+                  </span>
+                )}
               </div>
 
               {images.length > 1 && (
-                <div className="artman-scroll-x mt-2 flex gap-2 pb-1">
+                <div className="artman-scroll-x mt-2.5 flex gap-2 px-0.5 pb-1">
                   {images.map((img: string, idx: number) => {
-                    const active = currentImageIndex === idx;
+                    const active = safeImageIndex === idx;
                     return (
                       <button
-                        key={idx}
+                        key={`${safeColorIndex}-${idx}`}
                         type="button"
                         onClick={() => setCurrentImageIndex(idx)}
                         aria-label={`نمایش تصویر ${formatFaNumber(idx + 1)}`}
                         aria-pressed={active}
-                        className={`relative h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-[12px] border-2 transition sm:h-14 sm:w-14 ${
+                        className={`relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-[14px] border-2 bg-[#F5F5F3] p-1 transition sm:h-16 sm:w-16 ${
                           active
-                            ? "border-[#110F13] ring-2 ring-[#C9AF0F]/45"
+                            ? "border-[#110F13] ring-2 ring-[#C9AF0F]/50"
                             : "border-[#E4E3DE] opacity-80 hover:opacity-100"
                         }`}
                       >
                         <img
                           src={img}
                           alt=""
-                          className="h-full w-full scale-[1.18] object-cover object-[50%_40%]"
+                          className="h-full w-full object-contain object-center"
                         />
                       </button>
                     );
                   })}
                 </div>
               )}
-            </ArtmanCard>
+            </div>
 
             {p.description && (
               <ArtmanCard tone="soft" className="hidden p-3 sm:p-4 lg:block">
@@ -512,418 +594,470 @@ export default function ProductPage() {
           </div>
 
           {/* Ordering & Summary Column */}
-          <div ref={orderColRef} className="min-w-0 space-y-3 lg:col-span-6">
-            {/* Title, Price & Status Card */}
-            <div data-order-card>
-            <ArtmanCard className="p-3 sm:p-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  {p.brand && (
-                    <p className="mb-0.5 text-xs font-medium text-[#4B494E]">
-                      برند {p.brand}
-                    </p>
-                  )}
-                  <h1 className="text-lg leading-snug font-bold break-words text-[#110F13] sm:text-2xl">
-                    {product.name}
-                  </h1>
+          <div className="min-w-0 space-y-3 lg:col-span-6">
+            {/* Title, Prominent Carton Price & Secondary Pair Price */}
+            <motion.div {...sectionEnter(0)}>
+              <ArtmanCard className="p-3.5 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    {p.brand && (
+                      <p className="mb-0.5 text-xs font-medium text-[#4B494E]">
+                        برند {p.brand}
+                      </p>
+                    )}
+                    <h1 className="text-lg leading-snug font-extrabold break-words text-[#110F13] sm:text-2xl">
+                      {product.name}
+                    </h1>
+                  </div>
                 </div>
-                <ArtmanBadge tone={getBadgeTone(availStatus)} label={availLabel} />
-              </div>
 
-              <div className="artman-tabular mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-[#E4E3DE] pt-2.5">
-                {cartonUnitPrice !== null && pairsPerCarton !== null ? (
-                  <>
-                    <p className="text-lg font-bold text-[#110F13] sm:text-xl">
-                      {formatToman(cartonUnitPrice)}
-                    </p>
-                    <span className="text-xs font-medium text-[#4B494E]">
-                      هر کارتن {formatFaNumber(pairsPerCarton)} جفتی
-                    </span>
-                    <span className="w-full text-xs text-[#4B494E]">
-                      هر جفت {formatToman(pricing.effectivePairPrice)}
+                <div className="artman-tabular mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-[#E4E3DE] pt-3">
+                  {cartonUnitPrice !== null && pairsPerCarton !== null ? (
+                    <>
+                      <p className="text-xl font-extrabold text-[#110F13] sm:text-2xl">
+                        <AnimatedNumber
+                          value={cartonUnitPrice}
+                          suffix=" تومان"
+                        />
+                      </p>
+                      <span className="text-xs font-semibold text-[#725E00]">
+                        هر کارتن {formatFaNumber(pairsPerCarton)} جفتی
+                      </span>
+                      <span className="w-full text-xs text-[#4B494E]">
+                        هر جفت {formatToman(pricing.effectivePairPrice)}
+                        {pricing.hasActiveDiscount && (
+                          <del className="mr-2 opacity-75">
+                            {formatToman(pricing.basePairPrice)}
+                          </del>
+                        )}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xl font-extrabold text-[#110F13] sm:text-2xl">
+                        <AnimatedNumber
+                          value={pricing.effectivePairPrice}
+                          suffix=" تومان"
+                        />
+                      </p>
+                      <span className="text-xs font-medium text-[#4B494E]">
+                        برای هر جفت
+                      </span>
                       {pricing.hasActiveDiscount && (
-                        <del className="mr-2 opacity-75">
+                        <del className="text-xs text-[#4B494E]">
                           {formatToman(pricing.basePairPrice)}
                         </del>
                       )}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-lg font-bold text-[#110F13] sm:text-xl">
-                      {formatToman(pricing.effectivePairPrice)}
-                    </p>
-                    <span className="text-xs font-medium text-[#4B494E]">
-                      برای هر جفت
-                    </span>
-                    {pricing.hasActiveDiscount && (
-                      <del className="text-xs text-[#4B494E]">
-                        {formatToman(pricing.basePairPrice)}
-                      </del>
-                    )}
-                  </>
-                )}
-              </div>
+                    </>
+                  )}
+                </div>
 
-              {currentVariant?.allowPresale &&
-                currentVariant?.presaleLeadTime && (
-                  <p className="mt-2.5 rounded-[12px] border border-[#E3D47E] bg-[#FBF7DF] px-3 py-2 text-xs font-medium text-[#725E00]">
-                    پیش‌فروش مجاز • موعد تحویل: {currentVariant.presaleLeadTime}
+                {currentVariant?.allowPresale &&
+                  currentVariant?.presaleLeadTime && (
+                    <p className="mt-2.5 rounded-[12px] border border-[#E3D47E] bg-[#FBF7DF] px-3 py-2 text-xs font-medium text-[#725E00]">
+                      پیش‌فروش مجاز • موعد تحویل:{" "}
+                      {currentVariant.presaleLeadTime}
+                    </p>
+                  )}
+
+                {variantBlockedReason && (
+                  <p
+                    role="alert"
+                    className="mt-2.5 rounded-[12px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--artman-status-danger-fg)]"
+                  >
+                    {variantBlockedReason}
                   </p>
                 )}
-
-              {variantBlockedReason && (
-                <p
-                  role="alert"
-                  className="mt-2.5 rounded-[12px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--artman-status-danger-fg)]"
-                >
-                  {variantBlockedReason}
-                </p>
-              )}
-            </ArtmanCard>
-            </div>
-
-            {/* Color Selector */}
-            {variants.length > 0 && (
-              <div data-order-card>
-              <ArtmanCard className="p-3 sm:p-4">
-                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-[#110F13]">
-                    انتخاب رنگ
-                    {currentVariant?.color ? `: ${currentVariant.color}` : ""}
-                  </h2>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {pairsPerCarton !== null && (
-                      <ArtmanBadge
-                        tone="gold"
-                        label={`کارتن تک‌رنگ ${formatFaNumber(pairsPerCarton)} جفتی`}
-                        className="px-2.5 py-0.5 text-[11px] font-bold"
-                      />
-                    )}
-                    <span className="text-xs text-[#4B494E]">
-                      {formatFaNumber(variants.length)} رنگ
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {variants.map((v: any, idx: number) => {
-                    const isActive = safeColorIndex === idx;
-                    const vSizes: any[] = Array.isArray(v?.sizes)
-                      ? v.sizes.filter((s: any) => validMix(s?.pairSizes))
-                      : [];
-                    const vTotalStock = vSizes.reduce(
-                      (sum, s) => sum + Math.max(0, Number(s?.stock) || 0),
-                      0,
-                    );
-                    const vStatus = (v?.availabilityStatus ??
-                      "AVAILABLE") as VariantAvailabilityStatus;
-                    const vBlocked =
-                      vStatus === "OUT_OF_STOCK" ||
-                      ((vStatus === "IN_PRODUCTION" ||
-                        vStatus === "MADE_TO_ORDER") &&
-                        !v?.allowPresale) ||
-                      (vSizes.length > 0 &&
-                        vSizes.every(
-                          (s: any) =>
-                            !canPurchaseVariantCarton(
-                              v,
-                              Number(s?.stock) || 0,
-                              1,
-                            ).allowed,
-                        ));
-                    const swatch = COLOR_SWATCH_MAP[v.color] || "#d5cbb8";
-                    const isLight =
-                      v.color === "سفید" ||
-                      v.color === "کرم" ||
-                      v.color === "شنی";
-
-                    return (
-                      <button
-                        key={v.id ?? idx}
-                        type="button"
-                        onClick={() => handleSelectColor(idx)}
-                        aria-pressed={isActive}
-                        aria-label={`رنگ ${v.color}${vBlocked ? " - ناموجود" : ""}`}
-                        className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[14px] border px-2.5 py-1.5 text-xs transition ${
-                          isActive
-                            ? "border-[#110F13] bg-[#FBF7DF] text-[#110F13] ring-1 ring-[#C9AF0F]"
-                            : vBlocked
-                              ? "border-[#E4E3DE] bg-[#F6F6F5] text-[#4B494E] opacity-75"
-                              : "border-[#E4E3DE] bg-[#FFFFFF] text-[#110F13] hover:border-[#110F13]"
-                        }`}
-                      >
-                        <span
-                          className={`h-5 w-5 shrink-0 rounded-full ${
-                            isLight
-                              ? "border border-[#E4E3DE]"
-                              : "border border-black/15"
-                          }`}
-                          style={{ backgroundColor: swatch }}
-                          aria-hidden="true"
-                        />
-                        <span className="flex flex-col items-start text-right leading-tight">
-                          <span className="font-semibold">{v.color}</span>
-                          <span className="artman-tabular text-[10px] opacity-85">
-                            {vBlocked
-                              ? "ناموجود"
-                              : (vStatus === "IN_PRODUCTION" ||
-                                    vStatus === "MADE_TO_ORDER") &&
-                                  v?.allowPresale
-                                ? "پیش‌فروش"
-                                : `${formatFaNumber(vTotalStock)} کارتن`}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
               </ArtmanCard>
-              </div>
-            )}
+            </motion.div>
 
-            {/* Carton Options with Compact SizeMixTable */}
-            <div data-order-card>
-            <ArtmanCard className="p-3 sm:p-4">
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#110F13]">
-                  ترکیب کارتن
-                </h2>
-                {availableSizes.length > 0 && (
-                  <span className="text-xs text-[#4B494E]">
-                    {formatFaNumber(availableSizes.length)} گزینه
-                  </span>
-                )}
-              </div>
+            {/* Color Selector with Live Stock per Color */}
+            {variants.length > 0 && (
+              <motion.div {...sectionEnter(0.05)}>
+                <ArtmanCard className="p-3.5 sm:p-4">
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-sm font-bold text-[#110F13]">
+                      انتخاب رنگ
+                      {currentVariant?.color
+                        ? `: ${currentVariant.color}`
+                        : ""}
+                    </h2>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {pairsPerCarton !== null && (
+                        <ArtmanBadge
+                          tone="gold"
+                          label={`کارتن ${formatFaNumber(pairsPerCarton)} جفتی (یک رنگ، سایزبندی متنوع)`}
+                          className="px-2.5 py-0.5 text-[11px] font-bold"
+                        />
+                      )}
+                      <span className="text-xs text-[#4B494E]">
+                        {formatFaNumber(variants.length)} رنگ
+                      </span>
+                    </div>
+                  </div>
 
-              {availableSizes.length === 0 ? (
-                <ArtmanEmptyState
-                  icon={<Package className="h-5 w-5" aria-hidden="true" />}
-                  title="کارتن برای این رنگ تعریف نشده"
-                  description="لطفاً رنگ دیگری را انتخاب کنید."
-                  className="py-5"
-                />
-              ) : (
-                <div className="space-y-2.5">
-                  {availableSizes.map(
-                    (s: {
-                      id: number;
-                      size: string;
-                      stock: number;
-                      pairSizes: number[];
-                    }) => {
-                      const check = canPurchaseVariantCarton(
-                        currentVariant,
-                        s.stock,
-                        1,
+                  <div className="flex flex-wrap gap-2">
+                    {variants.map((v: any, idx: number) => {
+                      const isActive = safeColorIndex === idx;
+                      const vSizes: any[] = Array.isArray(v?.sizes)
+                        ? v.sizes.filter((s: any) => validMix(s?.pairSizes))
+                        : [];
+                      const vTotalStock = vSizes.reduce(
+                        (sum, s) => sum + Math.max(0, Number(s?.stock) || 0),
+                        0,
                       );
-                      const isSelected = selectedSizeId === s.id;
-                      const capacity = s.pairSizes.length;
-                      const unitPrice = pricing.effectivePairPrice * capacity;
+                      const vStatus = (v?.availabilityStatus ??
+                        "AVAILABLE") as VariantAvailabilityStatus;
+                      const vBlocked =
+                        vStatus === "OUT_OF_STOCK" ||
+                        ((vStatus === "IN_PRODUCTION" ||
+                          vStatus === "MADE_TO_ORDER") &&
+                          !v?.allowPresale) ||
+                        (vSizes.length > 0 &&
+                          vSizes.every(
+                            (s: any) =>
+                              !canPurchaseVariantCarton(
+                                v,
+                                Number(s?.stock) || 0,
+                                1,
+                              ).allowed,
+                          ));
+                      const swatch = COLOR_SWATCH_MAP[v.color] || "#d5cbb8";
+                      const isLight =
+                        v.color === "سفید" ||
+                        v.color === "کرم" ||
+                        v.color === "شنی";
 
                       return (
                         <button
-                          key={s.id}
+                          key={v.id ?? idx}
                           type="button"
-                          disabled={!check.allowed}
-                          onClick={() => handleSelectSize(s)}
-                          aria-pressed={isSelected}
-                          className={`w-full min-w-0 cursor-pointer rounded-[14px] border p-2.5 text-right transition disabled:cursor-not-allowed sm:p-3 ${
-                            !check.allowed
-                              ? "border-[#E4E3DE] bg-[#F6F6F5] text-[#4B494E] opacity-70"
-                              : isSelected
-                                ? "border-[#110F13] bg-[#FBF7DF] ring-1 ring-[#C9AF0F]"
-                                : "border-[#E4E3DE] bg-[#FFFFFF] hover:border-[#110F13]"
+                          onClick={() => handleSelectColor(idx)}
+                          aria-pressed={isActive}
+                          aria-label={`رنگ ${v.color}${
+                            vBlocked
+                              ? " - ناموجود"
+                              : ` - موجودی ${formatFaNumber(vTotalStock)} کارتن`
+                          }`}
+                          className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[14px] border px-2.5 py-1.5 text-xs transition active:scale-[0.97] motion-reduce:transform-none ${
+                            isActive
+                              ? "border-[#110F13] bg-[#FBF7DF] text-[#110F13] ring-1 ring-[#C9AF0F]"
+                              : vBlocked
+                                ? "border-[#E4E3DE] bg-[#F6F6F5] text-[#4B494E] opacity-75"
+                                : "border-[#E4E3DE] bg-[#FFFFFF] text-[#110F13] hover:border-[#110F13]"
                           }`}
                         >
-                          <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <span className="block text-sm font-bold break-words text-[#110F13]">
-                                {s.size}
-                              </span>
-                              <span className="mt-0.5 block text-xs text-[#4B494E]">
-                                {getCartonRangeText(s.pairSizes)}
-                              </span>
-                            </div>
-                            <div className="artman-tabular shrink-0 text-left">
-                              <span className="block text-sm font-bold text-[#110F13]">
-                                {formatToman(unitPrice)}
-                              </span>
-                              <span
-                                className={`mt-0.5 inline-block text-[11px] font-medium ${
-                                  !check.allowed
-                                    ? "text-[var(--artman-status-danger-fg)]"
-                                    : "text-[#725E00]"
-                                }`}
-                              >
-                                {check.isPresale
-                                  ? `پیش‌فروش (${check.leadTime})`
-                                  : s.stock > 0
-                                    ? `موجودی: ${formatFaNumber(s.stock)} کارتن`
-                                    : "ناموجود"}
-                              </span>
-                            </div>
-                          </div>
-
-                          <SizeMixTable
-                            pairSizes={s.pairSizes}
-                            capacity={capacity}
-                            compact
+                          <span
+                            className={`h-5 w-5 shrink-0 rounded-full ${
+                              isLight
+                                ? "border border-[#D0CFC8]"
+                                : "border border-black/15"
+                            }`}
+                            style={{ backgroundColor: swatch }}
+                            aria-hidden="true"
                           />
+                          <span className="flex flex-col items-start text-right leading-tight">
+                            <span className="font-semibold">{v.color}</span>
+                            <span className="artman-tabular text-[10px] opacity-85">
+                              {vBlocked
+                                ? "ناموجود"
+                                : (vStatus === "IN_PRODUCTION" ||
+                                      vStatus === "MADE_TO_ORDER") &&
+                                    v?.allowPresale
+                                  ? "پیش‌فروش"
+                                  : `${formatFaNumber(vTotalStock)} کارتن`}
+                            </span>
+                          </span>
                         </button>
                       );
-                    },
+                    })}
+                  </div>
+                </ArtmanCard>
+              </motion.div>
+            )}
+
+            {/* Carton Options with Compact 2-Row SizeMixTable */}
+            <motion.div {...sectionEnter(0.1)}>
+              <ArtmanCard className="p-3 sm:p-4">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-bold text-[#110F13]">
+                    ترکیب کارتن
+                  </h2>
+                  {availableSizes.length > 0 && (
+                    <span className="text-xs text-[#4B494E]">
+                      {formatFaNumber(availableSizes.length)} گزینه
+                    </span>
                   )}
                 </div>
-              )}
-            </ArtmanCard>
-            </div>
 
-            {/* Quantity Stepper + Live Pre-Add Summary + In-Flow Primary CTA */}
-            <div data-order-card>
-            <ArtmanCard tone="forest" className="space-y-3 p-3 sm:p-4">
-              {selectedSizeRow && (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-bold text-[#110F13]">
-                      تعداد کارتن
-                    </p>
-                    <p className="artman-tabular text-xs text-[#4B494E]">
-                      {isPresale
-                        ? "ثبت سفارش به‌صورت پیش‌فروش"
-                        : maxStock !== null
-                          ? `حداکثر موجودی: ${formatFaNumber(maxStock)} کارتن`
-                          : "تعداد کارتن انتخابی"}
-                    </p>
+                {availableSizes.length === 0 ? (
+                  <ArtmanEmptyState
+                    icon={<Package className="h-5 w-5" aria-hidden="true" />}
+                    title="کارتن برای این رنگ تعریف نشده"
+                    description="لطفاً رنگ دیگری را انتخاب کنید."
+                    className="py-5"
+                  />
+                ) : (
+                  <div className="space-y-2.5">
+                    {availableSizes.map(
+                      (s: {
+                        id: number;
+                        size: string;
+                        stock: number;
+                        pairSizes: number[];
+                      }) => {
+                        const check = canPurchaseVariantCarton(
+                          currentVariant,
+                          s.stock,
+                          1,
+                        );
+                        const isSelected = selectedSizeId === s.id;
+                        const capacity = s.pairSizes.length;
+                        const unitPrice = pricing.effectivePairPrice * capacity;
+
+                        return (
+                          <button
+                            key={s.id}
+                            type="button"
+                            disabled={!check.allowed}
+                            onClick={() => handleSelectSize(s)}
+                            aria-pressed={isSelected}
+                            className={`w-full min-w-0 cursor-pointer rounded-[14px] border p-2.5 text-right transition active:scale-[0.99] motion-reduce:transform-none disabled:cursor-not-allowed sm:p-3 ${
+                              !check.allowed
+                                ? "border-[#E4E3DE] bg-[#F6F6F5] text-[#4B494E] opacity-70"
+                                : isSelected
+                                  ? "border-[#110F13] bg-[#FBF7DF] ring-1 ring-[#C9AF0F]"
+                                  : "border-[#E4E3DE] bg-[#FFFFFF] hover:border-[#110F13]"
+                            }`}
+                          >
+                            <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="block text-sm font-bold break-words text-[#110F13]">
+                                  {s.size}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-[#4B494E]">
+                                  {getCartonRangeText(s.pairSizes)}
+                                </span>
+                              </div>
+                              <div className="artman-tabular shrink-0 text-left">
+                                <span className="block text-sm font-bold text-[#110F13]">
+                                  {formatToman(unitPrice)}
+                                </span>
+                                <span
+                                  className={`mt-0.5 inline-block text-[11px] font-medium ${
+                                    !check.allowed
+                                      ? "text-[var(--artman-status-danger-fg)]"
+                                      : "text-[#725E00]"
+                                  }`}
+                                >
+                                  {check.isPresale
+                                    ? `پیش‌فروش (${check.leadTime})`
+                                    : s.stock > 0
+                                      ? `موجودی: ${formatFaNumber(s.stock)} کارتن`
+                                      : "ناموجود"}
+                                </span>
+                              </div>
+                            </div>
+
+                            <SizeMixTable
+                              pairSizes={s.pairSizes}
+                              capacity={capacity}
+                              compact
+                            />
+                          </button>
+                        );
+                      },
+                    )}
                   </div>
+                )}
+              </ArtmanCard>
+            </motion.div>
 
-                  <div className="flex items-center gap-2 rounded-[14px] border border-[#E3D47E] bg-[#FFFFFF] p-1">
-                    <button
-                      type="button"
-                      onClick={handleDecrement}
-                      disabled={
-                        cartLoading || quantity <= 1 || Boolean(variantBlockedReason)
-                      }
-                      aria-label="کاهش تعداد کارتن"
-                      className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[#F6F6F5] text-[#110F13] transition-colors hover:bg-[#ECEBE5] disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      <Minus className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <span
-                      aria-live="polite"
-                      className="artman-tabular min-w-[40px] text-center text-base font-bold text-[#110F13]"
-                    >
-                      {formatFaNumber(quantity)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleIncrement}
-                      disabled={
-                        cartLoading ||
-                        Boolean(variantBlockedReason) ||
-                        (maxStock !== null && quantity >= maxStock)
-                      }
-                      aria-label="افزایش تعداد کارتن"
-                      className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[#F6F6F5] text-[#110F13] transition-colors hover:bg-[#ECEBE5] disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              )}
+            {/* Quantity Stepper + Live Animated Summary + In-Flow Primary CTA */}
+            <motion.div {...sectionEnter(0.15)}>
+              <ArtmanCard tone="forest" className="space-y-3 p-3.5 sm:p-4">
+                {selectedSizeRow && (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-bold text-[#110F13]">
+                        تعداد کارتن
+                      </p>
+                      <p className="artman-tabular text-xs text-[#4B494E]">
+                        {isPresale
+                          ? "ثبت سفارش به‌صورت پیش‌فروش"
+                          : maxStock !== null
+                            ? `حداکثر موجودی: ${formatFaNumber(maxStock)} کارتن`
+                            : "تعداد کارتن انتخابی"}
+                      </p>
+                    </div>
 
-              {/* Live Order Summary (color, capacity, counts, size range, total price) */}
-              {selectedSizeRow &&
-                pairsPerCarton !== null &&
-                totalPairs !== null &&
-                totalOrderPrice !== null && (
-                  <div className="artman-tabular space-y-2 rounded-[14px] border border-[#E3D47E] bg-[#FFFFFF] p-3 text-xs sm:text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <ArtmanBadge
-                        tone="dark"
-                        label={`کارتن تک‌رنگ ${formatFaNumber(pairsPerCarton)} جفتی`}
-                        className="px-2.5 py-0.5 text-[11px] font-bold"
-                      />
-                      {currentVariant?.color && (
-                        <span className="font-semibold text-[#110F13]">
-                          رنگ: {currentVariant.color}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[#4B494E]">
-                      <span>{getCartonRangeText(selectedSizeRow.pairSizes)}</span>
-                      <span className="font-semibold text-[#110F13]">
-                        {getCartonSummaryText(quantity, totalPairs)}
+                    <div className="flex items-center gap-2 rounded-[14px] border border-[#E3D47E] bg-[#FFFFFF] p-1 shadow-[0_2px_8px_rgba(17,15,19,0.04)]">
+                      <button
+                        type="button"
+                        onClick={handleDecrement}
+                        disabled={
+                          cartLoading ||
+                          quantity <= 1 ||
+                          Boolean(variantBlockedReason)
+                        }
+                        aria-label="کاهش تعداد کارتن"
+                        className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[#F6F6F5] text-[#110F13] transition-[background-color,transform] duration-150 hover:bg-[#ECEBE5] active:scale-[0.94] motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        <Minus className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <span
+                        aria-live="polite"
+                        className="artman-tabular min-w-[40px] text-center text-base font-extrabold text-[#110F13]"
+                      >
+                        <AnimatedNumber value={quantity} duration={0.22} />
                       </span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E3DE] pt-2">
-                      <span className="font-semibold text-[#110F13]">
-                        جمع کل کارتن
-                      </span>
-                      <div className="text-left">
-                        <span className="block text-base font-bold text-[#110F13] sm:text-lg">
-                          {formatToman(totalOrderPrice)}
-                        </span>
-                        <span className="block text-xs font-medium text-[#725E00]">
-                          {formatMillionsLabel(totalOrderPrice)}
-                        </span>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={handleIncrement}
+                        disabled={
+                          cartLoading ||
+                          Boolean(variantBlockedReason) ||
+                          (maxStock !== null && quantity >= maxStock)
+                        }
+                        aria-label="افزایش تعداد کارتن"
+                        className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[#F6F6F5] text-[#110F13] transition-[background-color,transform] duration-150 hover:bg-[#ECEBE5] active:scale-[0.94] motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-45"
+                      >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
                 )}
 
-              <ArtmanButton
-                variant="primary"
-                size="lg"
-                fullWidth
-                disabled={ctaDisabled}
-                onClick={handleAddToCart}
-                style={
-                  ctaDisabled
-                    ? { backgroundColor: "#D0CFC8", color: "#4B494E" }
-                    : { backgroundColor: "#C9AF0F", color: "#110F13" }
-                }
-              >
-                <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-                {cartLoading
-                  ? "در حال افزودن..."
-                  : variantBlockedReason
-                    ? variantBlockedReason
-                    : availableSizes.length
-                      ? selectedPurchaseCheck?.isPresale
-                        ? "افزودن به سبد خرید (پیش‌فروش)"
-                        : "افزودن به سبد خرید"
-                      : "کارتن برای این رنگ تعریف نشده"}
-              </ArtmanButton>
+                {/* Live Order Summary with AnimatedNumber */}
+                {selectedSizeRow &&
+                  pairsPerCarton !== null &&
+                  totalPairs !== null &&
+                  totalOrderPrice !== null && (
+                    <div className="artman-tabular space-y-2 rounded-[14px] border border-[#E3D47E] bg-[#FFFFFF] p-3 text-xs sm:text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <ArtmanBadge
+                          tone="dark"
+                          label={`کارتن ${formatFaNumber(pairsPerCarton)} جفتی (یک رنگ، سایزبندی متنوع)`}
+                          className="px-2.5 py-0.5 text-[11px] font-bold"
+                        />
+                        {currentVariant?.color && (
+                          <span className="font-semibold text-[#110F13]">
+                            رنگ: {currentVariant.color}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[#4B494E]">
+                        <span>
+                          {getCartonRangeText(selectedSizeRow.pairSizes)}
+                        </span>
+                        <span className="font-semibold text-[#110F13]">
+                          <AnimatedNumber value={quantity} duration={0.22} />{" "}
+                          کارتن،{" "}
+                          <AnimatedNumber value={totalPairs} duration={0.28} />{" "}
+                          جفت
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E3DE] pt-2">
+                        <span className="font-semibold text-[#110F13]">
+                          جمع کل کارتن
+                        </span>
+                        <div className="text-left">
+                          <span className="block text-base font-extrabold text-[#110F13] sm:text-lg">
+                            <AnimatedNumber
+                              value={totalOrderPrice}
+                              suffix=" تومان"
+                              duration={0.32}
+                            />
+                          </span>
+                          <span className="block text-xs font-medium text-[#725E00]">
+                            {formatMillionsLabel(totalOrderPrice)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
-              {addedFeedback && (
-                <div
-                  ref={addedBannerRef}
-                  role="status"
-                  className="flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] border border-[#E3D47E] bg-[#FFFFFF] p-3 text-xs sm:text-sm"
+                <ArtmanButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  disabled={ctaDisabled}
+                  onClick={handleAddToCart}
+                  style={
+                    ctaDisabled
+                      ? { backgroundColor: "#D0CFC8", color: "#4B494E" }
+                      : { backgroundColor: "#C9AF0F", color: "#110F13" }
+                  }
                 >
-                  <span className="flex items-center gap-2 font-medium text-[#110F13]">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#725E00]" aria-hidden="true" />
-                    <span>
-                      {getCartonSummaryText(
-                        addedFeedback.cartons,
-                        addedFeedback.pairs,
-                      )}
-                      {addedFeedback.color ? ` (${addedFeedback.color})` : ""} به
-                      سبد خرید اضافه شد.
-                    </span>
-                  </span>
-                  <Link
-                    href="/cart"
-                    className="inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-[10px] px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90"
-                    style={{ backgroundColor: "#110F13", color: "#FFFFFF" }}
+                  <CartPulseBeacon
+                    triggerKey={cartPulseCount}
+                    label={`+${formatFaNumber(addedFeedback?.cartons ?? quantity)} کارتن`}
+                    ringColor="#110F13"
                   >
-                    مشاهده سبد خرید
-                  </Link>
-                </div>
-              )}
-            </ArtmanCard>
-            </div>
+                    <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+                  </CartPulseBeacon>
+                  {cartLoading
+                    ? "در حال افزودن..."
+                    : variantBlockedReason
+                      ? variantBlockedReason
+                      : availableSizes.length
+                        ? selectedPurchaseCheck?.isPresale
+                          ? "افزودن به سبد خرید (پیش‌فروش)"
+                          : "افزودن کارتن به سبد"
+                        : "کارتن برای این رنگ تعریف نشده"}
+                </ArtmanButton>
+
+                <AnimatePresence initial={false}>
+                  {addedFeedback && (
+                    <motion.div
+                      key={`${addedFeedback.cartons}-${addedFeedback.pairs}-${addedFeedback.color ?? ""}-${cartPulseCount}`}
+                      role="status"
+                      initial={
+                        prefersReduced
+                          ? { opacity: 1 }
+                          : { opacity: 0, y: 8, scale: 0.96 }
+                      }
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={
+                        prefersReduced
+                          ? { opacity: 0 }
+                          : { opacity: 0, y: -4, scale: 0.98 }
+                      }
+                      transition={
+                        prefersReduced
+                          ? { duration: 0 }
+                          : { duration: 0.28, ease: ARTMAN_EASE }
+                      }
+                      className="flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] border border-[#E3D47E] bg-[#FFFFFF] p-3 text-xs sm:text-sm"
+                    >
+                      <span className="flex items-center gap-2 font-medium text-[#110F13]">
+                        <CheckCircle2
+                          className="h-4 w-4 shrink-0 text-[#725E00]"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {getCartonSummaryText(
+                            addedFeedback.cartons,
+                            addedFeedback.pairs,
+                          )}
+                          {addedFeedback.color
+                            ? ` (${addedFeedback.color})`
+                            : ""}{" "}
+                          به سبد خرید اضافه شد.
+                        </span>
+                      </span>
+                      <Link
+                        href="/cart"
+                        className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-[10px] px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90"
+                        style={{ backgroundColor: "#110F13", color: "#FFFFFF" }}
+                      >
+                        مشاهده سبد خرید
+                      </Link>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </ArtmanCard>
+            </motion.div>
 
             {p.description && (
               <ArtmanCard tone="soft" className="p-3 sm:p-4 lg:hidden">
@@ -938,6 +1072,274 @@ export default function ProductPage() {
           </div>
         </div>
       </div>
+
+      {/* Sticky Add to Cart Bar on Mobile — only appears after scrolling past color selector */}
+      <div
+        aria-hidden={!showStickyBar}
+        className={`fixed inset-x-2.5 z-30 transition-[transform,opacity] duration-250 motion-reduce:transition-none md:hidden ${
+          showStickyBar
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-24 opacity-0"
+        }`}
+        style={{
+          bottom: "calc(78px + env(safe-area-inset-bottom))",
+        }}
+      >
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-2 rounded-[18px] border border-[#E4E3DE] bg-[#FFFFFF]/95 px-2.5 py-2 shadow-[0_10px_30px_rgba(17,15,19,0.14)] backdrop-blur-lg">
+          <div className="min-w-0 flex-1 pr-0.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#4B494E]">
+              {selectedColorName && (
+                <>
+                  <span
+                    className={`h-3 w-3 shrink-0 rounded-full ${
+                      isSelectedSwatchLight
+                        ? "border border-[#D0CFC8]"
+                        : "border border-black/15"
+                    }`}
+                    style={{ backgroundColor: selectedSwatch }}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate font-semibold text-[#110F13]">
+                    {selectedColorName}
+                  </span>
+                  <span aria-hidden="true" className="opacity-50">
+                    •
+                  </span>
+                </>
+              )}
+              <span className="artman-tabular whitespace-nowrap">
+                <AnimatedNumber value={quantity} duration={0.2} /> کارتن
+              </span>
+            </div>
+            <p className="artman-tabular mt-0.5 truncate text-[13px] font-extrabold text-[#110F13]">
+              {totalOrderPrice !== null ? (
+                <AnimatedNumber
+                  value={totalOrderPrice}
+                  suffix=" تومان"
+                  duration={0.28}
+                />
+              ) : (
+                `هر جفت ${formatToman(pricing.effectivePairPrice)}`
+              )}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={ctaDisabled}
+            onClick={handleAddToCart}
+            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[14px] px-3 text-xs font-extrabold whitespace-nowrap shadow-[0_4px_12px_rgba(17,15,19,0.1)] transition-[transform,opacity,background-color] duration-150 active:scale-[0.96] motion-reduce:transform-none disabled:cursor-not-allowed"
+            style={
+              ctaDisabled
+                ? { backgroundColor: "#D0CFC8", color: "#4B494E" }
+                : { backgroundColor: "#C9AF0F", color: "#110F13" }
+            }
+          >
+            <CartPulseBeacon
+              triggerKey={cartPulseCount}
+              showLabel={false}
+              ringColor="#110F13"
+            >
+              <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </CartPulseBeacon>
+            <span>{stickyCtaLabel}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Click-to-Zoom Lightbox Modal */}
+      <AnimatePresence>
+        {isLightboxOpen && displayImage && (
+          <motion.div
+            key="product-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`بزرگ‌نمایی تصویر ${product.name}`}
+            className="fixed inset-0 z-50 flex flex-col bg-[#110F13]/92 backdrop-blur-md"
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
+            transition={
+              prefersReduced
+                ? { duration: 0 }
+                : { duration: 0.22, ease: ARTMAN_EASE }
+            }
+            onClick={closeLightbox}
+          >
+            {/* Top Toolbar */}
+            <div
+              className="flex items-center justify-between gap-3 px-4 py-3 text-[#FFFFFF]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold">{product.name}</p>
+                {selectedColorName && (
+                  <p className="text-xs text-[#E4E3DE]">
+                    رنگ: {selectedColorName}
+                    {images.length > 1
+                      ? ` • ${formatFaNumber(safeImageIndex + 1)} از ${formatFaNumber(images.length)}`
+                      : ""}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsLightboxZoomed((prev) => !prev)}
+                  aria-label={
+                    isLightboxZoomed ? "بازنشانی بزرگ‌نمایی" : "بزرگ‌نمایی بیشتر"
+                  }
+                  className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#FFFFFF]/25 bg-[#FFFFFF]/10 text-[#FFFFFF] transition-colors hover:bg-[#FFFFFF]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9AF0F]"
+                >
+                  {isLightboxZoomed ? (
+                    <ZoomOut className="h-5 w-5" aria-hidden="true" />
+                  ) : (
+                    <ZoomIn className="h-5 w-5" aria-hidden="true" />
+                  )}
+                </button>
+                <button
+                  ref={lightboxCloseBtnRef}
+                  type="button"
+                  onClick={closeLightbox}
+                  aria-label="بستن بزرگ‌نمایی"
+                  className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#C9AF0F]/70 bg-[#C9AF0F] text-[#110F13] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Lightbox Studio Stage */}
+            <div className="relative flex flex-1 items-center justify-center p-3 sm:p-6">
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCurrentImageIndex(
+                        (prev) => (prev - 1 + images.length) % images.length,
+                      );
+                      setIsLightboxZoomed(false);
+                    }}
+                    aria-label="تصویر قبلی"
+                    className="absolute right-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE]/40 bg-[#110F13]/75 text-[#FFFFFF] transition-colors hover:bg-[#110F13] sm:right-6"
+                  >
+                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCurrentImageIndex((prev) => (prev + 1) % images.length);
+                      setIsLightboxZoomed(false);
+                    }}
+                    aria-label="تصویر بعدی"
+                    className="absolute left-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE]/40 bg-[#110F13]/75 text-[#FFFFFF] transition-colors hover:bg-[#110F13] sm:left-6"
+                  >
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </>
+              )}
+
+              <motion.div
+                className={`relative aspect-[4/3] w-full max-w-3xl overflow-hidden rounded-[24px] bg-[#F5F5F3] shadow-2xl ${
+                  isLightboxZoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+                }`}
+                initial={
+                  prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.94 }
+                }
+                animate={{ opacity: 1, scale: 1 }}
+                exit={
+                  prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.95 }
+                }
+                transition={
+                  prefersReduced
+                    ? { duration: 0 }
+                    : { duration: 0.25, ease: ARTMAN_EASE }
+                }
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const x = Math.min(
+                    100,
+                    Math.max(0, ((e.clientX - rect.left) / rect.width) * 100),
+                  );
+                  const y = Math.min(
+                    100,
+                    Math.max(0, ((e.clientY - rect.top) / rect.height) * 100),
+                  );
+                  setLightboxOrigin({ x, y });
+                  setIsLightboxZoomed((prev) => !prev);
+                }}
+                onPointerMove={(e) => {
+                  if (!isLightboxZoomed) return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const x = Math.min(
+                    100,
+                    Math.max(0, ((e.clientX - rect.left) / rect.width) * 100),
+                  );
+                  const y = Math.min(
+                    100,
+                    Math.max(0, ((e.clientY - rect.top) / rect.height) * 100),
+                  );
+                  setLightboxOrigin({ x, y });
+                }}
+              >
+                <img
+                  src={displayImage}
+                  alt={
+                    selectedColorName
+                      ? `${product.name} — رنگ ${selectedColorName}`
+                      : product.name
+                  }
+                  className="h-full w-full object-contain object-center p-4 transition-transform duration-200 ease-out motion-reduce:transition-none"
+                  style={{
+                    transformOrigin: `${lightboxOrigin.x.toFixed(1)}% ${lightboxOrigin.y.toFixed(1)}%`,
+                    transform: isLightboxZoomed ? "scale(1.9)" : "scale(1)",
+                  }}
+                />
+              </motion.div>
+            </div>
+
+            {/* Bottom Thumbnail Strip */}
+            {images.length > 1 && (
+              <div
+                className="flex justify-center gap-2 overflow-x-auto px-4 pb-5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {images.map((img: string, idx: number) => {
+                  const active = safeImageIndex === idx;
+                  return (
+                    <button
+                      key={`lb-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        setCurrentImageIndex(idx);
+                        setIsLightboxZoomed(false);
+                      }}
+                      aria-label={`نمایش تصویر ${formatFaNumber(idx + 1)}`}
+                      aria-pressed={active}
+                      className={`h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-[12px] border-2 bg-[#F5F5F3] p-1 transition ${
+                        active
+                          ? "border-[#C9AF0F] ring-2 ring-[#C9AF0F]/50"
+                          : "border-[#FFFFFF]/25 opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      <img
+                        src={img}
+                        alt=""
+                        className="h-full w-full object-contain object-center"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

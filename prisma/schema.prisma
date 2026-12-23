@@ -11,6 +11,15 @@ datasource db {
    USER
 ========================= */
 
+model PasswordAttempt {
+  key       String   @id
+  attempts  Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@map("password_attempts")
+}
+
 model User {
   id                    Int      @id @default(autoincrement())
 

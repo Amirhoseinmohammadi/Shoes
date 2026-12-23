@@ -5,10 +5,14 @@ import { Eye, EyeOff, Lock, Phone } from "lucide-react";
 import type { AuthUser } from "@/types/auth";
 
 interface PasswordAuthFormProps {
+  registering: boolean;
   onSuccess: (user: AuthUser) => void;
 }
 
-export default function PasswordAuthForm({ onSuccess }: PasswordAuthFormProps) {
+export default function PasswordAuthForm({
+  registering,
+  onSuccess,
+}: PasswordAuthFormProps) {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -17,6 +21,7 @@ export default function PasswordAuthForm({ onSuccess }: PasswordAuthFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
 
     if (!phone.trim() || !password) {
@@ -29,7 +34,11 @@ export default function PasswordAuthForm({ onSuccess }: PasswordAuthFormProps) {
       const res = await fetch("/api/auth/password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: phone.trim(), password }),
+        body: JSON.stringify({
+          phone: phone.trim(),
+          password,
+          action: registering ? "register" : "login",
+        }),
       });
       const data = await res.json().catch(() => null);
 
@@ -92,9 +101,9 @@ export default function PasswordAuthForm({ onSuccess }: PasswordAuthFormProps) {
             id="password-login-secret"
             name="password"
             type={showPassword ? "text" : "password"}
-            autoComplete="current-password"
+            autoComplete={registering ? "new-password" : "current-password"}
             dir="ltr"
-            placeholder="••••••••"
+            placeholder={registering ? "حداقل ۸ نویسه" : "••••••••"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="artman-ltr min-h-[44px] w-full rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] py-2.5 pr-10 pl-11 text-sm text-[var(--artman-ink)] placeholder:text-[var(--artman-ink-muted)]/70 hover:border-[var(--artman-ink-muted)]"
@@ -129,7 +138,11 @@ export default function PasswordAuthForm({ onSuccess }: PasswordAuthFormProps) {
         disabled={submitting}
         className="artman-btn-primary inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[14px] px-4 py-3 text-sm font-bold transition-colors disabled:opacity-60"
       >
-        {submitting ? "در حال بررسی..." : "ورود با رمز عبور"}
+        {submitting
+          ? "در حال بررسی..."
+          : registering
+            ? "ثبت‌نام و ورود"
+            : "ورود با رمز عبور"}
       </button>
     </form>
   );

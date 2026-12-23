@@ -6,24 +6,24 @@ import { Boxes, ClipboardCheck, Truck } from "lucide-react";
 const STEPS = [
   {
     num: "۰۱",
-    title: "انتخاب کارتن تک‌رنگ",
-    desc: "هر مدل با ترکیب سایز مشخص در کارتن‌های ۱۰ یا ۱۲ جفتی آماده سفارش است.",
+    title: "انتخاب رنگ و کارتن",
+    desc: "هر کارتن یک رنگ، با سایزبندی متنوع در بسته‌های ۱۰ یا ۱۲ جفتی آمادهٔ سفارش است.",
     icon: Boxes,
-    meta: "تک‌رنگ • شفاف",
+    meta: "یک رنگ • شفاف",
   },
   {
     num: "۰۲",
-    title: "ثبت سفارش آنلاین",
+    title: "ثبت سفارش",
     desc: "تعداد کارتن را انتخاب و سفارش را ثبت کنید؛ تسویه نقدی یا چکی خارج از سایت انجام می‌شود.",
     icon: ClipboardCheck,
-    meta: "بدون درگاه بانکی",
+    meta: "تسویه خارج از سایت",
   },
   {
     num: "۰۳",
     title: "بسته‌بندی و پیگیری",
-    desc: "وضعیت آماده‌سازی، تحویل به باربری و کد مرسوله را لحظه‌ای در حساب کاربری ببینید.",
+    desc: "وضعیت آماده‌سازی، تحویل به باربری و کد مرسوله را در حساب کاربری ببینید.",
     icon: Truck,
-    meta: "پیگیری لحظه‌ای",
+    meta: "با کد مرسوله",
   },
 ];
 
@@ -78,13 +78,13 @@ export default function WholesaleStory() {
       <div
         ref={sectionRef}
         onPointerMove={handlePointerMove}
-        className="artman-story-grid artman-spot-container relative grid grid-cols-1 gap-2.5 overflow-hidden rounded-[20px] border border-[#E4E3DE] bg-[#F6F6F5] p-2.5 sm:grid-cols-3 sm:gap-3 sm:p-3.5"
-        style={{ backgroundColor: "#F6F6F5", borderColor: "#E4E3DE" }}
+        className="artman-story-grid artman-spot-container relative grid grid-cols-1 gap-2.5 overflow-hidden rounded-[24px] border border-[#E4E3DE]/80 bg-[#F5F5F3] p-2.5 sm:grid-cols-3 sm:gap-3.5 sm:p-4"
+        style={{ backgroundColor: "#F5F5F3", borderColor: "#E4E3DE" }}
       >
         {/* Subtle interactive pointer spotlight glow (non-essential visual polish) */}
         <div
           aria-hidden="true"
-          className="artman-spot-layer pointer-events-none absolute inset-0 rounded-[20px]"
+          className="artman-spot-layer pointer-events-none absolute inset-0 rounded-[24px]"
         />
 
         {STEPS.map((step) => {
@@ -92,7 +92,7 @@ export default function WholesaleStory() {
           return (
             <article
               key={step.num}
-              className="artman-story-card group relative z-10 flex min-w-0 flex-col gap-2 overflow-hidden rounded-[16px] border border-[#E4E3DE] bg-[#FFFFFF] p-3.5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#C9AF0F] hover:shadow-[0_10px_24px_rgba(17,15,19,0.08)] sm:p-4"
+              className="artman-story-card group relative z-10 flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-[18px] border border-[#E4E3DE]/90 bg-[#FFFFFF] p-4 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#C9AF0F] hover:shadow-[0_10px_24px_rgba(17,15,19,0.07)] sm:p-5"
               style={{ backgroundColor: "#FFFFFF", borderColor: "#E4E3DE" }}
             >
               {/* Animated gold top bar on hover */}

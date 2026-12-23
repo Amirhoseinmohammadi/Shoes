@@ -96,7 +96,7 @@ export async function GET() {
     }
 
     console.error("❌ GET /api/orders error:", error);
-    return errorResponse("خطا در دریافت سفارشات", 500);
+    return errorResponse("خطا در دریافت سفارش‌ها", 500);
   }
 }
 

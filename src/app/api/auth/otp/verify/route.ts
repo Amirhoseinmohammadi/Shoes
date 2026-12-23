@@ -260,6 +260,10 @@ export async function POST(req: NextRequest) {
                 select: AUTH_USER_SELECT,
               });
 
+        // An unverified number is a password login name, not proof of ownership.
+        if (existingUser && channel === "PHONE" && !existingUser.phoneVerifiedAt) {
+          return { status: "PASSWORD_REQUIRED" as const };
+        }
         if (existingUser) {
           const updated = await tx.user.update({
             where: { id: existingUser.id },
@@ -320,6 +324,10 @@ export async function POST(req: NextRequest) {
         },
         { status: 409 },
       );
+    }
+
+    if (txResult.status === "PASSWORD_REQUIRED") {
+      return errorResponse("ابتدا با رمز وارد شوید و شماره را در حساب کاربری تأیید کنید.", 403);
     }
 
     if (txResult.status === "USER_NOT_FOUND") {

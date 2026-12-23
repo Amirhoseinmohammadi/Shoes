@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     console.error("GET /api/admin/orders error:", error);
     return NextResponse.json(
-      { success: false, error: "خطا در دریافت لیست سفارشات" },
+      { success: false, error: "خطا در دریافت فهرست سفارش‌ها" },
       { status: 500 },
     );
   }

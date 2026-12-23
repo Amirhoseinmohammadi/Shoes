@@ -1,13 +1,11 @@
 "use client";
 
+import AdminShell from "@/components/Admin/AdminShell";
+
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <div className="min-h-screen">
-      <main>{children}</main>
-    </div>
-  );
+  return <AdminShell>{children}</AdminShell>;
 }
