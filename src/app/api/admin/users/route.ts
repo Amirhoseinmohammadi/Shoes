@@ -15,6 +15,10 @@ const userAdminInclude = {
     orderBy: { createdAt: "desc" as const },
     take: 10,
   },
+  loyaltyPointLedger: {
+    orderBy: { createdAt: "desc" as const },
+    take: 5,
+  },
   loyaltyCoupons: {
     orderBy: [{ createdAt: "desc" as const }],
     select: {

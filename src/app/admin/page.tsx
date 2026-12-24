@@ -51,14 +51,14 @@ interface RecentOrder {
   id: number;
   customerName: string;
   customerPhone?: string | null;
-  customerAddress?: string | null;
+  address?: string | null;
   total: number;
   status: OrderStatus;
   paymentMethod?: string | null;
   paymentStatus?: string | null;
   carrierName?: string | null;
   shipmentCode?: string | null;
-  note?: string | null;
+  notes?: string | null;
   createdAt: string;
   user?: {
     firstName?: string | null;
@@ -1114,14 +1114,14 @@ export default function AdminPage() {
                   </div>
                 )}
 
-                {selectedOrder.customerAddress && (
+                {selectedOrder.address && (
                   <div className="flex items-start gap-2 text-xs leading-6 text-[var(--artman-ink-muted)]">
                     <MapPin
                       className="mt-1 h-4 w-4 shrink-0"
                       aria-hidden="true"
                     />
                     <span className="break-words">
-                      {selectedOrder.customerAddress}
+                      {selectedOrder.address}
                     </span>
                   </div>
                 )}
@@ -1159,12 +1159,12 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {selectedOrder.note && (
+              {selectedOrder.notes && (
                 <div className="rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-4 text-xs leading-6 text-[var(--artman-ink-muted)]">
                   <div className="mb-1 font-bold text-[var(--artman-ink)]">
                     یادداشت سفارش
                   </div>
-                  <p className="break-words">{selectedOrder.note}</p>
+                  <p className="break-words">{selectedOrder.notes}</p>
                 </div>
               )}
             </div>

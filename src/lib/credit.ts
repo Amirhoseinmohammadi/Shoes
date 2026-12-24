@@ -155,6 +155,38 @@ export async function markOrderDeliveredSuccess(
   }
 }
 
+export const PRESALE_META_ACTOR = "SYSTEM_PREORDER_META";
+const PRESALE_SKIP_PREFIX = "PREORDER_SKIP_STOCK:";
+
+export function formatPresaleSkipNote(sizeIds: number[]): string {
+  const unique = [...new Set(sizeIds.filter((id) => Number.isInteger(id) && id > 0))];
+  return `${PRESALE_SKIP_PREFIX}${JSON.stringify(unique)}`;
+}
+
+export function parsePresaleSkipSizeIds(
+  history: Array<{ actor?: string | null; note?: string | null }> | null | undefined,
+): Set<number> {
+  const skipped = new Set<number>();
+  if (!Array.isArray(history)) return skipped;
+  for (const entry of history) {
+    if (entry.actor !== PRESALE_META_ACTOR || !entry.note) continue;
+    if (!entry.note.startsWith(PRESALE_SKIP_PREFIX)) continue;
+    try {
+      const parsed = JSON.parse(entry.note.slice(PRESALE_SKIP_PREFIX.length));
+      if (Array.isArray(parsed)) {
+        for (const id of parsed) {
+          if (typeof id === "number" && Number.isInteger(id) && id > 0) {
+            skipped.add(id);
+          }
+        }
+      }
+    } catch {
+      // Ignore malformed legacy metadata note safely
+    }
+  }
+  return skipped;
+}
+
 export async function releaseOrderReservationsOnce(
   tx: Prisma.TransactionClient,
   orderId: number,
@@ -162,18 +194,25 @@ export async function releaseOrderReservationsOnce(
 ): Promise<void> {
   const order = await tx.order.findUnique({
     where: { id: orderId },
-    include: { items: true },
+    include: {
+      items: true,
+      statusHistory: {
+        select: { actor: true, note: true },
+      },
+    },
   });
   if (!order) return;
 
-  // 1. Release stock at most once
+  const skippedPresaleSizeIds = parsePresaleSkipSizeIds(order.statusHistory);
+
+  // 1. Release stock at most once (skip items that were presale and never deducted)
   const claimedStock = await tx.order.updateMany({
     where: { id: orderId, stockReleased: false },
     data: { stockReleased: true },
   });
   if (claimedStock.count > 0) {
     for (const item of order.items) {
-      if (item.sizeId) {
+      if (item.sizeId && !skippedPresaleSizeIds.has(item.sizeId)) {
         await tx.size.updateMany({
           where: { id: item.sizeId },
           data: { stock: { increment: item.quantity } },

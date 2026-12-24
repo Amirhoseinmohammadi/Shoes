@@ -268,7 +268,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             {!collapsed && (
               <div className="min-w-0 leading-tight">
                 <div className="truncate text-sm font-bold text-[var(--artman-ink)]">
-                  ARTMan Studio
+                  آرتمان شوز
                 </div>
                 <div className="truncate text-[11px] font-medium text-[var(--artman-ink-muted)]">
                   پنل مدیریت عمده
@@ -345,7 +345,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               />
               <div className="min-w-0 leading-tight">
                 <div className="truncate text-sm font-bold text-[var(--artman-ink)]">
-                  ARTMan Studio
+                  آرتمان شوز
                 </div>
                 <div className="truncate text-[11px] text-[var(--artman-ink-muted)]">
                   مدیریت عمده‌فروشی

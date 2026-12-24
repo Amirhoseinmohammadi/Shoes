@@ -14,7 +14,6 @@ import {
   Truck,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
-import ArtmanLogo from "@/components/artman/ArtmanLogo";
 import ArtmanMagnetic from "@/components/artman/ArtmanMagnetic";
 import {
   ARTMAN_EASE,
@@ -33,13 +32,20 @@ interface FeaturedShoe {
   accentTint: string;
 }
 
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+function toFaPadded(value: number): string {
+  return String(value)
+    .replace(/\d/g, (d) => FA_DIGITS[Number(d)])
+    .padStart(2, "۰");
+}
+
 const FEATURED_SHOES: FeaturedShoe[] = [
   {
     id: "jordan",
     name: "مدل جردن",
     color: "کرم کلاسیک",
     cartonLabel: "هر کارتن یک رنگ • ۱۰ و ۱۲ جفتی",
-    tag: "پرفروش عمده",
+    tag: "مدل منتخب",
     src: "/images/products/jordan/jordan-kerem.webp",
     alt: "کفش جردن کرم آرتمان شوز",
     swatch: "#D8CBB8",
@@ -61,7 +67,7 @@ const FEATURED_SHOES: FeaturedShoe[] = [
     name: "مدل دو خط",
     color: "مشکی سفید",
     cartonLabel: "هر کارتن یک رنگ • سایزبندی متنوع",
-    tag: "محبوب فروشگاه‌ها",
+    tag: "مدل کاربردی",
     src: "/images/products/doKhat/doKhat-meshki-sefid.webp",
     alt: "کفش دو خط مشکی سفید آرتمان شوز",
     swatch: "#110F13",
@@ -237,10 +243,8 @@ export default function WholesaleHero() {
 
               <div className="flex items-center gap-1.5">
                 <span className="artman-tabular rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/80 px-2.5 py-1 text-[11px] font-semibold text-[#4B494E] backdrop-blur-xs">
-                  {(activeIndex + 1).toLocaleString("fa-IR").padStart(2, "۰")} /{" "}
-                  {FEATURED_SHOES.length
-                    .toLocaleString("fa-IR")
-                    .padStart(2, "۰")}
+                  {toFaPadded(activeIndex + 1)} /{" "}
+                  {toFaPadded(FEATURED_SHOES.length)}
                 </span>
                 <button
                   type="button"

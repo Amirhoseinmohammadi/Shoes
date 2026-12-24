@@ -6,6 +6,7 @@ import {
   errorResponse,
   unauthorizedResponse,
 } from "@/lib/apiResponse";
+import { sanitizeOrderNotification } from "@/lib/telegram-notifications";
 
 export async function POST(
   req: NextRequest,
@@ -86,7 +87,9 @@ export async function POST(
       },
     });
 
-    return successResponse({ notification: updated });
+    return successResponse({
+      notification: sanitizeOrderNotification(updated),
+    });
   } catch (error) {
     console.error("POST /api/admin/telegram/notifications/[id]/reassign error:", error);
     return errorResponse("خطا در انتقال اعلان به مقصد جدید", 500);

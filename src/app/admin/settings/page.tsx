@@ -123,6 +123,28 @@ export default function AdminSettingsPage() {
         toast.error(data?.error || "خطا در ذخیره تنظیمات");
         return;
       }
+      const saved = data?.settings ?? data?.data?.settings;
+      if (saved) {
+        setStoreName(saved.storeName ?? storeName);
+        setSupportPhone(saved.supportPhone ?? supportPhone);
+        setShippingFee(String(saved.shippingFee ?? shippingFee));
+        setTelegramBot(saved.telegramBot ?? "");
+        setOrderNotifications(Boolean(saved.orderNotifications));
+        if (typeof saved.cashTermsEnabled === "boolean") {
+          setCashTermsEnabled(saved.cashTermsEnabled);
+        }
+        if (saved.cashTermsLabel) setCashTermsLabel(saved.cashTermsLabel);
+        if (typeof saved.cashTermsDescription === "string") {
+          setCashTermsDescription(saved.cashTermsDescription);
+        }
+        if (typeof saved.checkTermsEnabled === "boolean") {
+          setCheckTermsEnabled(saved.checkTermsEnabled);
+        }
+        if (saved.checkTermsLabel) setCheckTermsLabel(saved.checkTermsLabel);
+        if (typeof saved.checkTermsDescription === "string") {
+          setCheckTermsDescription(saved.checkTermsDescription);
+        }
+      }
       toast.success("تنظیمات فروشگاه و شرایط تسویه ذخیره شد");
     } finally {
       setSaving(false);
@@ -321,7 +343,7 @@ export default function AdminSettingsPage() {
                 پرداخت آنلاین در سایت انجام نمی‌شود؛ تسویه نقدی و هماهنگی/تحویل
                 چک خارج از سایت انجام خواهد شد. تغییرات این بخش فقط روی
                 سفارش‌های آینده اثر می‌گذارد و متن ثبت‌شده در سفارش‌های قبلی
-                به‌صورت اسنپ‌شات ثابت می‌ماند.
+                به‌صورت ثابت در همان سفارش ذخیره می‌ماند.
               </span>
             </div>
 
@@ -488,9 +510,9 @@ export default function AdminSettingsPage() {
                 aria-hidden="true"
               />
               <span>
-                توکن اعلان تلگرام و تنظیمات ارائه‌دهندگان پیامک و ایمیل (OTP)
-                به‌صورت امن فقط در متغیرهای محیطی سرور (.env) مدیریت می‌شوند و در
-                مرورگر یا پایگاه داده ذخیره نمی‌شوند.
+                اطلاعات اتصال تلگرام و سرویس‌های ارسال پیامک و ایمیل به‌صورت
+                امن فقط روی سرور مدیریت می‌شوند و در مرورگر یا پایگاه داده ذخیره
+                نمی‌شوند.
               </span>
             </div>
 

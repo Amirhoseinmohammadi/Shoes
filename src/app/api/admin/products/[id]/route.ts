@@ -52,6 +52,14 @@ function parseDiscountFields(data: any) {
 
 export async function GET(req: NextRequest, context: any) {
   try {
+    const authReq = await requireAuth(req, true);
+    if (!authReq) {
+      return NextResponse.json(
+        { error: "Unauthorized - admin access required" },
+        { status: 401 },
+      );
+    }
+
     const id = (await context.params).id as string;
     const numericId = Number(id);
 
@@ -139,6 +147,20 @@ export async function PUT(req: NextRequest, context: any) {
       }
       seenColors.add(key);
 
+      const validImages = Array.isArray(v.images)
+        ? v.images.filter(
+            (img: any) => typeof img?.url === "string" && img.url.trim().length > 0,
+          )
+        : [];
+      if (validImages.length === 0) {
+        return errorResponse("هر واریانت باید نام رنگ و حداقل یک تصویر داشته باشد", 400);
+      }
+
+      const status = (v.availabilityStatus ?? "AVAILABLE") as VariantAvailability;
+      if (!Object.values(VariantAvailability).includes(status)) {
+        return errorResponse("وضعیت موجودی تنوع نامعتبر است", 400);
+      }
+
       if (v.allowPresale === true && !String(v.presaleLeadTime ?? "").trim()) {
         return errorResponse("برای فعال‌سازی پیش‌فروش، زمان تحویل الزامی است", 400);
       }
@@ -192,11 +214,17 @@ export async function PUT(req: NextRequest, context: any) {
             });
         keptVariants.push(variant.id);
         await tx.variantImage.deleteMany({ where: { variantId: variant.id } });
-        await tx.variantImage.createMany({
-          data: (draft.images || []).map((image: { url: string }) => ({
-            url: image.url,
+        const validImages = (Array.isArray(draft.images) ? draft.images : [])
+          .filter(
+            (image: { url?: string }) =>
+              typeof image?.url === "string" && image.url.trim().length > 0,
+          )
+          .map((image: { url: string }) => ({
+            url: image.url.trim(),
             variantId: variant.id,
-          })),
+          }));
+        await tx.variantImage.createMany({
+          data: validImages,
         });
         const keptSizes: number[] = [];
         for (const row of cartonRows(draft.sizes)) {
@@ -217,6 +245,11 @@ export async function PUT(req: NextRequest, context: any) {
       await tx.variant.deleteMany({
         where: { productId: numericId, id: { notIn: keptVariants } },
       });
+      const firstVariantImage =
+        data.variants
+          .flatMap((v: any) => (Array.isArray(v.images) ? v.images : []))
+          .find((img: any) => typeof img?.url === "string" && img.url.trim())
+          ?.url?.trim() || "";
       const product = await tx.product.update({
         where: { id: numericId },
         data: {
@@ -224,6 +257,7 @@ export async function PUT(req: NextRequest, context: any) {
           brand: data.brand.trim(),
           description: data.description?.trim() || "",
           price: numericPrice,
+          image: firstVariantImage || existingProduct.image,
           discountType: discount.discountType,
           discountValue: discount.discountValue,
           discountStartsAt: discount.discountStartsAt,
@@ -253,6 +287,9 @@ export async function PUT(req: NextRequest, context: any) {
       product: updatedProduct,
     });
   } catch (error: any) {
+    if (error?.code === "P2002") {
+      return errorResponse("محصولی با این نام قبلاً وجود دارد", 400);
+    }
     console.error("❌ خطا در ویرایش محصول:", error);
     return NextResponse.json(
       {
@@ -298,6 +335,15 @@ export async function DELETE(req: NextRequest, context: any) {
 
     return successResponse({ message: "محصول با موفقیت حذف شد" });
   } catch (error: any) {
+    if (error?.code === "P2003") {
+      return NextResponse.json(
+        {
+          error:
+            "این محصول در سفارش‌های ثبت‌شده استفاده شده و قابل حذف نیست؛ می‌توانید آن را غیرفعال کنید.",
+        },
+        { status: 409 },
+      );
+    }
     console.error("❌ خطا در حذف محصول:", error);
     return NextResponse.json(
       {

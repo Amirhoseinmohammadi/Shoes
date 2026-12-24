@@ -170,6 +170,13 @@ export const orderService = {
 
             const nextStatus = patch.status ?? existing.status;
             const nextPaymentStatus = patch.paymentStatus ?? existing.paymentStatus;
+
+            if (
+              existing.status === OrderStatus.CANCELLED &&
+              nextStatus !== OrderStatus.CANCELLED
+            ) {
+              throw new Error("INVALID_STATUS_TRANSITION");
+            }
             const nextCarrier =
               patch.carrierName !== undefined
                 ? patch.carrierName?.trim() || null

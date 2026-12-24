@@ -708,11 +708,11 @@ const CartPageContent = () => {
 
                     {termsLoading ? (
                       <p className="text-xs text-[#4B494E]">
-                        در حال دریافت شرایط تسویه...
+                        در حال دریافت شرایط فروش...
                       </p>
                     ) : enabledTerms.length === 0 ? (
                       <p className="text-xs font-medium text-[var(--artman-status-danger-fg)]">
-                        در حال حاضر هیچ روش تسویه‌ای فعال نیست. لطفاً با
+                        در حال حاضر هیچ شرایط فروشی فعال نیست. لطفاً با
                         پشتیبانی فروشگاه تماس بگیرید.
                       </p>
                     ) : (

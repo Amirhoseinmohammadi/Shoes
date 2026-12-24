@@ -87,14 +87,46 @@ export function getTelegramBotConfigStatus(botHandleFallback?: string | null) {
 }
 
 export function hashPairingToken(rawToken: string): string {
-  const pepper =
+  const configured = (
     process.env.OTP_HASH_SECRET ||
     process.env.SESSION_SECRET ||
-    "artman-pairing-default";
+    ""
+  ).trim();
+  if (configured.length < 16 && process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET or OTP_HASH_SECRET must be set (>= 16 chars)");
+  }
+  const pepper = configured || "dev-only-artman-pairing-pepper";
   return crypto
     .createHmac("sha256", pepper)
     .update(rawToken.trim())
     .digest("hex");
+}
+
+export function verifyTelegramWebhookSecret(
+  received: string | null | undefined,
+  expected: string,
+): boolean {
+  if (!received || !expected) return false;
+  const a = crypto.createHash("sha256").update(received).digest();
+  const b = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+export function maskTelegramChatId(chatId: string | null | undefined): string | null {
+  if (!chatId) return null;
+  return chatId.length > 4
+    ? `${"•".repeat(Math.min(6, chatId.length - 4))}${chatId.slice(-4)}`
+    : "••••";
+}
+
+export function sanitizeOrderNotification<
+  T extends { destinationChatIdSnapshot?: string | null },
+>(notification: T) {
+  const { destinationChatIdSnapshot, ...rest } = notification;
+  return {
+    ...rest,
+    destinationChatIdMasked: maskTelegramChatId(destinationChatIdSnapshot),
+  };
 }
 
 export function generatePairingToken(type: TelegramDestinationType): {

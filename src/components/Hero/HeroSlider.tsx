@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 interface HeroSlide {
   image: string;
@@ -101,6 +102,13 @@ const HeroSlider = () => {
           >
             {slide.subtitle}
           </p>
+
+          <Link
+            href={slide.ctaLink}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#C9AF0F] px-6 py-2.5 text-sm font-bold text-[#110F13] shadow-md transition-colors hover:bg-[#B7A11A]"
+          >
+            {slide.cta}
+          </Link>
         </div>
       </div>
 

@@ -4,11 +4,21 @@ import "@/styles/index.css";
 import "@/styles/artman.css";
 import FontLoader from "@/components/FontLoader.client";
 
-// ✅ SEO Metadata (بدون تغییر)
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_APP_URL || "https://shoes-tau-self.vercel.app"
+).replace(/\/+$/, "");
+
+const ORGANIZATION_DESCRIPTION =
+  "خرید عمده و کارتنی کفش از آرتمان شوز؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی) و تسویهٔ نقدی یا چکی خارج از سایت.";
+
+// ✅ SEO Metadata
 export const metadata: Metadata = {
-  title: "آرتمان شوز | فروش عمده و کارتنی کفش",
-  description:
-    "خرید عمده و کارتنی کفش از آرتمان شوز؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی) و تسویهٔ نقدی یا چکی خارج از سایت.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "آرتمان شوز | فروش عمده و کارتنی کفش",
+    template: "%s | آرتمان شوز",
+  },
+  description: ORGANIZATION_DESCRIPTION,
   applicationName: "آرتمان شوز",
   authors: [{ name: "آرتمان شوز" }],
   creator: "آرتمان شوز",
@@ -23,10 +33,17 @@ export const metadata: Metadata = {
     "کارتن با سایزبندی متنوع",
     "Artman Shoes",
   ],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     type: "website",
     locale: "fa_IR",
-    url: "https://shoes-tau-self.vercel.app",
+    url: SITE_URL,
     siteName: "آرتمان شوز",
     title: "آرتمان شوز | فروش عمده و کارتنی کفش",
     description:
@@ -56,6 +73,31 @@ export const metadata: Metadata = {
     shortcut: "/favicon.svg",
   },
   manifest: "/site.webmanifest",
+};
+
+const ORGANIZATION_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "آرتمان شوز",
+      alternateName: "Artman Shoes",
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.svg`,
+      description: ORGANIZATION_DESCRIPTION,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "آرتمان شوز",
+      inLanguage: "fa-IR",
+      publisher: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -107,6 +149,13 @@ export default function RootLayout({
         <noscript>
           <link href={SHABNAM_FONT_CSS_URL} rel="stylesheet" />
         </noscript>
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(ORGANIZATION_JSON_LD).replace(/</g, "\\u003c"),
+          }}
+        />
       </head>
       <body className="font-shabnam artman-surface bg-[var(--artman-ivory)] text-[var(--artman-ink)] antialiased">
         <a href="#main-content" className="sr-only focus:not-sr-only">

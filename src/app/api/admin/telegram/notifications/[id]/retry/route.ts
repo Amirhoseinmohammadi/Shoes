@@ -5,7 +5,10 @@ import {
   errorResponse,
   unauthorizedResponse,
 } from "@/lib/apiResponse";
-import { dispatchOrderNotification } from "@/lib/telegram-notifications";
+import {
+  dispatchOrderNotification,
+  sanitizeOrderNotification,
+} from "@/lib/telegram-notifications";
 
 export async function POST(
   req: NextRequest,
@@ -41,7 +44,7 @@ export async function POST(
         alreadySent: true,
         attempted: false,
         message: "این پیام قبلاً توسط تلگرام تأیید شده و دوباره ارسال نشد.",
-        notification: outcome.notification,
+        notification: sanitizeOrderNotification(outcome.notification),
       });
     }
 
@@ -56,7 +59,7 @@ export async function POST(
       alreadySent: false,
       attempted: outcome.attempted,
       status: outcome.status,
-      notification: outcome.notification,
+      notification: sanitizeOrderNotification(outcome.notification),
     });
   } catch (error) {
     console.error("POST /api/admin/telegram/notifications/[id]/retry error:", error);

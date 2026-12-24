@@ -6,7 +6,12 @@ import {
   unauthorizedResponse,
 } from "@/lib/apiResponse";
 import { normalizeIdentifier, parseAuthChannel } from "@/lib/identity";
-import { getFreshSession } from "@/lib/auth-server";
+import { getFreshSession, getRequestIp } from "@/lib/auth-server";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+const RECOVERY_WINDOW_MS = 15 * 60 * 1000;
+const RECOVERY_MAX_PER_IP = 10;
+const RECOVERY_MAX_PER_IDENTIFIER = 3;
 
 export async function GET() {
   try {
@@ -22,7 +27,6 @@ export async function GET() {
         channel: true,
         identifier: true,
         status: true,
-        conflictType: true,
         claimedTelegram: true,
         lastOrderRef: true,
         resolutionNote: true,
@@ -63,6 +67,38 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const requestIp = getRequestIp(req);
+    const rateLimit = await checkRateLimit([
+      {
+        scope: "recovery-ip",
+        identifier: requestIp,
+        max: RECOVERY_MAX_PER_IP,
+        windowMs: RECOVERY_WINDOW_MS,
+      },
+      {
+        scope: "recovery-id",
+        identifier: `${channel}:${identifier}`,
+        max: RECOVERY_MAX_PER_IDENTIFIER,
+        windowMs: RECOVERY_WINDOW_MS,
+      },
+    ]);
+
+    if (!rateLimit.allowed) {
+      return Response.json(
+        {
+          success: false,
+          code: "RATE_LIMITED",
+          retryAfterSeconds: rateLimit.retryAfterSeconds,
+          error:
+            "تعداد درخواست‌های بازیابی بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+        },
+      );
+    }
+
     const session = await getFreshSession();
     const claimedName =
       typeof body.claimedName === "string"
@@ -87,23 +123,42 @@ export async function POST(req: NextRequest) {
     }
 
     // Prevent flooding identical pending requests for the same identifier
+    // without leaking whether another account/request already exists.
     const existingPending = await prisma.accountRecoveryRequest.findFirst({
       where: {
         channel,
         identifier,
         status: "PENDING",
       },
-      select: { id: true, status: true, createdAt: true },
+      select: { id: true, requesterUserId: true, status: true, createdAt: true },
     });
     if (existingPending) {
-      return Response.json(
+      if (session && existingPending.requesterUserId === session.userId) {
+        return Response.json(
+          {
+            success: false,
+            code: "DUPLICATE_PENDING",
+            error: "یک درخواست بررسی باز برای این شماره/ایمیل ثبت شده است و در انتظار رسیدگی مدیر است.",
+            request: {
+              id: existingPending.id,
+              status: existingPending.status,
+              createdAt: existingPending.createdAt,
+            },
+          },
+          { status: 409 },
+        );
+      }
+
+      return successResponse(
         {
-          success: false,
-          code: "DUPLICATE_PENDING",
-          error: "یک درخواست بررسی باز برای این شماره/ایمیل ثبت شده است و در انتظار رسیدگی مدیر است.",
-          request: existingPending,
+          message: "درخواست بازیابی حساب ثبت شد و پس از بررسی مدیر نتیجه اعلام می‌شود.",
+          request: {
+            channel,
+            identifier,
+            status: "PENDING",
+          },
         },
-        { status: 409 },
+        201,
       );
     }
 
@@ -151,7 +206,6 @@ export async function POST(req: NextRequest) {
         channel: true,
         identifier: true,
         status: true,
-        conflictType: true,
         createdAt: true,
       },
     });

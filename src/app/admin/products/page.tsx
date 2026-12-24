@@ -223,7 +223,7 @@ export default function AdminProductsPage() {
         <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-4">
           <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800">
             <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              {products?.length || 0}
+              {(products?.length || 0).toLocaleString("fa-IR")}
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">
               کل محصولات
@@ -231,8 +231,9 @@ export default function AdminProductsPage() {
           </div>
           <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800">
             <div className="text-2xl font-bold text-green-600 dark:text-green-400">
-              {products?.filter((p: Product) => p.stock && p.stock > 0)
-                .length || 0}
+              {(
+                products?.filter((p: Product) => (p.stock ?? 0) > 0).length || 0
+              ).toLocaleString("fa-IR")}
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">
               موجود در انبار
@@ -240,7 +241,7 @@ export default function AdminProductsPage() {
           </div>
           <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800">
             <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
-              {Math.max(0, categories.length - 1)}
+              {Math.max(0, categories.length - 1).toLocaleString("fa-IR")}
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">
               دسته‌بندی
@@ -248,7 +249,7 @@ export default function AdminProductsPage() {
           </div>
           <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800">
             <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
-              {filteredProducts?.length || 0}
+              {(filteredProducts?.length || 0).toLocaleString("fa-IR")}
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">
               نمایش داده شده
@@ -383,9 +384,9 @@ export default function AdminProductsPage() {
                       </p>
                     )}
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                      <span className="text-base font-bold text-blue-600 dark:text-blue-400">
                         {product.price
-                          ? `${product.price.toLocaleString()} تومان`
+                          ? `${product.price.toLocaleString("fa-IR")} تومان / جفت`
                           : "قیمت نامشخص"}
                       </span>
                       {product.stock !== undefined && (
@@ -397,7 +398,7 @@ export default function AdminProductsPage() {
                           }`}
                         >
                           {product.stock > 0
-                            ? `${product.stock} عدد`
+                            ? `${product.stock.toLocaleString("fa-IR")} کارتن`
                             : "ناموجود"}
                         </span>
                       )}

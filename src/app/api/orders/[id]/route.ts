@@ -6,7 +6,10 @@ import {
   errorResponse,
   unauthorizedResponse,
 } from "@/lib/apiResponse";
-import { sanitizeCheckSubmission } from "@/lib/credit";
+import {
+  PRESALE_META_ACTOR,
+  sanitizeCheckSubmission,
+} from "@/lib/credit";
 
 export async function GET(
   _req: NextRequest,
@@ -41,6 +44,9 @@ export async function GET(
           },
         },
         statusHistory: {
+          where: {
+            NOT: { actor: PRESALE_META_ACTOR },
+          },
           orderBy: { createdAt: "asc" },
         },
         checkSubmission: {

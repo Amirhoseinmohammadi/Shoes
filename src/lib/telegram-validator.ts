@@ -49,7 +49,11 @@ export const validateInitData = (
   
   
 
-  const isValid = receivedHash === calculatedHash;
+  const receivedBuf = Buffer.from(receivedHash, "hex");
+  const calculatedBuf = Buffer.from(calculatedHash, "hex");
+  const isValid =
+    receivedBuf.length === calculatedBuf.length &&
+    crypto.timingSafeEqual(receivedBuf, calculatedBuf);
 
   if (!isValid) {
     console.error("❌ Telegram Data Validation Failed: Hash Mismatch.");

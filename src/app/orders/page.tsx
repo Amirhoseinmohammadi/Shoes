@@ -652,7 +652,7 @@ const OrdersPage = () => {
                 <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[var(--artman-ink-muted)]">
-                      شرایط تسویه:{" "}
+                      شرایط فروش:{" "}
                       <strong className="text-[var(--artman-ink)]">
                         {order.paymentTermLabel?.trim() ||
                           PAYMENT_METHOD_LABEL[order.paymentMethod] ||
@@ -924,7 +924,7 @@ const OrdersPage = () => {
                     </span>
                     {!!order.loyaltyDiscount && (
                       <small className="mt-0.5 block text-xs font-semibold text-[var(--artman-gold-ink)]">
-                        تخفیف وفاداری
+                        کد تخفیف شخصی
                         {order.loyaltyCoupon?.label?.trim()
                           ? ` (${order.loyaltyCoupon.label.trim()})`
                           : ""}

@@ -6,6 +6,10 @@ import { Home, Package, ShoppingBag, Store, User } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useMemo } from "react";
 
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const toFaDigits = (n: number) =>
+  String(n).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+
 export default function BottomNavigation() {
   const pathname = usePathname();
   const { totalItems } = useCart();
@@ -66,7 +70,7 @@ export default function BottomNavigation() {
                 key={item.id}
                 href={item.href}
                 prefetch={false}
-                aria-label={`سبد خرید${item.badge > 0 ? ` (${item.badge.toLocaleString("fa-IR")} کارتن)` : ""}`}
+                aria-label={`سبد خرید${item.badge > 0 ? ` (${toFaDigits(item.badge)} کارتن)` : ""}`}
                 aria-current={isActive ? "page" : undefined}
                 className="group relative -mt-4 flex min-h-[58px] flex-col items-center justify-center gap-0.5 transition-transform duration-200 active:scale-[0.95] motion-reduce:transition-none"
               >
@@ -82,7 +86,7 @@ export default function BottomNavigation() {
                     <span
                       className="artman-tabular artman-badge-pop absolute -top-1.5 -left-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-white bg-[#C9AF0F] px-1 text-[10px] leading-none font-bold text-[#110F13]"
                     >
-                      {item.badge > 9 ? "۹+" : item.badge.toLocaleString("fa-IR")}
+                      {item.badge > 9 ? "۹+" : toFaDigits(item.badge)}
                     </span>
                   )}
                 </span>

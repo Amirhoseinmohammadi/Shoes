@@ -62,19 +62,23 @@ const ColorButton = memo(
         aria-label={`انتخاب رنگ ${color}`}
         aria-pressed={isActive}
         title={color}
-        className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[transform,box-shadow] duration-200 motion-reduce:transition-none sm:h-7 sm:w-7 ${
-          isActive
-            ? "scale-105 ring-2 ring-[#110F13] ring-offset-1 ring-offset-[#FFFFFF]"
-            : "hover:scale-105 hover:ring-1 hover:ring-[#E4E3DE]"
-        }`}
+        className="group/swatch relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full before:absolute before:-inset-0.5 before:content-[''] sm:h-9 sm:w-9"
       >
         <span
-          className={`h-4 w-4 rounded-full sm:h-5 sm:w-5 ${
-            isLight ? "border border-[#D0CFC8]" : "border border-black/15"
+          className={`flex h-5 w-5 items-center justify-center rounded-full transition-[transform,box-shadow] duration-200 motion-reduce:transition-none sm:h-6 sm:w-6 ${
+            isActive
+              ? "scale-105 ring-2 ring-[#110F13] ring-offset-1 ring-offset-[#FFFFFF]"
+              : "group-hover/swatch:scale-105 group-hover/swatch:ring-1 group-hover/swatch:ring-[#E4E3DE]"
           }`}
-          style={{ backgroundColor: swatch }}
           aria-hidden="true"
-        />
+        >
+          <span
+            className={`h-4 w-4 rounded-full sm:h-5 sm:w-5 ${
+              isLight ? "border border-[#D0CFC8]" : "border border-black/15"
+            }`}
+            style={{ backgroundColor: swatch }}
+          />
+        </span>
       </button>
     );
   },
@@ -198,7 +202,7 @@ export default memo(function SingleShoe({ shoe }: SingleShoeProps) {
         </h3>
 
         {hasVariants && (
-          <div className="flex flex-wrap items-center gap-0.5 sm:gap-1">
+          <div className="-mx-1 flex flex-wrap items-center gap-0.5 sm:gap-1">
             {variants.map((v, idx) => (
               <ColorButton
                 key={v.id ?? idx}

@@ -104,14 +104,13 @@ export default function NewProductPage() {
   ]);
   const [formLoading, setFormLoading] = useState(false);
   const [uploading, setUploading] = useState<number | null>(null);
-  const loading = false;
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && !isAdmin) {
+    if (!authLoading && !isAdmin) {
       console.warn("❌ Non-admin user tried to access new product page");
     }
-  }, [loading, isAdmin]);
+  }, [authLoading, isAdmin]);
 
   const addVariant = () => {
     setVariants([
@@ -157,13 +156,14 @@ export default function NewProductPage() {
 
     try {
       for (const file of files) {
-        if (!file.type.startsWith("image/")) {
-          setError("لطفاً فقط فایل‌های تصویری آپلود کنید");
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+        if (!allowedTypes.includes(file.type.toLowerCase())) {
+          setError("فقط تصاویر JPEG، PNG، WebP یا GIF مجاز هستند");
           continue;
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-          setError("حجم فایل نباید بیشتر از ۵ مگابایت باشد");
+        if (file.size > 2 * 1024 * 1024) {
+          setError("حجم فایل نباید بیشتر از ۲ مگابایت باشد");
           continue;
         }
 
@@ -176,13 +176,17 @@ export default function NewProductPage() {
           body: formData,
         });
 
-        if (!res.ok) {
-          throw new Error("بارگذاری تصویر انجام نشد؛ لطفاً دوباره تلاش کنید.");
+        const result = await res.json().catch(() => null);
+
+        if (!res.ok || !result?.success) {
+          throw new Error(
+            result?.error ||
+              result?.message ||
+              "بارگذاری تصویر انجام نشد؛ لطفاً دوباره تلاش کنید.",
+          );
         }
 
-        const result = await res.json();
-
-        if (result.success) {
+        if (result.imageUrl) {
           uploadedUrls.push(result.imageUrl);
         } else {
           setError(result.message || "بارگذاری تصویر انجام نشد");
@@ -299,7 +303,7 @@ export default function NewProductPage() {
   }
 
   const categories = [...SRS_CATEGORIES];
-  if (loading) {
+  if (authLoading) {
     return <LoadingSkeleton />;
   }
 
@@ -677,7 +681,7 @@ export default function NewProductPage() {
                                   </span>
                                 </p>
                                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                                  PNG, JPG, JPEG (حداکثر ۵MB)
+                                  PNG, JPG, WebP, GIF (حداکثر ۲MB)
                                 </p>
                               </>
                             )}
@@ -685,7 +689,7 @@ export default function NewProductPage() {
                           <input
                             type="file"
                             multiple
-                            accept="image/*"
+                            accept="image/jpeg,image/png,image/webp,image/gif"
                             onChange={(e) =>
                               handleVariantImageUpload(variantIndex, e)
                             }

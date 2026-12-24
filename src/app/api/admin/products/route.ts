@@ -67,7 +67,12 @@ function validateVariantsPayload(variants: any[]) {
     }
     seenColors.add(key);
 
-    if (!v.images || v.images.length === 0) {
+    const validImages = Array.isArray(v.images)
+      ? v.images.filter(
+          (img: any) => typeof img?.url === "string" && img.url.trim().length > 0,
+        )
+      : [];
+    if (validImages.length === 0) {
       return "هر واریانت باید نام رنگ و حداقل یک تصویر داشته باشد";
     }
 
@@ -106,7 +111,28 @@ export async function GET(request: NextRequest) {
       orderBy: { id: "desc" },
     });
 
-    return NextResponse.json(products);
+    const enrichedProducts = products.map((product) => {
+      const firstVariantImage =
+        product.variants
+          .flatMap((v) => v.images)
+          .find((img) => Boolean(img?.url?.trim()))?.url || "";
+      const totalStock = product.variants.reduce(
+        (sum, v) =>
+          sum +
+          v.sizes.reduce(
+            (s, sz) => s + (Number.isFinite(sz.stock) ? sz.stock : 0),
+            0,
+          ),
+        0,
+      );
+      return {
+        ...product,
+        image: product.image?.trim() || firstVariantImage,
+        stock: totalStock,
+      };
+    });
+
+    return NextResponse.json(enrichedProducts);
   } catch (error) {
     console.error("❌ Error fetching products:", error);
     return NextResponse.json(
@@ -177,7 +203,13 @@ export async function POST(request: NextRequest) {
         category: data.category?.trim() || null,
         subCategory: data.subCategory?.trim() || null,
         isActive: typeof data.isActive === "boolean" ? data.isActive : true,
-        image: data.image || "",
+        image:
+          data.image?.trim() ||
+          data.variants
+            ?.flatMap((v: any) => (Array.isArray(v.images) ? v.images : []))
+            ?.find((img: any) => typeof img?.url === "string" && img.url.trim())
+            ?.url ||
+          "",
         variants: {
           create: data.variants.map((variant: any) => ({
             color: variant.color.trim(),
@@ -213,6 +245,12 @@ export async function POST(request: NextRequest) {
 
     return successResponse({ message: "محصول با موفقیت ایجاد شد", product });
   } catch (error: any) {
+    if (error?.code === "P2002") {
+      return NextResponse.json(
+        { error: "محصولی با این نام قبلاً وجود دارد" },
+        { status: 400 },
+      );
+    }
     console.error("❌ Error creating product:", error);
     return NextResponse.json(
       {

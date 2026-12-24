@@ -156,11 +156,13 @@ async function loadDbUrl() {
     return { url: process.env.DATABASE_URL_TEST, stop: async () => {} };
   }
   const candidates = [
+    process.env.EMBEDDED_POSTGRES_PATH,
     "embedded-postgres",
+    "/tmp/artqa.m2wKX3/node_modules/embedded-postgres/dist/index.js",
     "/tmp/artman-v2-pg/node_modules/embedded-postgres/dist/index.js",
     "/tmp/shoes-auth-db/node_modules/embedded-postgres/dist/index.js",
     "/tmp/shoes-checkout-db/node_modules/embedded-postgres/dist/index.js",
-  ];
+  ].filter(Boolean);
   for (const c of candidates) {
     try {
       if (c.startsWith("/") && !existsSync(c)) continue;
@@ -273,22 +275,49 @@ test("Artman v2 end-to-end: terms snapshot, Telegram operator routing, points & 
         subCategory: "اسپرت",
         isActive: true,
         variants: {
-          create: {
-            color: "مشکی",
-            availabilityStatus: "AVAILABLE",
-            sizes: {
-              create: {
-                size: "کارتن ۱۲ جفتی (۴۰ تا ۴۴)",
-                pairSizes: [40, 40, 41, 41, 41, 42, 42, 42, 43, 43, 44, 44],
-                stock: 20,
+          create: [
+            {
+              color: "مشکی",
+              availabilityStatus: "AVAILABLE",
+              sizes: {
+                create: {
+                  size: "کارتن ۱۲ جفتی (۴۰ تا ۴۴)",
+                  pairSizes: [40, 40, 41, 41, 41, 42, 42, 42, 43, 43, 44, 44],
+                  stock: 20,
+                },
               },
             },
-          },
+            {
+              color: "سفید",
+              availabilityStatus: "AVAILABLE",
+              sizes: {
+                create: {
+                  size: "کارتن ۱۰ جفتی (۳۸ تا ۴۲)",
+                  pairSizes: [38, 38, 39, 39, 40, 40, 41, 41, 42, 42],
+                  stock: 1,
+                },
+              },
+            },
+          ],
         },
       },
       include: { variants: { include: { sizes: true } } },
     });
-    const sizeId = product.variants[0].sizes[0].id;
+    const blackVariant = product.variants.find((v) => v.color === "مشکی");
+    const whiteVariant = product.variants.find((v) => v.color === "سفید");
+    const sizeId = blackVariant.sizes[0].id;
+    const whiteSizeId = whiteVariant.sizes[0].id;
+    const customer2 = await prisma.user.create({
+      data: {
+        role: "CUSTOMER",
+        authPhone: "09120000003",
+        phoneVerifiedAt: new Date(),
+        firstName: "مریم",
+        lastName: "سعیدی",
+        isVerified: true,
+        creditLimit: 50_000_000,
+      },
+    });
 
     // Legacy order-count rule (MUST NOT fire alongside points engine!)
     await prisma.loyaltyDiscountRule.create({
@@ -708,16 +737,22 @@ test("Artman v2 end-to-end: terms snapshot, Telegram operator routing, points & 
     assert.equal(mockTg.sent[0].chat_id, "-10099887766");
     assert.ok(mockTg.sent[0].text.includes("چک صیادی"));
 
-    // Explicit reassign of deferred Order #0 -> sends to GROUP!
-    assert.equal(
-      (
-        await adminFetch(`/api/admin/telegram/notifications/${notif0Before.id}/reassign`, {
-          method: "POST",
-          body: JSON.stringify({}),
-        })
-      ).status,
-      200,
+    // Explicit reassign of deferred Order #0 -> sends to GROUP, without leaking raw chatId!
+    const reassignRes = await adminFetch(
+      `/api/admin/telegram/notifications/${notif0Before.id}/reassign`,
+      {
+        method: "POST",
+        body: JSON.stringify({}),
+      },
     );
+    assert.equal(reassignRes.status, 200);
+    const reassignBody = await reassignRes.json();
+    assert.equal(
+      reassignBody.notification?.destinationChatIdSnapshot,
+      undefined,
+      "Raw destinationChatIdSnapshot MUST NOT leak in reassign response",
+    );
+    assert.ok(reassignBody.notification?.destinationChatIdMasked);
     mockTg.sent.length = 0;
     const retry0 = await (
       await adminFetch(`/api/admin/telegram/notifications/${notif0Before.id}/retry`, {
@@ -786,6 +821,35 @@ test("Artman v2 end-to-end: terms snapshot, Telegram operator routing, points & 
     ).json();
     assert.equal(retry3.status, "SENT");
 
+    // RBAC on /api/admin/products/[id]: guest 401, customer 403, admin 200
+    const adminProdUrl = `/api/admin/products/${product.id}`;
+    assert.equal((await fetch(`${appUrl}${adminProdUrl}`)).status, 401);
+    assert.equal((await customerFetch(adminProdUrl)).status, 403);
+    assert.equal((await adminFetch(adminProdUrl)).status, 200);
+
+    // Shipping workflow: CONFIRMED -> SHIPPED requires carrierName & shipmentCode
+    const patchOrderStatus = (orderId, status, extra = {}) =>
+      adminFetch("/api/admin/orders", {
+        method: "PATCH",
+        body: JSON.stringify({ orderId, status, ...extra }),
+      });
+    assert.equal((await patchOrderStatus(order1.orderId, "CONFIRMED")).status, 200);
+    assert.equal((await patchOrderStatus(order1.orderId, "SHIPPED")).status, 400);
+    assert.equal(
+      (
+        await patchOrderStatus(order1.orderId, "SHIPPED", {
+          shipmentCode: "QA789",
+          carrierName: "پست",
+        })
+      ).status,
+      200,
+    );
+    const tracked = await (
+      await customerFetch(`/api/orders/${order1.orderId}`)
+    ).json();
+    assert.equal(tracked.order.shipmentCode, "QA789");
+    assert.equal(tracked.order.status, "SHIPPED");
+
     // 15. Concurrent/duplicate delivery of Order #1 -> EXACTLY 100 points, 1 ledger row, 1 reward, 0 legacy rewards!
     const [del1, del2] = await Promise.all([
       adminFetch("/api/admin/orders", {
@@ -815,24 +879,39 @@ test("Artman v2 end-to-end: terms snapshot, Telegram operator routing, points & 
     assert.equal(pointsCoupons[0].percent, 10);
     assert.equal(legacyAutoCoupons.length, 0, "Legacy engine MUST NOT issue parallel coupons!");
 
-    // 16. Consume issued reward coupon on next order, then verify reuse is BLOCKED!
+    // 16. Consume issued reward coupon on next order (with Persian-digit phone + Idempotency-Key), then verify replay & reuse are BLOCKED!
     const rewardCode = pointsCoupons[0].code;
     await addTwoCartons();
-    const order5 = await (
-      await customerFetch("/api/orders", {
-        method: "POST",
-        body: JSON.stringify({
-          customerName: "رضا تهرانی",
-          customerPhone: "09120000002",
-          address: "نشانی ۵",
-          paymentMethod: "CHECK",
-          loyaltyCode: rewardCode,
-        }),
-      })
-    ).json();
+    const idemKey = `e2e-idem-${Date.now()}`;
+    const order5Res = await customerFetch("/api/orders", {
+      method: "POST",
+      headers: { "Idempotency-Key": idemKey },
+      body: JSON.stringify({
+        customerName: "رضا تهرانی",
+        customerPhone: "۰۹۱۲۰۰۰۰۰۰۲",
+        address: "نشانی ۵",
+        paymentMethod: "CHECK",
+        loyaltyCode: rewardCode,
+      }),
+    });
+    assert.equal(order5Res.status, 200);
+    const order5 = await order5Res.json();
     assert.equal(order5.success, true);
     assert.equal(order5.loyaltyDiscount, 1_200_000);
     assert.equal(order5.total, 10_800_000);
+
+    // Duplicate submission with same Idempotency-Key -> 409 Conflict!
+    const dupOrderRes = await customerFetch("/api/orders", {
+      method: "POST",
+      headers: { "Idempotency-Key": idemKey },
+      body: JSON.stringify({
+        customerName: "رضا تهرانی",
+        customerPhone: "۰۹۱۲۰۰۰۰۰۰۲",
+        address: "نشانی ۵",
+        paymentMethod: "CHECK",
+      }),
+    });
+    assert.equal(dupOrderRes.status, 409);
 
     await addTwoCartons();
     const reuseRes = await customerFetch("/api/orders", {
@@ -847,8 +926,187 @@ test("Artman v2 end-to-end: terms snapshot, Telegram operator routing, points & 
     });
     assert.equal(reuseRes.status, 400);
 
+    // 17. Regular & presale cancellation + duplicate cancel + CANCELLED -> DELIVERED blocked
+    const getStock = async (id = sizeId) =>
+      (await prisma.size.findUnique({ where: { id } })).stock;
+    for (const pre of [false, true]) {
+      if (pre) {
+        await prisma.variant.update({
+          where: { id: blackVariant.id },
+          data: {
+            availabilityStatus: "IN_PRODUCTION",
+            allowPresale: true,
+            presaleLeadTime: "10 days",
+          },
+        });
+        await prisma.size.update({ where: { id: sizeId }, data: { stock: 0 } });
+      }
+      const before = await getStock(sizeId);
+      await addTwoCartons();
+      const placed = await (
+        await customerFetch("/api/orders", {
+          method: "POST",
+          body: JSON.stringify({
+            customerName: "رضا تهرانی",
+            customerPhone: "09120000002",
+            address: "تهران نشانی تست",
+            paymentMethod: "CASH",
+          }),
+        })
+      ).json();
+      assert.equal(placed.success, true);
+      const after = await getStock(sizeId);
+      assert.equal(after, pre ? before : before - 2);
+      assert.equal((await patchOrderStatus(placed.orderId, "CANCELLED")).status, 200);
+      await patchOrderStatus(placed.orderId, "CANCELLED"); // duplicate cancel no-op
+      assert.equal(await getStock(sizeId), before);
+      assert.equal(
+        (await patchOrderStatus(placed.orderId, "DELIVERED")).status,
+        400,
+        "CANCELLED order MUST NOT transition back to DELIVERED",
+      );
+    }
+
+    // 18. Restore regular stock & verify concurrency on LAST remaining carton (whiteVariant stock=1)
+    const customer2Jar = await loginPhone("09120000003");
+    const customer2Fetch = (p, opts = {}) =>
+      fetch(`${appUrl}${p}`, {
+        ...opts,
+        headers: {
+          "Content-Type": "application/json",
+          cookie: cookieHeader(customer2Jar),
+          ...(opts.headers || {}),
+        },
+      });
+    await customerFetch("/api/cart/clear", { method: "POST" });
+    await customer2Fetch("/api/cart/clear", { method: "POST" });
+    assert.equal(
+      (
+        await customerFetch("/api/cart", {
+          method: "POST",
+          body: JSON.stringify({
+            productId: product.id,
+            sizeId: whiteSizeId,
+            color: "سفید",
+            quantity: 1,
+          }),
+        })
+      ).status,
+      200,
+    );
+    assert.equal(
+      (
+        await customer2Fetch("/api/cart", {
+          method: "POST",
+          body: JSON.stringify({
+            productId: product.id,
+            sizeId: whiteSizeId,
+            color: "سفید",
+            quantity: 1,
+          }),
+        })
+      ).status,
+      200,
+    );
+    const [buyA, buyB] = await Promise.all([
+      customerFetch("/api/orders", {
+        method: "POST",
+        body: JSON.stringify({
+          customerName: "رضا تهرانی",
+          customerPhone: "09120000002",
+          address: "نشانی هم‌زمان ۱",
+          paymentMethod: "CASH",
+        }),
+      }),
+      customer2Fetch("/api/orders", {
+        method: "POST",
+        body: JSON.stringify({
+          customerName: "مریم سعیدی",
+          customerPhone: "09120000003",
+          address: "نشانی هم‌زمان ۲",
+          paymentMethod: "CASH",
+        }),
+      }),
+    ]);
+    const statuses = [buyA.status, buyB.status].sort();
+    assert.equal(statuses[0], 200, "Exactly one concurrent buyer must succeed");
+    assert.notEqual(statuses[1], 200, "Second concurrent buyer must be rejected");
+    assert.equal(await getStock(whiteSizeId), 0, "Stock must NEVER go negative");
+
+    // 19. Rate limiting on POST /api/auth/recovery (per-identifier limit = 3 / 15m)
+    const recStatuses = [];
+    for (let i = 0; i < 4; i++) {
+      const r = await fetch(`${appUrl}/api/auth/recovery`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channel: "PHONE",
+          identifier: "09129998877",
+          claimedName: "تست محدودیت",
+          note: "تست محدودیت درخواست بازیابی",
+        }),
+      });
+      recStatuses.push(r.status);
+    }
+    assert.ok(
+      recStatuses.includes(429),
+      `Expected 429 from recovery rate limit, got ${JSON.stringify(recStatuses)}`,
+    );
+
+    // 20. Multi-color simultaneous order on same model (restore stock on both colors)
+    await prisma.variant.update({
+      where: { id: blackVariant.id },
+      data: { availabilityStatus: "AVAILABLE", allowPresale: false, presaleLeadTime: null },
+    });
+    await prisma.size.update({ where: { id: sizeId }, data: { stock: 5 } });
+    await prisma.size.update({ where: { id: whiteSizeId }, data: { stock: 4 } });
+    await customerFetch("/api/cart/clear", { method: "POST" });
+    assert.equal(
+      (
+        await customerFetch("/api/cart", {
+          method: "POST",
+          body: JSON.stringify({
+            productId: product.id,
+            sizeId,
+            color: "مشکی",
+            quantity: 1,
+          }),
+        })
+      ).status,
+      200,
+    );
+    assert.equal(
+      (
+        await customerFetch("/api/cart", {
+          method: "POST",
+          body: JSON.stringify({
+            productId: product.id,
+            sizeId: whiteSizeId,
+            color: "سفید",
+            quantity: 2,
+          }),
+        })
+      ).status,
+      200,
+    );
+    const multiColorRes = await customerFetch("/api/orders", {
+      method: "POST",
+      body: JSON.stringify({
+        customerName: "رضا تهرانی",
+        customerPhone: "09120000002",
+        address: "نشانی چندرنگ",
+        paymentMethod: "CASH",
+      }),
+    });
+    assert.equal(multiColorRes.status, 200);
+    const multiColorBody = await multiColorRes.json();
+    // 1x12x500k (6M) + 2x10x500k (10M) = 16M
+    assert.equal(multiColorBody.total, 16_000_000);
+    assert.equal(await getStock(sizeId), 4, "Black stock deducted independently");
+    assert.equal(await getStock(whiteSizeId), 2, "White stock deducted independently");
+
     // Silence unused var lint
-    assert.ok(admin.id > 0);
+    assert.ok(admin.id > 0 && customer2.id > 0);
   } finally {
     if (serverProc && !serverProc.killed) serverProc.kill("SIGTERM");
     if (prisma) await prisma.$disconnect().catch(() => {});

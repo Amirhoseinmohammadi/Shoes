@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { loadGsapFlip, prefersReducedMotion } from "@/lib/gsap-motion";
 import {
@@ -50,6 +58,63 @@ const isProductOrderable = (shoe: any): boolean => {
     );
   });
 };
+
+const BRAND_SLUG_ALIASES: Record<string, string> = {
+  jordan: "جردن",
+  lacoste: "لاگوست",
+  dokhat: "دو خط",
+  "do-khat": "دو خط",
+  do_khat: "دو خط",
+};
+
+function BrandQuerySync({
+  brandOptions,
+  ready,
+  onApply,
+}: {
+  brandOptions: string[];
+  ready: boolean;
+  onApply: (brand: string | null, search: string | null) => void;
+}) {
+  const searchParams = useSearchParams();
+  const rawBrand = searchParams.get("brand")?.trim() ?? "";
+  const appliedRef = useRef<string>("");
+
+  useEffect(() => {
+    if (!rawBrand) {
+      appliedRef.current = "";
+      return;
+    }
+    if (!ready || appliedRef.current === rawBrand) return;
+    appliedRef.current = rawBrand;
+
+    const lower = rawBrand.toLowerCase();
+    const exactMatch = brandOptions.find(
+      (b) => b !== "همه" && b.toLowerCase() === lower,
+    );
+    if (exactMatch) {
+      onApply(exactMatch, null);
+      return;
+    }
+
+    const alias = BRAND_SLUG_ALIASES[lower];
+    if (alias) {
+      const aliasBrandMatch = brandOptions.find(
+        (b) => b !== "همه" && b.includes(alias),
+      );
+      if (aliasBrandMatch) {
+        onApply(aliasBrandMatch, null);
+      } else {
+        onApply(null, alias);
+      }
+      return;
+    }
+
+    onApply(null, rawBrand);
+  }, [rawBrand, brandOptions, ready, onApply]);
+
+  return null;
+}
 
 const Shoes = ({
   telegramUser,
@@ -133,6 +198,19 @@ const Shoes = ({
       .filter(Boolean);
     return ["همه", ...Array.from(new Set(brands))];
   }, [activeProducts]);
+
+  const handleApplyBrandQuery = useCallback(
+    (brand: string | null, search: string | null) => {
+      if (brand) {
+        setSelectedBrand(brand);
+        setSearchQuery("");
+      } else if (search) {
+        setSelectedBrand("همه");
+        setSearchQuery(search);
+      }
+    },
+    [],
+  );
 
   const filteredShoes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -322,6 +400,13 @@ const Shoes = ({
       className="min-h-screen overflow-x-clip bg-[#FFFFFF] px-3 py-6 sm:px-6 sm:py-8"
       style={{ backgroundColor: "#FFFFFF" }}
     >
+      <Suspense fallback={null}>
+        <BrandQuerySync
+          brandOptions={brandOptions}
+          ready={activeProducts.length > 0}
+          onApply={handleApplyBrandQuery}
+        />
+      </Suspense>
       <div className="mx-auto max-w-7xl">
         {/* Heading Row */}
         <header className="mb-5 flex flex-wrap items-end justify-between gap-2.5">

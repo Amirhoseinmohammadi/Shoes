@@ -626,7 +626,7 @@ const ProfilePage = () => {
 
         {/* Flagship Black-and-Gold ARTMan Studio Membership Card */}
         <motion.section
-          aria-label="کارت عضویت باشگاه آرتمن شوز"
+          aria-label="کارت عضویت باشگاه آرتمان شوز"
           initial={prefersReduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.36, ease: ARTMAN_EASE }}
@@ -668,7 +668,7 @@ const ProfilePage = () => {
                 )}
                 <span className="inline-flex items-center gap-1 rounded-full border border-[#C9AF0F]/40 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#FBF7DF]">
                   <FiAward size={12} aria-hidden="true" className="text-[#C9AF0F]" />
-                  عضویت آرتمن
+                  عضویت آرتمان شوز
                 </span>
               </div>
             </div>
@@ -747,7 +747,7 @@ const ProfilePage = () => {
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-[#F3DC4B]">
-                      بالاترین پلهٔ باشگاه آرتمن فعال است
+                      بالاترین پلهٔ باشگاه آرتمان شوز فعال است
                     </span>
                     <span className="artman-tabular font-semibold text-[#E4E3DE]">
                       +{formatFa(pointsPerOrder)} امتیاز / تحویل
@@ -972,7 +972,7 @@ const ProfilePage = () => {
               {loyaltyPoints && !loyaltyPoints.hasActiveRules ? (
                 <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
                   {coupons.length === 0
-                    ? "در حال حاضر پلهٔ جایزهٔ امتیازی فعالی تعریف نشده است."
+                    ? "در حال حاضر پلهٔ جایزهٔ امتیازی فعالی در دسترس نیست."
                     : "در حال حاضر پلهٔ جایزهٔ جدیدی فعال نیست؛ کدهای قبلی شما در ادامه قابل مشاهده هستند."}
                 </div>
               ) : loyaltyPoints?.reachedHighestTier ? (

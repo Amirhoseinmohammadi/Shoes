@@ -793,7 +793,7 @@ export default function ProductPage() {
                 {availableSizes.length === 0 ? (
                   <ArtmanEmptyState
                     icon={<Package className="h-5 w-5" aria-hidden="true" />}
-                    title="کارتن برای این رنگ تعریف نشده"
+                    title="ناموجود"
                     description="لطفاً رنگ دیگری را انتخاب کنید."
                     className="py-5"
                   />
@@ -1004,7 +1004,7 @@ export default function ProductPage() {
                         ? selectedPurchaseCheck?.isPresale
                           ? "افزودن به سبد خرید (پیش‌فروش)"
                           : "افزودن کارتن به سبد"
-                        : "کارتن برای این رنگ تعریف نشده"}
+                        : "ناموجود"}
                 </ArtmanButton>
 
                 <AnimatePresence initial={false}>

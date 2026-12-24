@@ -173,8 +173,8 @@ export async function PATCH(req: NextRequest) {
             : current.supportPhone,
         shippingFee,
         telegramBot:
-          typeof body.telegramBot === "string" && body.telegramBot.trim()
-            ? body.telegramBot.trim()
+          typeof body.telegramBot === "string"
+            ? body.telegramBot.trim().slice(0, 100)
             : current.telegramBot,
         orderNotifications:
           typeof body.orderNotifications === "boolean"

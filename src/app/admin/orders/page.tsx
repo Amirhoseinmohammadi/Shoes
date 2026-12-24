@@ -251,7 +251,8 @@ function OrderDetailPanel({
 
         <div className="flex flex-wrap items-end gap-2.5">
           {order.paymentMethod === "CASH" &&
-            order.paymentStatus === "PENDING" && (
+            order.paymentStatus === "PENDING" &&
+            order.status !== "CANCELLED" && (
               <ArtmanButton
                 variant="primary"
                 disabled={updating}

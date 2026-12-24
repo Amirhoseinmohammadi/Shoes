@@ -70,7 +70,7 @@ export default function RedesignPreviewHubPage() {
                   {flagship.name} — {flagship.brand}
                 </p>
                 <p className="text-xs text-[var(--artman-ink-muted)]">
-                  رنگ {flagshipVariant.color} · تک‌رنگ
+                  رنگ {flagshipVariant.color} · هر کارتن یک رنگ، با سایزبندی متنوع
                 </p>
               </div>
               <PriceBlock

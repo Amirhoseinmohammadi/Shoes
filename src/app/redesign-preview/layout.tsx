@@ -5,6 +5,10 @@ import PreviewShell from "@/components/redesign-preview/PreviewShell";
 export const metadata: Metadata = {
   title: "پیش‌نمایش بازطراحی — آرتمان شوز",
   description: "پیش‌نمایش تعاملی محلی فروشگاه عمده و پنل مدیریت آرتمان شوز",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function RedesignPreviewLayout({

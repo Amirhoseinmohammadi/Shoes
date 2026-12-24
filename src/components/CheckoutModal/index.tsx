@@ -707,7 +707,7 @@ export default function CheckoutModal({
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[#4B494E]">
-                        <span>شرایط تسویه</span>
+                        <span>شرایط فروش</span>
                         <span
                           className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold"
                           style={
@@ -721,7 +721,7 @@ export default function CheckoutModal({
                       </div>
                       {submittedOrder.discount > 0 && (
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[#725E00]">
-                          <span>تخفیف کد وفاداری</span>
+                          <span>کد تخفیف شخصی</span>
                           <span className="artman-tabular font-bold">
                             −{formatToman(submittedOrder.discount)}
                           </span>
@@ -830,7 +830,7 @@ export default function CheckoutModal({
                             {`${activeUser.first_name || ""} ${activeUser.last_name || ""}`.trim() ||
                               activeUser.authPhone ||
                               activeUser.authEmail ||
-                              "مشتری آرتمن"}
+                              "مشتری آرتمان شوز"}
                           </p>
                           <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#4B494E]">
                             {(activeUser.authPhone || user?.authPhone) && (
@@ -1006,7 +1006,7 @@ export default function CheckoutModal({
                               }`}
                             >
                               <span>
-                                تخفیف کد وفاداری
+                                کد تخفیف شخصی
                                 {selectedCoupon
                                   ? selectedCoupon.rewardType === "FIXED_COUPON"
                                     ? " (ثابت)"
@@ -1024,7 +1024,7 @@ export default function CheckoutModal({
 
                             {selectedTerm && (
                               <div className="flex flex-wrap items-center justify-between gap-2 text-[#4B494E]">
-                                <span>شرایط تسویه</span>
+                                <span>شرایط فروش</span>
                                 <span className="rounded-full border border-[#E3D47E] bg-[#FFFFFF] px-2.5 py-0.5 font-bold text-[#110F13]">
                                   {selectedTerm.label}
                                 </span>
@@ -1133,7 +1133,7 @@ export default function CheckoutModal({
 
                       {/* Offline Cash/Check terms cards */}
                       <section
-                        aria-label="شرایط تسویه"
+                        aria-label="شرایط فروش"
                         className="min-w-0 space-y-2.5"
                       >
                         <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#110F13]">
@@ -1141,19 +1141,19 @@ export default function CheckoutModal({
                             className="h-4 w-4 text-[#725E00]"
                             aria-hidden="true"
                           />
-                          شرایط تسویه
+                          شرایط فروش
                         </h3>
 
                         {termsLoading ? (
                           <div className="rounded-[16px] border border-[#E4E3DE] bg-[#F5F5F3] p-3.5 text-xs text-[#4B494E]">
-                            در حال دریافت شرایط تسویه...
+                            در حال دریافت شرایط فروش...
                           </div>
                         ) : enabledTerms.length === 0 ? (
                           <p
                             role="alert"
                             className="rounded-[16px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] p-3.5 text-xs font-medium text-[var(--artman-status-danger-fg)]"
                           >
-                            در حال حاضر هیچ روش تسویه‌ای فعال نیست. لطفاً با
+                            در حال حاضر هیچ شرایط فروشی فعال نیست. لطفاً با
                             پشتیبانی فروشگاه تماس بگیرید.
                           </p>
                         ) : (

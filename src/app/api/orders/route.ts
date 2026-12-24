@@ -7,12 +7,21 @@ import { NextRequest } from "next/server";
 import { PaymentMethod, PaymentStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getFreshSession } from "@/lib/auth-server";
+import { normalizeIranPhone } from "@/lib/identity";
+import {
+  claimIdempotencyKey,
+  releaseIdempotencyKey,
+} from "@/lib/rate-limit";
 import {
   successResponse,
   errorResponse,
   unauthorizedResponse,
 } from "@/lib/apiResponse";
-import { sanitizeCheckSubmission } from "@/lib/credit";
+import {
+  PRESALE_META_ACTOR,
+  formatPresaleSkipNote,
+  sanitizeCheckSubmission,
+} from "@/lib/credit";
 import { resolveSelectedCheckoutTerm } from "@/lib/settlement-terms";
 import {
   createOrderNotificationInTx,
@@ -58,6 +67,9 @@ export async function GET() {
           },
         },
         statusHistory: {
+          where: {
+            NOT: { actor: PRESALE_META_ACTOR },
+          },
           orderBy: { createdAt: "asc" },
         },
         checkSubmission: {
@@ -101,6 +113,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  let claimedIdempotencyDbKey: string | null = null;
   try {
     const userId = await requireSessionAuth();
 
@@ -133,8 +146,8 @@ export async function POST(req: NextRequest) {
       return errorResponse("شماره تماس الزامی است", 400);
     }
 
-    const phoneRegex = /^(\+98|0)?9\d{9}$/;
-    if (!phoneRegex.test(customerPhone.trim())) {
+    const normalizedCustomerPhone = normalizeIranPhone(customerPhone);
+    if (!normalizedCustomerPhone) {
       return errorResponse("شماره تماس نامعتبر است", 400);
     }
 
@@ -155,6 +168,26 @@ export async function POST(req: NextRequest) {
       paymentMethod !== PaymentMethod.CHECK
     ) {
       return errorResponse("شرایط پرداخت انتخاب‌شده نامعتبر است", 400);
+    }
+
+    const rawIdempotencyKey = req.headers.get("idempotency-key");
+    if (rawIdempotencyKey !== null) {
+      const trimmedKey = rawIdempotencyKey.trim();
+      if (
+        !trimmedKey ||
+        trimmedKey.length > 128 ||
+        !/^[A-Za-z0-9._:-]+$/.test(trimmedKey)
+      ) {
+        return errorResponse("کلید یکتای سفارش (Idempotency-Key) نامعتبر است", 400);
+      }
+      const claim = await claimIdempotencyKey("order-create", userId, trimmedKey);
+      if (!claim.claimed) {
+        return errorResponse(
+          "این سفارش قبلاً ثبت شده یا در حال پردازش است؛ لطفاً از ثبت تکراری خودداری کنید.",
+          409,
+        );
+      }
+      claimedIdempotencyDbKey = claim.dbKey;
     }
 
     const txResult = await prisma.$transaction(
@@ -193,6 +226,7 @@ export async function POST(req: NextRequest) {
           throw new OrderValidationError("سبد خرید خالی است", 400);
         }
 
+        const presaleSizeIds: number[] = [];
         for (const item of cartItems) {
           if (!item.product || !item.product.isActive) {
             throw new OrderValidationError(
@@ -221,6 +255,10 @@ export async function POST(req: NextRequest) {
               purchaseCheck.reason || "این رنگ/کارتن در حال حاضر قابل سفارش نیست",
               400,
             );
+          }
+
+          if (item.sizeId && purchaseCheck.isPresale) {
+            presaleSizeIds.push(item.sizeId);
           }
 
           if (item.sizeId && !purchaseCheck.isPresale) {
@@ -348,7 +386,7 @@ export async function POST(req: NextRequest) {
             creditReserved: 0,
             total,
             customerName: customerName.trim(),
-            customerPhone: customerPhone.trim(),
+            customerPhone: normalizedCustomerPhone,
             address: address.trim(),
             notes: typeof notes === "string" && notes.trim() ? notes.trim() : null,
             items: {
@@ -364,11 +402,22 @@ export async function POST(req: NextRequest) {
               })),
             },
             statusHistory: {
-              create: {
-                status: "PENDING",
-                actor: "مشتری",
-                note: historyNote,
-              },
+              create: [
+                {
+                  status: "PENDING",
+                  actor: "مشتری",
+                  note: historyNote,
+                },
+                ...(presaleSizeIds.length > 0
+                  ? [
+                      {
+                        status: "PENDING" as const,
+                        actor: PRESALE_META_ACTOR,
+                        note: formatPresaleSkipNote(presaleSizeIds),
+                      },
+                    ]
+                  : []),
+              ],
             },
           },
           include: {
@@ -483,6 +532,9 @@ export async function POST(req: NextRequest) {
       notificationStatus,
     });
   } catch (error: unknown) {
+    if (claimedIdempotencyDbKey) {
+      await releaseIdempotencyKey(claimedIdempotencyDbKey);
+    }
     if (error instanceof Error && error.message === "UNAUTHORIZED") {
       return unauthorizedResponse();
     }

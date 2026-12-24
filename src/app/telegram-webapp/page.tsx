@@ -55,12 +55,16 @@ export default function TelegramWebApp() {
   }, [setAuthenticatedUser]);
 
   return (
-    <main dir="rtl" className="flex min-h-[70vh] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm dark:border-[#34363a] dark:bg-[#1c1e21]">
-        <h1 className="mb-3 text-lg font-bold text-gray-900 dark:text-white">
+    <main
+      dir="rtl"
+      className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-white)] px-4 py-12 text-[var(--artman-charcoal)]"
+    >
+      <div className="w-full max-w-md rounded-[20px] border border-[var(--artman-sand-strong)] bg-[var(--artman-ivory)] p-6 text-center shadow-[var(--artman-shadow-card)]">
+        <div className="artman-gold-bar mx-auto mb-5 w-16 rounded-full" aria-hidden="true" />
+        <h1 className="mb-3 text-lg font-bold text-[var(--artman-charcoal)]">
           انتقال حساب قدیمی تلگرام
         </h1>
-        <p className="mb-5 text-sm leading-relaxed text-gray-600 dark:text-[#afb1b8]">
+        <p className="mb-5 text-sm leading-relaxed text-[var(--artman-ink-muted)]">
           {message}
         </p>
 
@@ -68,16 +72,16 @@ export default function TelegramWebApp() {
           <button
             type="button"
             onClick={() => router.push("/profile")}
-            className="w-full rounded-xl bg-[#c4fa62] px-5 py-3 text-sm font-bold text-[#111111]"
+            className="min-h-[44px] w-full cursor-pointer rounded-[12px] bg-[var(--artman-gold)] px-5 py-3 text-sm font-bold text-[var(--artman-charcoal)] transition-colors hover:bg-[var(--artman-gold-hover)]"
           >
             رفتن به حساب کاربری برای اتصال موبایل یا ایمیل
           </button>
         ) : status === "loading" ? (
-          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-4 border-lime-400 border-t-transparent" />
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-transparent" />
         ) : (
           <Link
             href="/login"
-            className="inline-block w-full rounded-xl bg-[#c4fa62] px-5 py-3 text-sm font-bold text-[#111111]"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[12px] bg-[var(--artman-gold)] px-5 py-3 text-sm font-bold text-[var(--artman-charcoal)] transition-colors hover:bg-[var(--artman-gold-hover)]"
           >
             رفتن به صفحه ورود / ثبت‌نام
           </Link>

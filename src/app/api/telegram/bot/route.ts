@@ -7,6 +7,7 @@ import {
   isValidNumericTelegramChatId,
   parseTelegramPairingCommand,
   sendPairingReplySafe,
+  verifyTelegramWebhookSecret,
 } from "@/lib/telegram-notifications";
 
 export const dynamic = "force-dynamic";
@@ -17,25 +18,32 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, disabled: true });
     }
 
-    // Optional webhook secret header validation (recommended in production)
+    // Fail-closed: webhook must have a configured secret and matching constant-time token.
     const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
-    if (expectedSecret) {
-      const receivedSecret = request.headers
-        .get("x-telegram-bot-api-secret-token")
-        ?.trim();
-      if (!receivedSecret || receivedSecret !== expectedSecret) {
-        return NextResponse.json(
-          { ok: false, error: "INVALID_WEBHOOK_SECRET" },
-          { status: 401 },
-        );
-      }
+    if (!expectedSecret) {
+      return NextResponse.json(
+        { ok: false, error: "WEBHOOK_SECRET_NOT_CONFIGURED" },
+        { status: 503 },
+      );
+    }
+    const receivedSecret = request.headers
+      .get("x-telegram-bot-api-secret-token")
+      ?.trim();
+    if (!verifyTelegramWebhookSecret(receivedSecret, expectedSecret)) {
+      return NextResponse.json(
+        { ok: false, error: "INVALID_WEBHOOK_SECRET" },
+        { status: 401 },
+      );
     }
 
     const update = await request.json().catch(() => null);
     const message = update?.message ?? update?.edited_message ?? null;
     const chat = message?.chat ?? null;
     const rawChatId = chat?.id;
-    const text = typeof message?.text === "string" ? message.text.trim() : "";
+    const text =
+      typeof message?.text === "string"
+        ? message.text.trim().slice(0, 512)
+        : "";
 
     if (!chat || !isValidNumericTelegramChatId(rawChatId)) {
       return NextResponse.json({ ok: true, ignored: true });
@@ -148,6 +156,10 @@ export async function POST(request: NextRequest) {
                   existingDest.status === "APPROVED"
                     ? "APPROVED"
                     : "PENDING_APPROVAL",
+                isActive:
+                  existingDest.status === "APPROVED"
+                    ? existingDest.isActive
+                    : false,
               },
             })
           : await tx.telegramDestination.create({

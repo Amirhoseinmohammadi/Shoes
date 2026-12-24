@@ -162,7 +162,7 @@ const NOTIF_STATUS_META: Record<
 
 const PAIRING_STATUS_LABEL: Record<string, string> = {
   PENDING: "در انتظار ارسال دستور",
-  CONSUMED: "مصرف‌شده (مقصد ثبت شد)",
+  USED: "مصرف‌شده (مقصد ثبت شد)",
   EXPIRED: "منقضی‌شده",
   CANCELLED: "لغوشده",
 };
@@ -276,7 +276,7 @@ export default function AdminTelegramNotificationsPage() {
         const matched = nextPairings.find(
           (p) => p.id === activePairingIdRef.current,
         );
-        if (matched && matched.status === "CONSUMED") {
+        if (matched && matched.status === "USED") {
           toast.success(
             "مقصد جدید تلگرام شناسایی شد و در صف تأیید مدیر قرار گرفت.",
           );

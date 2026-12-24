@@ -135,8 +135,13 @@ export default function EditProductPage() {
           throw new Error("دریافت اطلاعات محصول انجام نشد؛ لطفاً دوباره تلاش کنید.");
         }
 
-        const toLocalInput = (v?: string | null) =>
-          v ? new Date(v).toISOString().slice(0, 16) : "";
+        const toLocalInput = (v?: string | null) => {
+          if (!v) return "";
+          const d = new Date(v);
+          if (Number.isNaN(d.getTime())) return "";
+          const pad = (n: number) => String(n).padStart(2, "0");
+          return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        };
 
         const data = await res.json();
         setForm({
@@ -237,13 +242,14 @@ export default function EditProductPage() {
 
     try {
       for (const file of files) {
-        if (!file.type.startsWith("image/")) {
-          setError("لطفاً فقط فایل‌های تصویری آپلود کنید");
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+        if (!allowedTypes.includes(file.type.toLowerCase())) {
+          setError("فقط تصاویر JPEG، PNG، WebP یا GIF مجاز هستند");
           continue;
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-          setError("حجم فایل نباید بیشتر از ۵ مگابایت باشد");
+        if (file.size > 2 * 1024 * 1024) {
+          setError("حجم فایل نباید بیشتر از ۲ مگابایت باشد");
           continue;
         }
 
@@ -257,20 +263,26 @@ export default function EditProductPage() {
             body: formData,
           });
 
-          if (!res.ok) {
-            throw new Error("بارگذاری تصویر انجام نشد؛ لطفاً دوباره تلاش کنید.");
+          const result = await res.json().catch(() => null);
+
+          if (!res.ok || !result?.success) {
+            throw new Error(
+              result?.error ||
+                result?.message ||
+                "بارگذاری تصویر انجام نشد؛ لطفاً دوباره تلاش کنید.",
+            );
           }
 
-          const result = await res.json();
-
-          if (result.success && result.imageUrl) {
+          if (result.imageUrl) {
             uploadedUrls.push(result.imageUrl);
           } else {
             setError(result.message || "بارگذاری تصویر انجام نشد");
           }
         } catch (uploadErr: any) {
           console.error("خطا در آپلود این فایل:", uploadErr);
-          setError(`بارگذاری تصویر «${file.name}» انجام نشد`);
+          setError(
+            uploadErr?.message || `بارگذاری تصویر «${file.name}» انجام نشد`,
+          );
         }
       }
 
@@ -792,7 +804,7 @@ export default function EditProductPage() {
                                   </span>
                                 </p>
                                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                                  PNG, JPG, JPEG (حداکثر ۵MB)
+                                  PNG, JPG, WebP, GIF (حداکثر ۲MB)
                                 </p>
                               </>
                             )}
@@ -800,7 +812,7 @@ export default function EditProductPage() {
                           <input
                             type="file"
                             multiple
-                            accept="image/*"
+                            accept="image/jpeg,image/png,image/webp,image/gif"
                             onChange={(e) =>
                               handleVariantImageUpload(variantIndex, e)
                             }
@@ -849,7 +861,7 @@ export default function EditProductPage() {
             <div className="flex flex-col gap-4 md:flex-row md:justify-between">
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || uploading !== null}
                 className="w-full rounded-lg bg-blue-600 px-6 py-3 text-white transition-all hover:bg-blue-700 disabled:opacity-50 md:w-auto"
               >
                 {saving ? "در حال ذخیره..." : "✅ ذخیره تغییرات"}

@@ -50,6 +50,22 @@ export async function middleware(request: NextRequest) {
         );
       }
 
+      if (
+        pathname.startsWith("/api/admin") &&
+        (!session.isAdmin || session.role !== "ADMIN")
+      ) {
+        return new NextResponse(
+          JSON.stringify({
+            success: false,
+            error: "دسترسی غیرمجاز",
+          }),
+          {
+            status: 403,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
+      }
+
       const requestHeaders = new Headers(request.headers);
       requestHeaders.set("x-session-user-id", String(session.userId));
       requestHeaders.set(

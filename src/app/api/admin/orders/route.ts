@@ -115,6 +115,15 @@ export async function PATCH(req: NextRequest) {
   } catch (error: unknown) {
     if (
       error instanceof Error &&
+      error.message === "INVALID_STATUS_TRANSITION"
+    ) {
+      return errorResponse(
+        "سفارش لغوشده قابل بازگشت به وضعیت دیگر نیست",
+        400,
+      );
+    }
+    if (
+      error instanceof Error &&
       error.message === "SHIPMENT_DETAILS_REQUIRED"
     ) {
       return errorResponse(

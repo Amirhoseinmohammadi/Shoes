@@ -53,10 +53,19 @@ interface UserItem {
   isVerified: boolean;
   creditLimit: number;
   creditUsed: number;
+  loyaltyPoints?: number;
   successfulOrdersCount: number;
   createdAt: string;
   _count?: { orders: number };
   creditLedger?: CreditLedgerEntry[];
+  loyaltyPointLedger?: Array<{
+    id: number;
+    type: string;
+    points: number;
+    balanceAfter: number;
+    reason: string;
+    createdAt: string;
+  }>;
   loyaltyCoupons?: LoyaltyCouponItem[];
 }
 
@@ -548,10 +557,9 @@ export default function AdminUsersPage() {
                         )}
                         {u.telegramId && (
                           <span
-                            className="font-mono text-[10px] text-gray-400 break-all"
-                            dir="ltr"
+                            className="text-[10px] text-gray-400 break-all"
                           >
-                            TG:{u.telegramId}
+                            شناسه قدیمی: {u.telegramId}
                           </span>
                         )}
                         <span className="flex items-center gap-1">
@@ -574,7 +582,7 @@ export default function AdminUsersPage() {
                   {/* Verified login contacts vs unverified profile phone */}
                   <div className="mb-3 space-y-1.5 rounded-xl border border-gray-200 bg-gray-50/70 p-3 text-xs dark:border-[#34363a] dark:bg-[#101113]">
                     <div className="text-[11px] font-bold text-gray-700 dark:text-gray-200">
-                      راه‌های تماس و ورود (OTP)
+                      راه‌های تماس و ورود (کد یک‌بارمصرف)
                     </div>
 
                     {verifiedPhone || verifiedEmail ? (
@@ -679,8 +687,8 @@ export default function AdminUsersPage() {
                     </button>
                   </div>
 
-                  {/* Key metrics: successful orders, credit limit, available credit */}
-                  <div className="grid grid-cols-2 gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs sm:grid-cols-3 dark:border-[#34363a] dark:bg-[#101113]">
+                  {/* Key metrics: successful orders, loyalty points, credit limit, available credit */}
+                  <div className="grid grid-cols-2 gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs sm:grid-cols-4 dark:border-[#34363a] dark:bg-[#101113]">
                     <div className="min-w-0">
                       <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
                         تعداد سفارش موفق
@@ -698,13 +706,21 @@ export default function AdminUsersPage() {
                     </div>
                     <div className="min-w-0">
                       <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                        امتیاز وفاداری
+                      </span>
+                      <strong className="mt-0.5 block break-words text-amber-700 dark:text-[#c4fa62]">
+                        {(u.loyaltyPoints ?? 0).toLocaleString("fa-IR")} امتیاز
+                      </strong>
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
                         سقف اعتبار
                       </span>
                       <strong className="mt-0.5 block break-words text-gray-900 dark:text-white">
                         {u.creditLimit.toLocaleString("fa-IR")} تومان
                       </strong>
                     </div>
-                    <div className="col-span-2 min-w-0 sm:col-span-1">
+                    <div className="min-w-0">
                       <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
                         ماندهٔ اعتبار قابل مصرف
                       </span>
@@ -790,13 +806,23 @@ export default function AdminUsersPage() {
                                 {c.code}
                               </code>
                               <span className="rounded bg-lime-100 px-1.5 py-0.5 font-bold text-lime-900 dark:bg-[#c4fa62]/15 dark:text-[#c4fa62]">
-                                {c.percent.toLocaleString("fa-IR")}٪
+                                {c.rewardType === "FIXED_COUPON"
+                                  ? `${(c.discountAmount ?? 0).toLocaleString("fa-IR")} تومان`
+                                  : `${(c.percent ?? 0).toLocaleString("fa-IR")}٪`}
                               </span>
                               <span className="text-gray-600 dark:text-[#afb1b8]">
-                                پس از {c.minOrders.toLocaleString("fa-IR")} سفارش
+                                {c.source === "POINTS_AUTO"
+                                  ? `پس از ${(c.minPoints ?? 0).toLocaleString("fa-IR")} امتیاز`
+                                  : c.minOrders != null
+                                    ? `پس از ${c.minOrders.toLocaleString("fa-IR")} سفارش`
+                                    : "صدور دستی"}
                               </span>
                               <span className="rounded border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-700 dark:border-[#34363a] dark:text-gray-300">
-                                {c.source === "AUTO" ? "خودکار" : "دستی"}
+                                {c.source === "POINTS_AUTO"
+                                  ? "جایزهٔ امتیازی"
+                                  : c.source === "AUTO"
+                                    ? "خودکار"
+                                    : "دستی"}
                               </span>
                             </div>
 
@@ -833,6 +859,15 @@ export default function AdminUsersPage() {
                     successfulOrders={u.successfulOrdersCount}
                     onIssued={() => fetchAll(search, migrationFilter, true)}
                   />
+
+                  {u.loyaltyPointLedger && u.loyaltyPointLedger.length > 0 && (
+                    <div className="mt-2.5 border-t border-gray-100 pt-2.5 text-[11px] text-gray-500 break-words dark:border-[#34363a] dark:text-[#afb1b8]">
+                      آخرین گردش امتیاز: {u.loyaltyPointLedger[0].reason} (
+                      {u.loyaltyPointLedger[0].points >= 0 ? "+" : ""}
+                      {u.loyaltyPointLedger[0].points.toLocaleString("fa-IR")}{" "}
+                      امتیاز)
+                    </div>
+                  )}
 
                   {u.creditLedger && u.creditLedger.length > 0 && (
                     <div className="mt-3 border-t border-gray-100 pt-2.5 text-[11px] text-gray-500 break-words dark:border-[#34363a] dark:text-[#afb1b8]">

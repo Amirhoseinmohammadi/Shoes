@@ -17,6 +17,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
 import { ArtmanScrollProgress } from "@/components/artman/ArtmanMotion";
 
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const toFaDigits = (n: number) =>
+  String(n).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+
 export default function ArtmanTopBar() {
   const pathname = usePathname();
   const { totalItems } = useCart();
@@ -161,7 +165,7 @@ export default function ArtmanTopBar() {
                         borderColor: "var(--artman-gold-hover)",
                       }}
                     >
-                      {badge.toLocaleString("fa-IR")}
+                      {toFaDigits(badge)}
                     </span>
                   )}
                 </span>
