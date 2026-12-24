@@ -47,7 +47,7 @@ const FEATURED_SHOES: FeaturedShoe[] = [
     cartonLabel: "هر کارتن یک رنگ • ۱۰ و ۱۲ جفتی",
     tag: "مدل منتخب",
     src: "/images/products/jordan/jordan-kerem.webp",
-    alt: "کفش جردن کرم آرتمان شوز",
+    alt: "کفش جردن کرم آرتمن شوز",
     swatch: "#D8CBB8",
     accentTint: "#C9AF0F",
   },
@@ -58,7 +58,7 @@ const FEATURED_SHOES: FeaturedShoe[] = [
     cartonLabel: "هر کارتن یک رنگ • سایزبندی متنوع",
     tag: "طراحی روزمره",
     src: "/images/products/lacoste/lacoste-sefid-meshki.webp",
-    alt: "کفش لاکوست سفید مشکی آرتمان شوز",
+    alt: "کفش لاکوست سفید مشکی آرتمن شوز",
     swatch: "#F5F2EB",
     accentTint: "#4A6FA5",
   },
@@ -69,7 +69,7 @@ const FEATURED_SHOES: FeaturedShoe[] = [
     cartonLabel: "هر کارتن یک رنگ • سایزبندی متنوع",
     tag: "مدل کاربردی",
     src: "/images/products/doKhat/doKhat-meshki-sefid.webp",
-    alt: "کفش دو خط مشکی سفید آرتمان شوز",
+    alt: "کفش دو خط مشکی سفید آرتمن شوز",
     swatch: "#110F13",
     accentTint: "#6B6870",
   },
@@ -154,7 +154,7 @@ export default function WholesaleHero() {
   return (
     <section
       dir="rtl"
-      aria-label="معرفی آرتمان شوز"
+      aria-label="معرفی آرتمن شوز"
       className="mx-auto max-w-7xl overflow-x-clip px-3 pt-3 pb-2 sm:px-6 sm:pt-5 sm:pb-3"
     >
       <div className="relative grid grid-cols-1 items-center gap-3.5 md:grid-cols-12 md:gap-8 lg:gap-12">
@@ -170,7 +170,7 @@ export default function WholesaleHero() {
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
-            className="relative flex min-h-[215px] touch-pan-y select-none flex-col justify-between overflow-hidden rounded-[24px] border border-[#E4E3DE]/80 bg-[#F5F5F3] px-3 pt-2.5 pb-2.5 shadow-[0_14px_40px_rgba(17,15,19,0.05)] sm:min-h-[380px] sm:px-5 sm:pt-4 sm:pb-5 lg:min-h-[450px]"
+            className="relative flex min-h-[215px] touch-pan-y select-none flex-col justify-between overflow-hidden rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-media-bg)] px-3 pt-2.5 pb-2.5 shadow-[var(--artman-shadow-soft)] sm:min-h-[380px] sm:px-5 sm:pt-4 sm:pb-5 lg:min-h-[450px]"
           >
             {/* Subtle diagonal brand cut accent (business-card motif, strictly clipped) */}
             <div
@@ -181,7 +181,7 @@ export default function WholesaleHero() {
                 className="h-full w-full"
                 style={{
                   background:
-                    "linear-gradient(135deg, rgba(201,175,15,0.2) 0%, rgba(201,175,15,0.04) 55%, transparent 56%)",
+                    "linear-gradient(135deg, color-mix(in srgb, var(--artman-gold) 20%, transparent) 0%, color-mix(in srgb, var(--artman-gold) 4%, transparent) 55%, transparent 56%)",
                   clipPath: "polygon(0 0, 100% 0, 100% 100%)",
                 }}
               />
@@ -193,7 +193,7 @@ export default function WholesaleHero() {
               className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
               style={{
                 background:
-                  "linear-gradient(110deg, #C9AF0F 0%, #C9AF0F 44%, #110F13 44%, #110F13 62%, transparent 62%)",
+                  "linear-gradient(110deg, var(--artman-gold) 0%, var(--artman-gold) 44%, var(--artman-charcoal) 44%, var(--artman-charcoal) 62%, transparent 62%)",
               }}
             />
 
@@ -220,7 +220,7 @@ export default function WholesaleHero() {
               className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
             >
               <span
-                className="whitespace-nowrap font-black tracking-[0.14em] text-[#110F13] opacity-[0.045]"
+                className="whitespace-nowrap font-black tracking-[0.14em] text-[var(--artman-ink)] opacity-[0.045]"
                 style={{
                   fontSize: "clamp(3.2rem, 11vw, 7.6rem)",
                   lineHeight: 0.9,
@@ -232,17 +232,17 @@ export default function WholesaleHero() {
 
             {/* Top bar: tag + slide counter + pause/play */}
             <div className="relative z-20 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/90 px-3 py-1.5 text-[11px] font-bold text-[#110F13] shadow-[0_2px_10px_rgba(17,15,19,0.04)] backdrop-blur-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)]/90 px-3 py-1.5 text-[11px] font-bold text-[var(--artman-ink)] shadow-[var(--artman-shadow-soft)] backdrop-blur-xs">
                 <span
                   aria-hidden="true"
                   className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: "#C9AF0F" }}
+                  style={{ backgroundColor: "var(--artman-gold)" }}
                 />
                 {activeShoe.tag}
               </span>
 
               <div className="flex items-center gap-1.5">
-                <span className="artman-tabular rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/80 px-2.5 py-1 text-[11px] font-semibold text-[#4B494E] backdrop-blur-xs">
+                <span className="artman-tabular rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)]/85 px-2.5 py-1 text-[11px] font-semibold text-[var(--artman-ink-muted)] backdrop-blur-xs">
                   {toFaPadded(activeIndex + 1)} /{" "}
                   {toFaPadded(FEATURED_SHOES.length)}
                 </span>
@@ -254,7 +254,7 @@ export default function WholesaleHero() {
                       ? "شروع چرخش خودکار مدل‌ها"
                       : "توقف چرخش خودکار مدل‌ها"
                   }
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/90 text-[#110F13] shadow-[0_2px_10px_rgba(17,15,19,0.04)] backdrop-blur-xs transition-colors hover:border-[#110F13] hover:bg-[#110F13] hover:text-[#C9AF0F] sm:h-10 sm:w-10"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)]/90 text-[var(--artman-ink)] shadow-[var(--artman-shadow-soft)] backdrop-blur-xs transition-colors hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-charcoal)] hover:text-[var(--artman-gold)] sm:h-10 sm:w-10"
                 >
                   {autoPaused ? (
                     <Play className="h-3.5 w-3.5" aria-hidden="true" />
@@ -269,7 +269,7 @@ export default function WholesaleHero() {
             <div className="relative z-10 my-1 flex flex-1 items-center justify-center sm:my-2">
               <ShoeStageReveal
                 transitionKey={activeShoe.id}
-                accentColor="#F5F5F3"
+                accentColor="var(--artman-media-bg)"
                 tiltDeg={swipeDir > 0 ? -2.4 : 2.4}
                 showShadow={true}
                 className="flex w-full items-center justify-center py-1"
@@ -284,7 +284,7 @@ export default function WholesaleHero() {
                     decoding="sync"
                     fetchPriority="high"
                     draggable={false}
-                    className="h-full w-full select-none object-contain object-center mix-blend-multiply"
+                    className="h-full w-full select-none rounded-[16px] object-contain object-center mix-blend-multiply dark:mix-blend-normal"
                   />
                 </div>
               </ShoeStageReveal>
@@ -294,7 +294,7 @@ export default function WholesaleHero() {
                 type="button"
                 onClick={() => handleSelectModel(activeIndex - 1)}
                 aria-label="مدل قبلی"
-                className="absolute top-1/2 right-0 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/90 text-[#110F13] shadow-[0_4px_14px_rgba(17,15,19,0.08)] backdrop-blur-xs transition-[transform,background-color,color,border-color] duration-200 hover:scale-105 hover:border-[#110F13] hover:bg-[#110F13] hover:text-[#C9AF0F] active:scale-95 motion-reduce:transform-none sm:h-11 sm:w-11"
+                className="absolute top-1/2 right-0 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)]/90 text-[var(--artman-ink)] shadow-[var(--artman-shadow-soft)] backdrop-blur-xs transition-[transform,background-color,color,border-color] duration-200 hover:scale-105 hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-charcoal)] hover:text-[var(--artman-gold)] active:scale-95 motion-reduce:transform-none sm:h-11 sm:w-11"
               >
                 <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </button>
@@ -302,14 +302,14 @@ export default function WholesaleHero() {
                 type="button"
                 onClick={() => handleSelectModel(activeIndex + 1)}
                 aria-label="مدل بعدی"
-                className="absolute top-1/2 left-0 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/90 text-[#110F13] shadow-[0_4px_14px_rgba(17,15,19,0.08)] backdrop-blur-xs transition-[transform,background-color,color,border-color] duration-200 hover:scale-105 hover:border-[#110F13] hover:bg-[#110F13] hover:text-[#C9AF0F] active:scale-95 motion-reduce:transform-none sm:h-11 sm:w-11"
+                className="absolute top-1/2 left-0 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)]/90 text-[var(--artman-ink)] shadow-[var(--artman-shadow-soft)] backdrop-blur-xs transition-[transform,background-color,color,border-color] duration-200 hover:scale-105 hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-charcoal)] hover:text-[var(--artman-gold)] active:scale-95 motion-reduce:transform-none sm:h-11 sm:w-11"
               >
                 <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </button>
             </div>
 
             {/* Bottom bar: colorway info + animated indicator dots */}
-            <div className="relative z-20 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E4E3DE]/90 pt-3">
+            <div className="relative z-20 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--artman-border)] pt-3">
               <motion.div
                 key={`meta-${activeShoe.id}`}
                 initial={prefersReduced ? false : { opacity: 0, y: 6 }}
@@ -323,17 +323,17 @@ export default function WholesaleHero() {
               >
                 <span
                   aria-hidden="true"
-                  className="h-7 w-7 shrink-0 rounded-full border border-[#110F13]/15 shadow-inner"
+                  className="h-7 w-7 shrink-0 rounded-full border border-[var(--artman-border)] shadow-inner"
                   style={{ backgroundColor: activeShoe.swatch }}
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[#110F13] sm:text-base">
+                  <p className="truncate text-sm font-bold text-[var(--artman-ink)] sm:text-base">
                     {activeShoe.name}{" "}
-                    <span className="font-medium text-[#4B494E]">
+                    <span className="font-medium text-[var(--artman-ink-muted)]">
                       — {activeShoe.color}
                     </span>
                   </p>
-                  <p className="truncate text-[11px] text-[#4B494E]">
+                  <p className="truncate text-[11px] text-[var(--artman-ink-muted)]">
                     {activeShoe.cartonLabel}
                   </p>
                 </div>
@@ -364,19 +364,19 @@ export default function WholesaleHero() {
                       aria-selected={isActive}
                       aria-label={`نمایش ${shoe.name} ${shoe.color}`}
                       onClick={() => handleSelectModel(idx)}
-                      className="flex h-9 cursor-pointer items-center justify-center rounded-full px-1 transition-colors hover:bg-[#110F13]/5"
+                      className="flex h-9 cursor-pointer items-center justify-center rounded-full px-1 transition-colors hover:bg-[var(--artman-soft)]"
                     >
                       <span
                         className={`relative block h-2 overflow-hidden rounded-full transition-[width,background-color] duration-300 ${
                           isActive
-                            ? "w-8 bg-[#110F13]/20"
-                            : "w-2 bg-[#D0CFC8] hover:bg-[#110F13]/45"
+                            ? "w-8 bg-[var(--artman-ink)]/20"
+                            : "w-2 bg-[var(--artman-sand-strong)] hover:bg-[var(--artman-ink)]/45"
                         }`}
                       >
                         {isActive && (
                           <span
                             key={`dot-${activeIndex}-${cycleSeed}`}
-                            className={`artman-carousel-progress block h-full w-full rounded-full bg-[#C9AF0F] ${
+                            className={`artman-carousel-progress block h-full w-full rounded-full bg-[var(--artman-gold)] ${
                               progressRunning ? "is-running" : ""
                             }`}
                             style={
@@ -399,28 +399,18 @@ export default function WholesaleHero() {
         <div className="relative z-10 order-2 flex min-w-0 flex-col gap-2.5 md:order-1 md:col-span-6 md:gap-4 lg:col-span-5 lg:gap-5">
           {/* Wholesale badge (logo lives in TopBar — avoid duplicate on mobile) */}
           <div className="artman-hero-rise flex flex-wrap items-center gap-2.5">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E3D47E] bg-[#FBF7DF] px-3 py-1 text-xs font-bold text-[#725E00]"
-              style={{
-                backgroundColor: "#FBF7DF",
-                borderColor: "#E3D47E",
-                color: "#725E00",
-              }}
-            >
-              پخش عمدهٔ کفش کارتنی آرتمان شوز
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-3 py-1 text-xs font-bold text-[var(--artman-gold-ink)]">
+              پخش عمدهٔ کفش کارتنی آرتمن شوز
             </span>
           </div>
 
-          <h1
-            className="artman-hero-rise artman-hero-rise-d1 text-2xl leading-[1.55] font-extrabold text-[#110F13] sm:text-3xl lg:text-[2.6rem]"
-            style={{ color: "#110F13" }}
-          >
+          <h1 className="artman-hero-rise artman-hero-rise-d1 text-2xl leading-[1.55] font-extrabold text-[var(--artman-ink)] sm:text-3xl lg:text-[2.6rem]">
             پخش عمدهٔ کفش،{" "}
             <span className="relative inline-block pb-1">
               <span className="relative z-10">روشن و بی‌دردسر</span>
               <span
                 aria-hidden="true"
-                className="artman-underline-draw absolute right-0 -bottom-0.5 left-0 h-2 rounded-full bg-[#C9AF0F]/75 sm:h-2.5"
+                className="artman-underline-draw absolute right-0 -bottom-0.5 left-0 h-2 rounded-full bg-[var(--artman-gold)]/75 sm:h-2.5"
               />
             </span>
           </h1>
@@ -431,11 +421,11 @@ export default function WholesaleHero() {
             className="artman-hero-rise artman-hero-rise-d1 h-[3px] w-20 rounded-full"
             style={{
               background:
-                "linear-gradient(110deg, #C9AF0F 0%, #C9AF0F 62%, #110F13 62%, #110F13 100%)",
+                "linear-gradient(110deg, var(--artman-gold) 0%, var(--artman-gold) 62%, var(--artman-charcoal) 62%, var(--artman-charcoal) 100%)",
             }}
           />
 
-          <p className="artman-hero-rise artman-hero-rise-d2 text-[13px] leading-6 text-[#4B494E] sm:text-base sm:leading-7">
+          <p className="artman-hero-rise artman-hero-rise-d2 text-[13px] leading-6 text-[var(--artman-ink-muted)] sm:text-base sm:leading-7">
             هر مدل در چند رنگ عرضه می‌شود؛ هر کارتن یک رنگ، با سایزبندی متنوع و
             قیمت شفاف است. سفارش را ثبت کنید و ارسال را با کد مرسوله پیگیری
             کنید.
@@ -445,8 +435,7 @@ export default function WholesaleHero() {
             <ArtmanMagnetic strength={0.2} className="w-full sm:w-auto">
               <Link
                 href="/products"
-                className="artman-cta-sweep group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[16px] px-6 py-3 text-sm font-bold shadow-[0_8px_22px_rgba(201,175,15,0.28)] transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[#B7A11A] hover:shadow-[0_12px_28px_rgba(201,175,15,0.38)] active:scale-[0.98] motion-reduce:transform-none sm:min-h-[52px] sm:w-auto sm:text-base"
-                style={{ backgroundColor: "#C9AF0F", color: "#110F13" }}
+                className="artman-cta-sweep group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[16px] bg-[var(--artman-btn-bg)] px-6 py-3 text-sm font-bold text-[var(--artman-btn-fg)] shadow-[var(--artman-shadow-card)] transition-[transform,box-shadow,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[var(--artman-btn-hover)] active:scale-[0.98] motion-reduce:transform-none sm:min-h-[52px] sm:w-auto sm:text-base"
               >
                 <span>مشاهدهٔ رنگ‌ها و کارتن‌ها</span>
                 <ArrowLeft
@@ -458,7 +447,7 @@ export default function WholesaleHero() {
 
             <a
               href="#catalog"
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[16px] border border-[#E4E3DE] bg-[#FFFFFF] px-5 py-3 text-sm font-semibold text-[#110F13] transition-colors hover:border-[#110F13] hover:bg-[#110F13] hover:text-[#FFFFFF] sm:min-h-[52px] sm:w-auto"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-card)] px-5 py-3 text-sm font-semibold text-[var(--artman-ink)] transition-colors hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-charcoal)] hover:text-[var(--artman-primary-ink)] sm:min-h-[52px] sm:w-auto"
             >
               <span>مرور سریع مدل‌ها</span>
               <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -466,42 +455,42 @@ export default function WholesaleHero() {
           </div>
 
           {/* Compact wholesale highlights */}
-          <dl className="artman-hero-rise artman-hero-rise-d4 grid grid-cols-3 gap-2 border-t border-[#E4E3DE] pt-4 sm:gap-3">
-            <div className="min-w-0 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3]/60 p-2.5 transition-colors hover:border-[#C9AF0F] sm:p-3">
-              <dt className="flex items-center gap-1 text-[10px] font-medium text-[#4B494E] sm:text-xs">
+          <dl className="artman-hero-rise artman-hero-rise-d4 grid grid-cols-3 gap-2 border-t border-[var(--artman-border)] pt-4 sm:gap-3">
+            <div className="min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-2.5 transition-colors hover:border-[var(--artman-gold)] sm:p-3">
+              <dt className="flex items-center gap-1 text-[10px] font-medium text-[var(--artman-ink-muted)] sm:text-xs">
                 <Layers
-                  className="h-3.5 w-3.5 shrink-0 text-[#725E00]"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--artman-gold-ink)]"
                   aria-hidden="true"
                 />
                 <span className="truncate">کارتن</span>
               </dt>
-              <dd className="artman-tabular mt-1 text-xs font-bold text-[#110F13] sm:text-sm">
+              <dd className="artman-tabular mt-1 text-xs font-bold text-[var(--artman-ink)] sm:text-sm">
                 ۱۰ و ۱۲ جفتی
               </dd>
             </div>
 
-            <div className="min-w-0 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3]/60 p-2.5 transition-colors hover:border-[#C9AF0F] sm:p-3">
-              <dt className="flex items-center gap-1 text-[10px] font-medium text-[#4B494E] sm:text-xs">
+            <div className="min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-2.5 transition-colors hover:border-[var(--artman-gold)] sm:p-3">
+              <dt className="flex items-center gap-1 text-[10px] font-medium text-[var(--artman-ink-muted)] sm:text-xs">
                 <Truck
-                  className="h-3.5 w-3.5 shrink-0 text-[#725E00]"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--artman-gold-ink)]"
                   aria-hidden="true"
                 />
                 <span className="truncate">پیگیری</span>
               </dt>
-              <dd className="mt-1 text-xs font-bold text-[#110F13] sm:text-sm">
+              <dd className="mt-1 text-xs font-bold text-[var(--artman-ink)] sm:text-sm">
                 با کد مرسوله
               </dd>
             </div>
 
-            <div className="min-w-0 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3]/60 p-2.5 transition-colors hover:border-[#C9AF0F] sm:p-3">
-              <dt className="flex items-center gap-1 text-[10px] font-medium text-[#4B494E] sm:text-xs">
+            <div className="min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-2.5 transition-colors hover:border-[var(--artman-gold)] sm:p-3">
+              <dt className="flex items-center gap-1 text-[10px] font-medium text-[var(--artman-ink-muted)] sm:text-xs">
                 <ShieldCheck
-                  className="h-3.5 w-3.5 shrink-0 text-[#725E00]"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--artman-gold-ink)]"
                   aria-hidden="true"
                 />
                 <span className="truncate">تسویه</span>
               </dt>
-              <dd className="mt-1 text-xs font-bold text-[#110F13] sm:text-sm">
+              <dd className="mt-1 text-xs font-bold text-[var(--artman-ink)] sm:text-sm">
                 خارج از سایت
               </dd>
             </div>

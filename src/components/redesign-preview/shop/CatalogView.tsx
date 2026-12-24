@@ -104,11 +104,11 @@ export function CatalogView({ products, onSelectProduct }: CatalogViewProps) {
             <div className="flex flex-wrap items-center gap-2">
               <ArtmanBadge label="فروش عمده کارتنی" tone="forest" />
               <span className="text-xs text-[var(--artman-ink-muted)]">
-                کارتن‌های تک‌رنگ ۱۰ و ۱۲ جفتی
+                هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی)
               </span>
             </div>
             <h1 className="text-lg font-bold text-[var(--artman-ink)] sm:text-2xl">
-              مدل‌های آمادهٔ سفارش آرتمن
+              مدل‌های آمادهٔ سفارش آرتمن شوز
             </h1>
             <p className="max-w-2xl text-xs leading-6 text-[var(--artman-ink-muted)] sm:text-sm">
               ابتدا مدل را انتخاب کنید، سپس رنگ و تعداد کارتن را مشخص کرده و پیش‌فاکتور را

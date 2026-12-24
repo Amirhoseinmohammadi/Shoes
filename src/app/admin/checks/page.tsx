@@ -139,23 +139,23 @@ export default function AdminChecksPage() {
   if (!isAdmin) return <AccessDenied />;
 
   return (
-    <div dir="rtl" className="min-h-screen bg-gray-50/50 py-8 dark:bg-[#101113]">
+    <div dir="rtl" className="min-h-screen overflow-x-clip bg-[var(--artman-soft)] py-6 text-[var(--artman-ink)] sm:py-8">
       <div className="container mx-auto max-w-5xl px-4">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
               href="/admin"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-700 shadow-sm dark:bg-[#1c1e21] dark:text-gray-200"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] shadow-[var(--artman-shadow-soft)] transition-colors hover:bg-[var(--artman-soft)]"
               aria-label="بازگشت به داشبورد"
             >
               <ArrowRightIcon className="h-5 w-5" />
             </Link>
             <div>
-              <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900 dark:text-white">
-                <DocumentCheckIcon className="h-7 w-7 text-lime-500" />
+              <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--artman-ink)] sm:text-2xl">
+                <DocumentCheckIcon className="h-6 w-6 shrink-0 text-[var(--artman-gold-ink)] sm:h-7 sm:w-7" />
                 صف بررسی چک‌ها
               </h1>
-              <p className="mt-0.5 text-xs text-gray-500 dark:text-[#afb1b8]">
+              <p className="mt-0.5 text-xs text-[var(--artman-ink-muted)]">
                 بررسی مدارک چک و ثبت دلیل رد؛ تأیید مدرک به معنی وصول قطعی چک نیست.
               </p>
             </div>
@@ -163,7 +163,7 @@ export default function AdminChecksPage() {
         </div>
 
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          <div className="ml-2 flex items-center gap-1 text-xs text-gray-500">
+          <div className="ml-2 flex items-center gap-1 text-xs text-[var(--artman-ink-muted)]">
             <FunnelIcon className="h-4 w-4" />
             <span>وضعیت:</span>
           </div>
@@ -172,10 +172,10 @@ export default function AdminChecksPage() {
               key={opt.value}
               type="button"
               onClick={() => setStatusFilter(opt.value)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
+              className={`min-h-[40px] cursor-pointer rounded-[12px] px-3.5 py-2 text-xs font-semibold transition-colors ${
                 statusFilter === opt.value
-                  ? "bg-lime-300 font-bold text-black"
-                  : "border border-gray-200 bg-white text-gray-700 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-gray-300"
+                  ? "bg-[var(--artman-btn-bg)] font-bold text-[var(--artman-btn-fg)]"
+                  : "border border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:border-[var(--artman-gold-border)]"
               }`}
             >
               {opt.label}
@@ -196,64 +196,85 @@ export default function AdminChecksPage() {
             {checks.map((check) => (
               <div
                 key={check.id}
-                className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-[#34363a] dark:bg-[#1c1e21]"
+                className="rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-4 shadow-[var(--artman-shadow-soft)] sm:p-5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 dark:border-[#34363a]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--artman-border)] pb-3">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="font-bold text-gray-900 dark:text-white">
+                    <span className="artman-tabular font-bold text-[var(--artman-ink)]">
                       سفارش #{check.order.id.toLocaleString("fa-IR")}
                     </span>
                     {check.order.trackingCode && (
-                      <span className="rounded bg-gray-100 px-2 py-0.5 font-mono text-xs dark:bg-[#141518] dark:text-[#afb1b8]">
+                      <span
+                        dir="ltr"
+                        className="artman-ltr rounded-[8px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-2 py-0.5 font-mono text-xs text-[var(--artman-ink-muted)]"
+                      >
                         {check.order.trackingCode}
                       </span>
                     )}
-                    <span className="text-xs text-gray-500 dark:text-[#afb1b8]">
+                    <span className="text-xs text-[var(--artman-ink-muted)]">
                       مشتری: {check.order.customerName}
                     </span>
                   </div>
                   <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${
+                    className="rounded-full border px-3 py-1 text-xs font-bold"
+                    style={
                       check.status === "APPROVED"
-                        ? "bg-emerald-100 text-emerald-800 dark:bg-lime-300/15 dark:text-[#c4fa62]"
+                        ? {
+                            backgroundColor:
+                              "var(--artman-status-delivered-bg)",
+                            color: "var(--artman-status-delivered-fg)",
+                            borderColor:
+                              "var(--artman-status-delivered-border)",
+                          }
                         : check.status === "REJECTED"
-                          ? "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
-                          : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                    }`}
+                          ? {
+                              backgroundColor: "var(--artman-status-danger-bg)",
+                              color: "var(--artman-status-danger-fg)",
+                              borderColor:
+                                "var(--artman-status-danger-border)",
+                            }
+                          : {
+                              backgroundColor:
+                                "var(--artman-status-warning-bg)",
+                              color: "var(--artman-status-warning-fg)",
+                              borderColor:
+                                "var(--artman-status-warning-border)",
+                            }
+                    }
                   >
                     {CHECK_STATUS_LABEL[check.status]}
                   </span>
                 </div>
 
-                <div className="mt-3 grid grid-cols-1 gap-3 text-xs text-gray-700 sm:grid-cols-4 dark:text-[#afb1b8]">
+                <div className="mt-3 grid grid-cols-1 gap-3 text-xs text-[var(--artman-ink-muted)] sm:grid-cols-4">
                   <div>
-                    <span className="block text-gray-400">شماره/شناسه چک</span>
-                    <strong className="font-mono text-sm text-gray-900 dark:text-white">
+                    <span className="block text-[var(--artman-ink-muted)]">شماره/شناسه چک</span>
+                    <strong className="artman-tabular font-mono text-sm text-[var(--artman-ink)]">
                       {check.checkNumber}
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-gray-400">مبلغ چک</span>
-                    <strong className="text-sm text-gray-900 dark:text-[#c4fa62]">
+                    <span className="block text-[var(--artman-ink-muted)]">مبلغ چک</span>
+                    <strong className="artman-tabular text-sm text-[var(--artman-gold-ink)]">
                       {check.amount.toLocaleString("fa-IR")} تومان
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-gray-400">سررسید</span>
-                    <strong className="text-gray-900 dark:text-white">
+                    <span className="block text-[var(--artman-ink-muted)]">سررسید</span>
+                    <strong className="artman-tabular text-[var(--artman-ink)]">
                       {new Date(check.dueDate).toLocaleDateString("fa-IR")}
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-gray-400">بانک</span>
-                    <strong className="text-gray-900 dark:text-white">
+                    <span className="block text-[var(--artman-ink-muted)]">بانک</span>
+                    <strong className="text-[var(--artman-ink)]">
                       {check.bankName || "ثبت نشده"}
                     </strong>
                   </div>
                 </div>
 
                 {check.rejectionReason && (
-                  <p className="mt-3 rounded-xl bg-red-50 p-2.5 text-xs text-red-700 dark:bg-red-950/30 dark:text-red-300">
+                  <p className="mt-3 rounded-[12px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] p-2.5 text-xs text-[var(--artman-status-danger-fg)]">
                     دلیل رد فعلی: {check.rejectionReason}
                   </p>
                 )}
@@ -267,13 +288,13 @@ export default function AdminChecksPage() {
                       setReasons((p) => ({ ...p, [check.id]: e.target.value }))
                     }
                     disabled={busyId === check.id}
-                    className="min-w-[200px] flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 dark:border-[#34363a] dark:bg-[#141518] dark:text-white"
+                    className="min-h-[42px] min-w-[200px] flex-1 rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] px-3 py-2 text-xs text-[var(--artman-ink)] placeholder:text-[var(--artman-ink-muted)]/80"
                   />
                   <button
                     type="button"
                     disabled={busyId === check.id}
                     onClick={() => handleReview(check.id, "APPROVE")}
-                    className="inline-flex items-center gap-1 rounded-xl bg-lime-300 px-3.5 py-2 text-xs font-bold text-black disabled:opacity-50"
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-1 rounded-[12px] bg-[var(--artman-btn-bg)] px-3.5 py-2 text-xs font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] disabled:opacity-50"
                   >
                     <CheckCircleIcon className="h-4 w-4" />
                     تأیید مدرک چک
@@ -282,7 +303,7 @@ export default function AdminChecksPage() {
                     type="button"
                     disabled={busyId === check.id}
                     onClick={() => handleReview(check.id, "REJECT")}
-                    className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-bold text-white disabled:opacity-50"
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-1 rounded-[12px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] px-3.5 py-2 text-xs font-bold text-[var(--artman-status-danger-fg)] transition-opacity hover:opacity-90 disabled:opacity-50"
                   >
                     <XCircleIcon className="h-4 w-4" />
                     رد چک
@@ -290,18 +311,18 @@ export default function AdminChecksPage() {
                 </div>
 
                 {check.reviews && check.reviews.length > 0 && (
-                  <div className="mt-3 border-t border-gray-100 pt-3 text-xs dark:border-[#34363a]">
-                    <p className="mb-1.5 font-semibold text-gray-600 dark:text-gray-300">
+                  <div className="mt-3 border-t border-[var(--artman-border)] pt-3 text-xs">
+                    <p className="mb-1.5 font-semibold text-[var(--artman-ink)]">
                       سابقه بررسی‌ها:
                     </p>
-                    <ul className="space-y-1 text-gray-500 dark:text-[#afb1b8]">
+                    <ul className="space-y-1 text-[var(--artman-ink-muted)]">
                       {check.reviews.map((rev) => (
                         <li key={rev.id} className="flex flex-wrap justify-between gap-2">
                           <span>
                             {CHECK_STATUS_LABEL[rev.status]} • {rev.actor}
                             {rev.reason ? ` — ${rev.reason}` : ""}
                           </span>
-                          <span>
+                          <span className="artman-tabular">
                             {new Date(rev.createdAt).toLocaleString("fa-IR")}
                           </span>
                         </li>

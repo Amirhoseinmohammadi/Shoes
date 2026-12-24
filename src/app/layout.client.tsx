@@ -6,6 +6,8 @@ import { MotionConfig } from "framer-motion";
 import { ToastProvider } from "@/contexts/ToastContext";
 import { CartProvider } from "@/contexts/CartContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ArtmanThemeProvider } from "@/contexts/ThemeContext";
+import { type ThemeConfig } from "@/lib/theme-system";
 import PageTransition from "@/components/Common/PageTransition";
 import ThemePaletteApplier from "@/components/ThemePaletteApplier";
 import ArtmanTopBar from "@/components/Header/ArtmanTopBar";
@@ -19,9 +21,13 @@ const FooterSkeleton = () => (
 
 interface RootLayoutClientProps {
   children: ReactNode;
+  initialThemeConfig?: ThemeConfig;
 }
 
-export default function RootLayoutClient({ children }: RootLayoutClientProps) {
+export default function RootLayoutClient({
+  children,
+  initialThemeConfig,
+}: RootLayoutClientProps) {
   const pathname = usePathname();
   const isRedesignPreview = pathname?.startsWith("/redesign-preview") ?? false;
   const isAdminRoute = pathname?.startsWith("/admin") ?? false;
@@ -36,39 +42,41 @@ export default function RootLayoutClient({ children }: RootLayoutClientProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <ToastProvider>
-        <AuthProvider>
-          <CartProvider>
-            <ThemePaletteApplier />
-            <div className="artman-surface flex min-h-screen w-full flex-col bg-[var(--artman-ivory)] text-[var(--artman-ink)]">
-              {showTopBar && <ArtmanTopBar />}
+      <ArtmanThemeProvider initialConfig={initialThemeConfig}>
+        <ToastProvider>
+          <AuthProvider>
+            <CartProvider>
+              <ThemePaletteApplier />
+              <div className="artman-surface flex min-h-screen w-full flex-col bg-[var(--artman-bg)] text-[var(--artman-ink)]">
+                {showTopBar && <ArtmanTopBar />}
 
-              <main
-                id="main-content"
-                className={
-                  showBottomNav
-                    ? "w-full flex-1 pb-20 md:pb-0"
-                    : "w-full flex-1"
-                }
-              >
-                <PageTransition>{children}</PageTransition>
-              </main>
+                <main
+                  id="main-content"
+                  className={
+                    showBottomNav
+                      ? "w-full flex-1 pb-20 md:pb-0"
+                      : "w-full flex-1"
+                  }
+                >
+                  <PageTransition>{children}</PageTransition>
+                </main>
 
-              {showFooter && (
-                <Suspense fallback={<FooterSkeleton />}>
-                  <Footer />
-                </Suspense>
-              )}
+                {showFooter && (
+                  <Suspense fallback={<FooterSkeleton />}>
+                    <Footer />
+                  </Suspense>
+                )}
 
-              {showBottomNav && (
-                <Suspense fallback={null}>
-                  <BottomNavigation />
-                </Suspense>
-              )}
-            </div>
-          </CartProvider>
-        </AuthProvider>
-      </ToastProvider>
+                {showBottomNav && (
+                  <Suspense fallback={null}>
+                    <BottomNavigation />
+                  </Suspense>
+                )}
+              </div>
+            </CartProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </ArtmanThemeProvider>
     </MotionConfig>
   );
 }

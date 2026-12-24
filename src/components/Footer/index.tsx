@@ -130,7 +130,7 @@ const Footer = () => {
         </div>
 
         <div className="flex flex-col items-start justify-between gap-2 border-t border-[var(--artman-border)] pt-5 text-xs text-[var(--artman-ink-muted)] sm:flex-row sm:items-center">
-          <p>© ۱۴۰۵ آرتمان شوز — همهٔ حقوق محفوظ است.</p>
+          <p>© ۱۴۰۵ آرتمن شوز — همهٔ حقوق محفوظ است.</p>
           <p className="font-medium text-[var(--artman-gold-ink)]">
             تسویه نقدی و چکی خارج از سایت انجام می‌شود.
           </p>

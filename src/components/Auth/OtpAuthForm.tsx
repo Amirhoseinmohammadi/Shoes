@@ -306,7 +306,7 @@ export default function OtpAuthForm({
       <div
         role="tablist"
         aria-label="انتخاب روش تأیید"
-        className="grid grid-cols-2 gap-1.5 rounded-xl border border-gray-200 bg-gray-100 p-1 dark:border-[#34363a] dark:bg-[#141518]"
+        className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-1"
       >
         <button
           type="button"
@@ -316,13 +316,13 @@ export default function OtpAuthForm({
           onClick={() => handleChannelChange("PHONE")}
           className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition ${
             channel === "PHONE"
-              ? "bg-white text-gray-900 shadow-sm dark:bg-[#c4fa62] dark:text-[#111111]"
-              : "text-gray-600 hover:text-gray-900 dark:text-[#afb1b8] dark:hover:text-white"
+              ? "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] shadow-sm"
+              : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
           } disabled:opacity-50`}
         >
           <span>شماره موبایل</span>
           {!smsEnabled && (
-            <span className="rounded bg-amber-100 px-1 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+            <span className="rounded bg-[var(--artman-status-warning-bg)] px-1 py-0.5 text-[10px] font-medium text-[var(--artman-status-warning-fg)]">
               غیرفعال
             </span>
           )}
@@ -335,13 +335,13 @@ export default function OtpAuthForm({
           onClick={() => handleChannelChange("EMAIL")}
           className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition ${
             channel === "EMAIL"
-              ? "bg-white text-gray-900 shadow-sm dark:bg-[#c4fa62] dark:text-[#111111]"
-              : "text-gray-600 hover:text-gray-900 dark:text-[#afb1b8] dark:hover:text-white"
+              ? "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] shadow-sm"
+              : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
           } disabled:opacity-50`}
         >
           <span>ایمیل</span>
           {!emailEnabled && (
-            <span className="rounded bg-amber-100 px-1 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+            <span className="rounded bg-[var(--artman-status-warning-bg)] px-1 py-0.5 text-[10px] font-medium text-[var(--artman-status-warning-fg)]">
               غیرفعال
             </span>
           )}
@@ -349,7 +349,7 @@ export default function OtpAuthForm({
       </div>
 
       {!activeChannelEnabled && (
-        <div className="rounded-xl border border-amber-300/70 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200">
+        <div className="rounded-xl border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] p-3 text-xs leading-relaxed text-[var(--artman-status-warning-fg)]">
           {channel === "PHONE"
             ? "ارسال پیامک در این محیط هنوز فعال نشده است."
             : "ارسال ایمیل در این محیط هنوز فعال نشده است."}
@@ -361,7 +361,7 @@ export default function OtpAuthForm({
           <div>
             <label
               htmlFor={identifierInputId}
-              className="mb-1.5 block text-xs font-bold text-gray-800 dark:text-[#fafafa]"
+              className="mb-1.5 block text-xs font-bold text-[var(--artman-ink)]"
             >
               {channel === "PHONE" ? "شماره موبایل" : "نشانی ایمیل"}
             </label>
@@ -382,10 +382,10 @@ export default function OtpAuthForm({
               placeholder={
                 channel === "PHONE" ? "09123456789" : "you@example.com"
               }
-              className="box-border min-h-11 w-full min-w-0 rounded-[14px] border border-[#E4E3DE] bg-white px-3.5 py-2.5 text-right text-sm text-[#110F13] outline-none placeholder:text-[#4B494E]/60 focus:border-[#110F13] focus:ring-2 focus:ring-[#C9AF0F]/35 disabled:opacity-50"
+              className="box-border min-h-11 w-full min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-card)] px-3.5 py-2.5 text-right text-sm text-[var(--artman-ink)] outline-none placeholder:text-[var(--artman-ink-muted)]/60 focus:border-[var(--artman-charcoal)] focus:ring-2 focus:ring-[var(--artman-gold)]/35 disabled:opacity-50"
             />
             {channel === "PHONE" && (
-              <p className="mt-1 text-[11px] text-gray-500 dark:text-[#afb1b8]">
+              <p className="mt-1 text-[11px] text-[var(--artman-ink-muted)]">
                 می‌توانید با ۰۹، +۹۸ یا ارقام فارسی وارد کنید.
               </p>
             )}
@@ -395,14 +395,14 @@ export default function OtpAuthForm({
             <div
               id={errorId}
               role="alert"
-              className="space-y-2 rounded-xl border border-red-300 bg-red-50 p-3 text-xs leading-relaxed text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200"
+              className="space-y-2 rounded-xl border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] p-3 text-xs leading-relaxed text-[var(--artman-status-danger-fg)]"
             >
               <p>{error}</p>
               {conflictTriggered && onConflict && (
                 <button
                   type="button"
                   onClick={() => onConflict(channel, normalizedForConflict)}
-                  className="inline-flex min-h-9 items-center rounded-lg border border-red-400/60 bg-white px-3 py-1.5 text-xs font-bold text-red-800 transition hover:bg-red-100 dark:border-red-400/40 dark:bg-[#1c1e21] dark:text-red-100 dark:hover:bg-red-500/20"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-[var(--artman-status-danger-border)] bg-[var(--artman-card)] px-3 py-1.5 text-xs font-bold text-[var(--artman-status-danger-fg)] transition hover:bg-[var(--artman-soft)]"
                 >
                   ثبت درخواست بررسی و بازیابی حساب
                 </button>
@@ -413,11 +413,11 @@ export default function OtpAuthForm({
           <button
             type="submit"
             disabled={loading || !activeChannelEnabled}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[16px] bg-[#C9AF0F] px-4 py-2.5 text-sm font-bold text-[#110F13] shadow-[0_6px_18px_rgba(201,175,15,0.28)] transition hover:bg-[#A68E0C] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[16px] bg-[var(--artman-btn-bg)] px-4 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] shadow-[var(--artman-shadow-soft)] transition hover:bg-[var(--artman-btn-hover)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {loading ? (
               <>
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#111111] border-t-transparent" />
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--artman-btn-fg)] border-t-transparent" />
                 در حال ارسال کد...
               </>
             ) : (
@@ -428,14 +428,14 @@ export default function OtpAuthForm({
         </form>
       ) : (
         <form onSubmit={handleVerifySubmit} noValidate className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs dark:border-[#34363a] dark:bg-[#141518]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs">
             <div className="min-w-0">
-              <p className="text-gray-500 dark:text-[#afb1b8]">
+              <p className="text-[var(--artman-ink-muted)]">
                 کد ۶ رقمی ارسال شد به:
               </p>
               <p
                 dir="ltr"
-                className="mt-0.5 truncate text-right font-mono text-sm font-bold text-gray-900 dark:text-[#fafafa]"
+                className="mt-0.5 truncate text-right font-mono text-sm font-bold text-[var(--artman-ink)]"
               >
                 {maskedIdentifier || identifier}
               </p>
@@ -450,14 +450,14 @@ export default function OtpAuthForm({
                 setInfoMessage("");
                 setRemainingAttempts(null);
               }}
-              className="shrink-0 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-gray-800 transition hover:bg-gray-100 disabled:opacity-50 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-[#fafafa] dark:hover:border-[#c4fa62]"
+              className="shrink-0 rounded-lg border border-[var(--artman-border)] bg-[var(--artman-card)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--artman-ink)] transition hover:border-[var(--artman-gold)] hover:bg-[var(--artman-soft)] disabled:opacity-50"
             >
               ویرایش
             </button>
           </div>
 
           {infoMessage && (
-            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-[#c4fa62]/30 dark:bg-[#c4fa62]/10 dark:text-[#c4fa62]">
+            <p className="rounded-xl border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] px-3 py-2 text-xs text-[var(--artman-status-delivered-fg)]">
               {infoMessage}
             </p>
           )}
@@ -465,7 +465,7 @@ export default function OtpAuthForm({
           <div>
             <label
               htmlFor={codeInputId}
-              className="mb-1.5 block text-xs font-bold text-gray-800 dark:text-[#fafafa]"
+              className="mb-1.5 block text-xs font-bold text-[var(--artman-ink)]"
             >
               کد تأیید ۶ رقمی
             </label>
@@ -488,7 +488,7 @@ export default function OtpAuthForm({
                 if (error) setError("");
               }}
               placeholder="------"
-              className="box-border min-h-12 w-full min-w-0 rounded-[14px] border border-[#E4E3DE] bg-white px-4 py-2.5 text-center font-mono text-xl font-bold tracking-[0.4em] text-[#110F13] outline-none placeholder:tracking-normal placeholder:text-[#4B494E]/60 focus:border-[#110F13] focus:ring-2 focus:ring-[#C9AF0F]/35 disabled:opacity-50"
+              className="box-border min-h-12 w-full min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-card)] px-4 py-2.5 text-center font-mono text-xl font-bold tracking-[0.4em] text-[var(--artman-ink)] outline-none placeholder:tracking-normal placeholder:text-[var(--artman-ink-muted)]/60 focus:border-[var(--artman-charcoal)] focus:ring-2 focus:ring-[var(--artman-gold)]/35 disabled:opacity-50"
             />
           </div>
 
@@ -496,7 +496,7 @@ export default function OtpAuthForm({
             <div
               id={errorId}
               role="alert"
-              className="space-y-2 rounded-xl border border-red-300 bg-red-50 p-3 text-xs leading-relaxed text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200"
+              className="space-y-2 rounded-xl border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] p-3 text-xs leading-relaxed text-[var(--artman-status-danger-fg)]"
             >
               <p>
                 {error}
@@ -511,7 +511,7 @@ export default function OtpAuthForm({
                 <button
                   type="button"
                   onClick={() => onConflict(channel, normalizedForConflict)}
-                  className="inline-flex min-h-9 items-center rounded-lg border border-red-400/60 bg-white px-3 py-1.5 text-xs font-bold text-red-800 transition hover:bg-red-100 dark:border-red-400/40 dark:bg-[#1c1e21] dark:text-red-100 dark:hover:bg-red-500/20"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-[var(--artman-status-danger-border)] bg-[var(--artman-card)] px-3 py-1.5 text-xs font-bold text-[var(--artman-status-danger-fg)] transition hover:bg-[var(--artman-soft)]"
                 >
                   ثبت درخواست بررسی و بازیابی حساب
                 </button>
@@ -522,11 +522,11 @@ export default function OtpAuthForm({
           <button
             type="submit"
             disabled={loading || code.length !== 6}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[16px] bg-[#C9AF0F] px-4 py-2.5 text-sm font-bold text-[#110F13] shadow-[0_6px_18px_rgba(201,175,15,0.28)] transition hover:bg-[#A68E0C] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[16px] bg-[var(--artman-btn-bg)] px-4 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] shadow-[var(--artman-shadow-soft)] transition hover:bg-[var(--artman-btn-hover)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {loading ? (
               <>
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#111111] border-t-transparent" />
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--artman-btn-fg)] border-t-transparent" />
                 در حال بررسی کد...
               </>
             ) : purpose === "LINK" ? (
@@ -537,14 +537,14 @@ export default function OtpAuthForm({
           </button>
 
           <div className="flex items-center justify-between pt-1 text-xs">
-            <span className="text-gray-500 dark:text-[#afb1b8]">
+            <span className="text-[var(--artman-ink-muted)]">
               کد را دریافت نکردید؟
             </span>
             <button
               type="button"
               disabled={loading || resendTimer > 0}
               onClick={() => void requestOtp(true)}
-              className="font-bold text-[#725E00] transition hover:underline disabled:cursor-not-allowed disabled:text-[#4B494E]/50 disabled:no-underline"
+              className="font-bold text-[var(--artman-gold-ink)] transition hover:underline disabled:cursor-not-allowed disabled:text-[var(--artman-ink-muted)]/50 disabled:no-underline"
             >
               {resendTimer > 0
                 ? `ارسال مجدد تا ${formatCountdown(resendTimer)}`

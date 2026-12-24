@@ -27,7 +27,7 @@ export default function RedesignPreviewHubPage() {
       <section className="grid grid-cols-1 items-center gap-6 rounded-[22px] border border-[var(--artman-sand-strong)]/70 bg-[var(--artman-sand-soft)] p-5 sm:p-8 lg:grid-cols-12 lg:gap-10">
         <div className="flex flex-col gap-4 lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2">
-            <ArtmanBadge tone="forest" label="زبان بصری بازطراحی آرتمان شوز" />
+            <ArtmanBadge tone="forest" label="زبان بصری بازطراحی آرتمن شوز" />
             <ArtmanBadge tone="sand" label="چیدمان راست‌به‌چپ" />
           </div>
           <h1 className="text-2xl font-bold leading-snug text-[var(--artman-ink)] sm:text-4xl">

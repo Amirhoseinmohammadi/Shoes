@@ -90,7 +90,7 @@ export async function generateMetadata({
     return {
       title: "جزئیات محصول عمده",
       description:
-        "خرید عمده و کارتنی کفش از آرتمان شوز؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی) و تسویهٔ نقدی یا چکی خارج از سایت.",
+        "خرید عمده و کارتنی کفش از آرتمن شوز؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی) و تسویهٔ نقدی یا چکی خارج از سایت.",
       alternates: {
         canonical: `/products/${id}`,
       },
@@ -117,7 +117,7 @@ export async function generateMetadata({
       type: "website",
       locale: "fa_IR",
       url: `${SITE_URL}/products/${product.id}`,
-      siteName: "آرتمان شوز",
+      siteName: "آرتمن شوز",
       title,
       description,
       images: [

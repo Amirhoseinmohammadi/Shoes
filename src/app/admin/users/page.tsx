@@ -86,20 +86,20 @@ function getMigrationBadge(status: UserItem["migrationStatus"]) {
     return {
       label: "قدیمی (منتظر اتصال)",
       className:
-        "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+        "border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] text-[var(--artman-status-warning-fg)]",
     };
   }
   if (status === "MIGRATED") {
     return {
       label: "مهاجرت‌کرده",
       className:
-        "bg-cyan-100 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300",
+        "border border-[var(--artman-status-confirmed-border)] bg-[var(--artman-status-confirmed-bg)] text-[var(--artman-status-confirmed-fg)]",
     };
   }
   return {
     label: "حساب وب",
     className:
-      "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-200",
+      "border border-[var(--artman-status-processing-border)] bg-[var(--artman-status-processing-bg)] text-[var(--artman-status-processing-fg)]",
   };
 }
 
@@ -303,7 +303,7 @@ export default function AdminUsersPage() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen overflow-x-hidden bg-gray-50/50 py-8 dark:bg-[#101113]"
+      className="min-h-screen overflow-x-hidden bg-[var(--artman-soft)] py-6 text-[var(--artman-ink)] sm:py-8"
     >
       <div className="container mx-auto max-w-6xl px-4">
         {/* Header */}
@@ -311,20 +311,20 @@ export default function AdminUsersPage() {
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/admin"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-gray-700 shadow-sm dark:bg-[#1c1e21] dark:text-gray-200"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] shadow-[var(--artman-shadow-soft)] hover:border-[var(--artman-gold-border)]"
               aria-label="بازگشت به داشبورد"
             >
               <ArrowRightIcon className="h-5 w-5" />
             </Link>
             <div className="min-w-0">
-              <h1 className="flex flex-wrap items-center gap-2 text-xl font-bold text-gray-900 break-words sm:text-2xl dark:text-white">
-                <UserGroupIcon className="h-7 w-7 shrink-0 text-lime-500 dark:text-[#c4fa62]" />
+              <h1 className="flex flex-wrap items-center gap-2 text-xl font-bold text-[var(--artman-ink)] break-words sm:text-2xl">
+                <UserGroupIcon className="h-7 w-7 shrink-0 text-[var(--artman-gold-ink)]" />
                 <span>
                   مشتریان، مهاجرت و اعتبار (
                   {users.length.toLocaleString("fa-IR")})
                 </span>
               </h1>
-              <p className="mt-0.5 text-xs text-gray-500 break-words dark:text-[#afb1b8]">
+              <p className="mt-0.5 text-xs text-[var(--artman-ink-muted)] break-words">
                 وضعیت راه‌های تماس تأییدشده، مهاجرت حساب‌های قدیمی و تأیید تجاری
                 خرید اعتباری
               </p>
@@ -333,7 +333,7 @@ export default function AdminUsersPage() {
 
           <Link
             href="/admin/recovery"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100 sm:w-auto dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] px-4 py-2.5 text-xs font-bold text-[var(--artman-status-warning-fg)] transition-opacity hover:opacity-90 sm:w-auto"
           >
             <KeyIcon className="h-4 w-4 shrink-0" />
             <span>درخواست‌های بازیابی و تعارض حساب</span>
@@ -341,7 +341,7 @@ export default function AdminUsersPage() {
         </div>
 
         {/* Search + Migration Status Filter */}
-        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4 dark:border-[#34363a] dark:bg-[#1c1e21]">
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[var(--artman-border)] bg-[var(--artman-card)] p-3.5 shadow-[var(--artman-shadow-soft)] sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div
             className="flex flex-wrap gap-2"
             role="tablist"
@@ -358,8 +358,8 @@ export default function AdminUsersPage() {
                   onClick={() => setMigrationFilter(tab.value)}
                   className={`rounded-xl px-3 py-2 text-xs font-bold transition ${
                     active
-                      ? "bg-[#c4fa62] text-black"
-                      : "border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 dark:border-[#34363a] dark:bg-[#101113] dark:text-gray-200 dark:hover:bg-[#181a1d]"
+                      ? "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                      : "border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] hover:border-[var(--artman-gold-border)]"
                   }`}
                 >
                   {tab.label}
@@ -386,13 +386,13 @@ export default function AdminUsersPage() {
                   placeholder="جستجوی نام، موبایل، ایمیل یا نام کاربری..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 py-2.5 pr-10 pl-4 text-xs text-gray-800 dark:border-[#34363a] dark:bg-[#101113] dark:text-gray-100"
+                  className="w-full min-w-0 rounded-xl border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] py-2.5 pr-10 pl-4 text-xs text-[var(--artman-ink)]"
                 />
-                <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[var(--artman-ink-muted)]" />
               </div>
               <button
                 type="submit"
-                className="shrink-0 rounded-xl bg-[#c4fa62] px-4 py-2.5 text-xs font-bold text-black transition hover:brightness-95"
+                className="shrink-0 rounded-xl min-h-[42px] bg-[var(--artman-btn-bg)] px-4 py-2 text-xs font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
               >
                 جستجو
               </button>
@@ -401,8 +401,8 @@ export default function AdminUsersPage() {
         </div>
 
         {/* Credit Tier Rules (A05) — separate from Auto Loyalty Rules */}
-        <section className="mb-6 min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-[#34363a] dark:bg-[#1c1e21]">
-          <h2 className="mb-3 text-sm font-bold text-gray-900 dark:text-white">
+        <section className="mb-6 min-w-0 rounded-2xl border border-[var(--artman-border)] bg-[var(--artman-card)] p-4 shadow-[var(--artman-shadow-soft)] sm:p-5">
+          <h2 className="mb-3 text-sm font-bold text-[var(--artman-ink)]">
             قواعد سقف اعتبار بر پایهٔ خرید موفق (اختیاری / با تصمیم مدیر)
           </h2>
           <form
@@ -416,7 +416,7 @@ export default function AdminUsersPage() {
               value={newMinOrders}
               onChange={(e) => setNewMinOrders(e.target.value)}
               placeholder="حداقل خرید موفق"
-              className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs dark:border-[#34363a] dark:bg-[#101113] dark:text-white"
+              className="min-w-0 rounded-xl border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] px-3 py-2 text-xs text-[var(--artman-ink)]"
             />
             <input
               type="number"
@@ -425,7 +425,7 @@ export default function AdminUsersPage() {
               value={newRuleLimit}
               onChange={(e) => setNewRuleLimit(e.target.value)}
               placeholder="سقف اعتبار (تومان)"
-              className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs dark:border-[#34363a] dark:bg-[#101113] dark:text-white"
+              className="min-w-0 rounded-xl border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] px-3 py-2 text-xs text-[var(--artman-ink)]"
             />
             <input
               type="text"
@@ -433,11 +433,11 @@ export default function AdminUsersPage() {
               value={newRuleLabel}
               onChange={(e) => setNewRuleLabel(e.target.value)}
               placeholder="عنوان قاعده (مثلاً سطح نقره‌ای)"
-              className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs dark:border-[#34363a] dark:bg-[#101113] dark:text-white"
+              className="min-w-0 rounded-xl border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] px-3 py-2 text-xs text-[var(--artman-ink)]"
             />
             <button
               type="submit"
-              className="rounded-xl bg-[#c4fa62] px-4 py-2 text-xs font-bold text-black transition hover:brightness-95"
+              className="rounded-xl min-h-[42px] bg-[var(--artman-btn-bg)] px-4 py-2 text-xs font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
             >
               ذخیره قاعده
             </button>
@@ -448,7 +448,7 @@ export default function AdminUsersPage() {
               {rules.map((r) => (
                 <div
                   key={r.id}
-                  className="flex min-w-0 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs break-words dark:border-[#34363a] dark:bg-[#101113] dark:text-gray-200"
+                  className="flex min-w-0 items-center gap-2 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3 py-1.5 text-xs break-words text-[var(--artman-ink)]"
                 >
                   <span className="break-words">
                     {r.label ? `${r.label}: ` : ""}حداقل{" "}
@@ -458,7 +458,7 @@ export default function AdminUsersPage() {
                   <button
                     type="button"
                     onClick={() => handleDeleteRule(r.id)}
-                    className="shrink-0 text-red-500 hover:text-red-400"
+                    className="shrink-0 text-[var(--artman-status-danger-fg)] hover:opacity-80"
                     aria-label="حذف قاعده اعتبار"
                   >
                     ✕
@@ -511,7 +511,7 @@ export default function AdminUsersPage() {
               return (
                 <article
                   key={u.id}
-                  className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-[#34363a] dark:bg-[#1c1e21]"
+                  className="min-w-0 rounded-2xl border border-[var(--artman-border)] bg-[var(--artman-card)] p-4 shadow-[var(--artman-shadow-soft)] sm:p-5"
                 >
                   {/* Top identity row */}
                   <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -519,11 +519,11 @@ export default function AdminUsersPage() {
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           dir="ltr"
-                          className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-[11px] font-bold text-gray-800 dark:bg-[#101113] dark:text-[#c4fa62]"
+                          className="rounded-md border border-[var(--artman-border)] bg-[var(--artman-soft)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--artman-gold-ink)]"
                         >
                           #{u.id}
                         </span>
-                        <h3 className="truncate font-bold text-gray-900 dark:text-white">
+                        <h3 className="truncate font-bold text-[var(--artman-ink)]">
                           {fullName}
                         </h3>
                       </div>
@@ -532,8 +532,8 @@ export default function AdminUsersPage() {
                         <span
                           className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
                             u.role === "ADMIN"
-                              ? "bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-200"
-                              : "bg-gray-100 text-gray-700 dark:bg-[#101113] dark:text-gray-300"
+                              ? "border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] text-[var(--artman-gold-ink)]"
+                              : "border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink-muted)]"
                           }`}
                         >
                           {u.role === "ADMIN" ? "مدیر" : "مشتری"}
@@ -545,7 +545,7 @@ export default function AdminUsersPage() {
                         </span>
                       </div>
 
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--artman-ink-muted)]">
                         {u.username && (
                           <span
                             className="flex items-center gap-1 break-all"
@@ -557,7 +557,7 @@ export default function AdminUsersPage() {
                         )}
                         {u.telegramId && (
                           <span
-                            className="text-[10px] text-gray-400 break-all"
+                            className="text-[10px] text-[var(--artman-ink-muted)] break-all"
                           >
                             شناسه قدیمی: {u.telegramId}
                           </span>
@@ -580,8 +580,8 @@ export default function AdminUsersPage() {
                   </div>
 
                   {/* Verified login contacts vs unverified profile phone */}
-                  <div className="mb-3 space-y-1.5 rounded-xl border border-gray-200 bg-gray-50/70 p-3 text-xs dark:border-[#34363a] dark:bg-[#101113]">
-                    <div className="text-[11px] font-bold text-gray-700 dark:text-gray-200">
+                  <div className="mb-3 space-y-1.5 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs">
+                    <div className="text-[11px] font-bold text-[var(--artman-ink)]">
                       راه‌های تماس و ورود (کد یک‌بارمصرف)
                     </div>
 
@@ -591,12 +591,12 @@ export default function AdminUsersPage() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span
                               dir="ltr"
-                              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-gray-900 break-all dark:text-white"
+                              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--artman-ink)] break-all"
                             >
-                              <PhoneIcon className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                              <PhoneIcon className="h-3.5 w-3.5 shrink-0 text-[var(--artman-status-delivered-fg)]" />
                               {verifiedPhone}
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--artman-status-delivered-fg)]">
                               <CheckBadgeIcon className="h-3.5 w-3.5 shrink-0" />
                               موبایل تأییدشده
                             </span>
@@ -606,12 +606,12 @@ export default function AdminUsersPage() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span
                               dir="ltr"
-                              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-gray-900 break-all dark:text-white"
+                              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--artman-ink)] break-all"
                             >
-                              <EnvelopeIcon className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                              <EnvelopeIcon className="h-3.5 w-3.5 shrink-0 text-[var(--artman-status-delivered-fg)]" />
                               {verifiedEmail}
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--artman-status-delivered-fg)]">
                               <CheckBadgeIcon className="h-3.5 w-3.5 shrink-0" />
                               ایمیل تأییدشده
                             </span>
@@ -619,22 +619,22 @@ export default function AdminUsersPage() {
                         )}
                       </div>
                     ) : (
-                      <div className="flex items-center gap-1.5 rounded-lg border border-amber-300/70 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+                      <div className="flex items-center gap-1.5 rounded-lg border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--artman-status-warning-fg)]">
                         <ExclamationTriangleIcon className="h-4 w-4 shrink-0" />
                         <span>فاقد راه تماس تأییدشده</span>
                       </div>
                     )}
 
                     {showUnverifiedProfilePhone && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-1.5 text-[11px] text-gray-600 dark:border-[#34363a] dark:text-[#afb1b8]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--artman-border)] pt-1.5 text-[11px] text-[var(--artman-ink-muted)]">
                         <span
                           dir="ltr"
                           className="inline-flex items-center gap-1 font-mono"
                         >
-                          <PhoneIcon className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                          <PhoneIcon className="h-3.5 w-3.5 shrink-0 text-[var(--artman-ink-muted)]" />
                           {u.phone}
                         </span>
-                        <span className="rounded-md bg-gray-200/80 px-2 py-0.5 text-[10px] font-medium text-gray-700 dark:bg-[#34363a] dark:text-gray-300">
+                        <span className="rounded-md bg-[var(--artman-sand)] px-2 py-0.5 text-[10px] font-medium text-[var(--artman-ink-muted)]">
                           تلفن پروفایل (تأییدنشده)
                         </span>
                       </div>
@@ -642,16 +642,16 @@ export default function AdminUsersPage() {
                   </div>
 
                   {/* Commercial Credit Verification (distinct from OTP contact verification) */}
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50/70 p-3 dark:border-[#34363a] dark:bg-[#101113]">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3">
                     <div className="min-w-0 flex-1">
-                      <span className="block text-[11px] font-bold text-gray-700 dark:text-gray-200">
+                      <span className="block text-[11px] font-bold text-[var(--artman-ink)]">
                         تأیید تجاری خرید اعتباری
                       </span>
                       <span
                         className={`mt-1 inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-bold ${
                           u.isVerified
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-[#c4fa62]/15 dark:text-[#c4fa62]"
-                            : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+                            ? "border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]"
+                            : "border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] text-[var(--artman-status-warning-fg)]"
                         }`}
                       >
                         {u.isVerified ? (
@@ -674,8 +674,8 @@ export default function AdminUsersPage() {
                       onClick={() => handleToggleVerify(u)}
                       className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-2 text-[11px] font-bold transition disabled:opacity-50 ${
                         u.isVerified
-                          ? "border border-gray-300 bg-gray-100 text-gray-700 hover:bg-gray-200 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-gray-200"
-                          : "bg-[#c4fa62] text-black hover:brightness-95"
+                          ? "border border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:bg-[var(--artman-sand)]"
+                          : "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:brightness-95"
                       }`}
                     >
                       <ShieldCheckIcon className="h-4 w-4 shrink-0" />
@@ -688,47 +688,47 @@ export default function AdminUsersPage() {
                   </div>
 
                   {/* Key metrics: successful orders, loyalty points, credit limit, available credit */}
-                  <div className="grid grid-cols-2 gap-2 rounded-xl border border-gray-100 bg-gray-50 p-3 text-xs sm:grid-cols-4 dark:border-[#34363a] dark:bg-[#101113]">
+                  <div className="grid grid-cols-2 gap-2 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs sm:grid-cols-4">
                     <div className="min-w-0">
-                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <span className="block text-[11px] text-[var(--artman-ink-muted)]">
                         تعداد سفارش موفق
                       </span>
-                      <strong className="mt-0.5 block text-gray-900 dark:text-white">
+                      <strong className="mt-0.5 block text-[var(--artman-ink)]">
                         <ShoppingBagIcon className="ml-1 inline h-3.5 w-3.5" />
                         {u.successfulOrdersCount.toLocaleString("fa-IR")} سفارش
                       </strong>
                       {typeof u._count?.orders === "number" && (
-                        <span className="block text-[10px] text-gray-500 dark:text-[#afb1b8]">
+                        <span className="block text-[10px] text-[var(--artman-ink-muted)]">
                           کل سفارش‌ها:{" "}
                           {u._count.orders.toLocaleString("fa-IR")}
                         </span>
                       )}
                     </div>
                     <div className="min-w-0">
-                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <span className="block text-[11px] text-[var(--artman-ink-muted)]">
                         امتیاز وفاداری
                       </span>
-                      <strong className="mt-0.5 block break-words text-amber-700 dark:text-[#c4fa62]">
+                      <strong className="mt-0.5 block break-words text-[var(--artman-gold-ink)]">
                         {(u.loyaltyPoints ?? 0).toLocaleString("fa-IR")} امتیاز
                       </strong>
                     </div>
                     <div className="min-w-0">
-                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <span className="block text-[11px] text-[var(--artman-ink-muted)]">
                         سقف اعتبار
                       </span>
-                      <strong className="mt-0.5 block break-words text-gray-900 dark:text-white">
+                      <strong className="mt-0.5 block break-words text-[var(--artman-ink)]">
                         {u.creditLimit.toLocaleString("fa-IR")} تومان
                       </strong>
                     </div>
                     <div className="min-w-0">
-                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <span className="block text-[11px] text-[var(--artman-ink-muted)]">
                         ماندهٔ اعتبار قابل مصرف
                       </span>
-                      <strong className="mt-0.5 block break-words text-emerald-700 dark:text-[#c4fa62]">
+                      <strong className="mt-0.5 block break-words text-[var(--artman-status-delivered-fg)]">
                         {available.toLocaleString("fa-IR")} تومان
                       </strong>
                       {u.creditUsed > 0 && (
-                        <span className="block text-[10px] text-gray-500 dark:text-[#afb1b8]">
+                        <span className="block text-[10px] text-[var(--artman-ink-muted)]">
                           رزروشده/مصرف‌شده:{" "}
                           {u.creditUsed.toLocaleString("fa-IR")} ت
                         </span>
@@ -750,7 +750,7 @@ export default function AdminUsersPage() {
                         }))
                       }
                       placeholder="سقف جدید (تومان)"
-                      className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs dark:border-[#34363a] dark:bg-[#101113] dark:text-white"
+                      className="min-w-0 rounded-xl border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] px-3 py-2 text-xs text-[var(--artman-ink)]"
                     />
                     <input
                       type="text"
@@ -763,32 +763,32 @@ export default function AdminUsersPage() {
                         }))
                       }
                       placeholder="دلیل تغییر دستی (الزامی)"
-                      className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs dark:border-[#34363a] dark:bg-[#101113] dark:text-white"
+                      className="min-w-0 rounded-xl border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] px-3 py-2 text-xs text-[var(--artman-ink)]"
                     />
                     <button
                       type="button"
                       disabled={busyUserId === u.id}
                       onClick={() => handleSaveCreditLimit(u)}
-                      className="rounded-xl bg-[#c4fa62] px-3 py-2 text-xs font-bold text-black transition hover:brightness-95 disabled:opacity-50"
+                      className="rounded-xl min-h-[40px] bg-[var(--artman-btn-bg)] px-3 py-2 text-xs font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] disabled:opacity-50"
                     >
                       ثبت سقف اعتبار
                     </button>
                   </div>
 
                   {/* Issued & Used Loyalty Coupons */}
-                  <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3 dark:border-[#34363a] dark:bg-[#101113]">
+                  <div className="mt-3 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <h4 className="flex items-center gap-1.5 text-xs font-bold text-gray-800 dark:text-gray-200">
-                        <TagIcon className="h-4 w-4 shrink-0 text-lime-600 dark:text-[#c4fa62]" />
+                      <h4 className="flex items-center gap-1.5 text-xs font-bold text-[var(--artman-ink)]">
+                        <TagIcon className="h-4 w-4 shrink-0 text-[var(--artman-gold-ink)]" />
                         <span>کدهای صادرشده و مصرف‌شده</span>
                       </h4>
-                      <span className="text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <span className="text-[11px] text-[var(--artman-ink-muted)]">
                         {coupons.length.toLocaleString("fa-IR")} کد
                       </span>
                     </div>
 
                     {coupons.length === 0 ? (
-                      <p className="text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <p className="text-[11px] text-[var(--artman-ink-muted)]">
                         هنوز کد تخفیفی برای این مشتری صادر نشده است.
                       </p>
                     ) : (
@@ -796,28 +796,28 @@ export default function AdminUsersPage() {
                         {coupons.map((c) => (
                           <li
                             key={c.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-[11px] dark:border-[#34363a] dark:bg-[#1c1e21]"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--artman-border)] bg-[var(--artman-card)] px-2.5 py-2 text-[11px]"
                           >
                             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                               <code
                                 dir="ltr"
-                                className="rounded bg-gray-100 px-2 py-0.5 font-mono text-xs font-bold text-gray-900 dark:bg-[#101113] dark:text-[#c4fa62]"
+                                className="rounded border border-[var(--artman-border)] bg-[var(--artman-soft)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--artman-gold-ink)]"
                               >
                                 {c.code}
                               </code>
-                              <span className="rounded bg-lime-100 px-1.5 py-0.5 font-bold text-lime-900 dark:bg-[#c4fa62]/15 dark:text-[#c4fa62]">
+                              <span className="rounded border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-1.5 py-0.5 font-bold text-[var(--artman-gold-ink)]">
                                 {c.rewardType === "FIXED_COUPON"
                                   ? `${(c.discountAmount ?? 0).toLocaleString("fa-IR")} تومان`
                                   : `${(c.percent ?? 0).toLocaleString("fa-IR")}٪`}
                               </span>
-                              <span className="text-gray-600 dark:text-[#afb1b8]">
+                              <span className="text-[var(--artman-ink-muted)]">
                                 {c.source === "POINTS_AUTO"
                                   ? `پس از ${(c.minPoints ?? 0).toLocaleString("fa-IR")} امتیاز`
                                   : c.minOrders != null
                                     ? `پس از ${c.minOrders.toLocaleString("fa-IR")} سفارش`
                                     : "صدور دستی"}
                               </span>
-                              <span className="rounded border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-700 dark:border-[#34363a] dark:text-gray-300">
+                              <span className="rounded border border-[var(--artman-border)] px-1.5 py-0.5 text-[10px] text-[var(--artman-ink-muted)]">
                                 {c.source === "POINTS_AUTO"
                                   ? "جایزهٔ امتیازی"
                                   : c.source === "AUTO"
@@ -828,7 +828,7 @@ export default function AdminUsersPage() {
 
                             <div className="flex flex-wrap items-center gap-1.5">
                               {c.isUsed ? (
-                                <span className="inline-flex flex-wrap items-center gap-1 rounded bg-gray-200 px-2 py-0.5 font-medium text-gray-700 dark:bg-[#34363a] dark:text-gray-200">
+                                <span className="inline-flex flex-wrap items-center gap-1 rounded bg-[var(--artman-sand)] px-2 py-0.5 font-medium text-[var(--artman-ink-muted)]">
                                   <span>مصرف‌شده</span>
                                   {c.usedOrder?.trackingCode ? (
                                     <span dir="ltr" className="font-mono">
@@ -842,7 +842,7 @@ export default function AdminUsersPage() {
                                   ) : null}
                                 </span>
                               ) : (
-                                <span className="rounded bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                <span className="rounded border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] px-2 py-0.5 font-bold text-[var(--artman-status-delivered-fg)]">
                                   قابل استفاده
                                 </span>
                               )}
@@ -861,7 +861,7 @@ export default function AdminUsersPage() {
                   />
 
                   {u.loyaltyPointLedger && u.loyaltyPointLedger.length > 0 && (
-                    <div className="mt-2.5 border-t border-gray-100 pt-2.5 text-[11px] text-gray-500 break-words dark:border-[#34363a] dark:text-[#afb1b8]">
+                    <div className="mt-2.5 border-t border-[var(--artman-border)] pt-2.5 text-[11px] text-[var(--artman-ink-muted)] break-words">
                       آخرین گردش امتیاز: {u.loyaltyPointLedger[0].reason} (
                       {u.loyaltyPointLedger[0].points >= 0 ? "+" : ""}
                       {u.loyaltyPointLedger[0].points.toLocaleString("fa-IR")}{" "}
@@ -870,7 +870,7 @@ export default function AdminUsersPage() {
                   )}
 
                   {u.creditLedger && u.creditLedger.length > 0 && (
-                    <div className="mt-3 border-t border-gray-100 pt-2.5 text-[11px] text-gray-500 break-words dark:border-[#34363a] dark:text-[#afb1b8]">
+                    <div className="mt-3 border-t border-[var(--artman-border)] pt-2.5 text-[11px] text-[var(--artman-ink-muted)] break-words">
                       آخرین گردش: {u.creditLedger[0].reason} (
                       {u.creditLedger[0].amount >= 0 ? "+" : ""}
                       {u.creditLedger[0].amount.toLocaleString("fa-IR")} ت)

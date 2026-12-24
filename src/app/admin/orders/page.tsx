@@ -430,7 +430,7 @@ function OrderDetailPanel({
                     }
                     className={`min-h-[30px] cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors disabled:opacity-50 ${
                       active
-                        ? "border-[var(--artman-forest)] bg-[var(--artman-forest)] text-[#FCFAF4]"
+                        ? "border-[var(--artman-forest)] bg-[var(--artman-forest)] text-[var(--artman-primary-ink)]"
                         : "border-[var(--artman-sand-strong)] bg-[var(--artman-ivory-elevated)] text-[var(--artman-ink-muted)] hover:border-[var(--artman-forest)] hover:text-[var(--artman-ink)]"
                     }`}
                   >
@@ -1078,7 +1078,7 @@ export default function AdminOrdersPage() {
                   onClick={() => setSelectedStatus(opt.value)}
                   className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? "border-[var(--artman-forest)] bg-[var(--artman-forest)] text-[#FCFAF4]"
+                      ? "border-[var(--artman-forest)] bg-[var(--artman-forest)] text-[var(--artman-primary-ink)]"
                       : "border-[var(--artman-sand-strong)] bg-[var(--artman-ivory-elevated)] text-[var(--artman-ink)] hover:bg-[var(--artman-sand-soft)]"
                   }`}
                 >
@@ -1086,7 +1086,7 @@ export default function AdminOrdersPage() {
                   <span
                     className={`artman-tabular rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
                       active
-                        ? "bg-white/20 text-[#FCFAF4]"
+                        ? "bg-black/15 text-[var(--artman-primary-ink)]"
                         : "bg-[var(--artman-sand-soft)] text-[var(--artman-ink-muted)]"
                     }`}
                   >
@@ -1176,7 +1176,7 @@ export default function AdminOrdersPage() {
                       aria-current={active ? "true" : undefined}
                       className={`flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2 rounded-[12px] px-3 py-2 text-right text-xs font-medium transition-colors ${
                         active
-                          ? "bg-[var(--artman-forest)] font-semibold text-[#FCFAF4]"
+                          ? "bg-[var(--artman-forest)] font-semibold text-[var(--artman-primary-ink)]"
                           : "text-[var(--artman-ink)] hover:bg-[var(--artman-sand-soft)]"
                       }`}
                     >
@@ -1184,7 +1184,7 @@ export default function AdminOrdersPage() {
                       <span
                         className={`artman-tabular shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                           active
-                            ? "bg-white/20 text-[#FCFAF4]"
+                            ? "bg-black/15 text-[var(--artman-primary-ink)]"
                             : "bg-[var(--artman-sand-soft)] text-[var(--artman-ink-muted)]"
                         }`}
                       >

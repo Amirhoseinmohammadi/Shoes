@@ -109,7 +109,7 @@ export function CartPulseBeacon({
   label = "+۱ کارتن",
   showLabel = true,
   className = "",
-  ringColor = "#C9AF0F",
+  ringColor = "var(--artman-gold, #C9AF0F)",
 }: CartPulseBeaconProps) {
   const prefersReduced = useReducedMotion();
   const isInitialRef = useRef(true);
@@ -166,7 +166,7 @@ export function CartPulseBeacon({
             key={`lbl-${pulseId}`}
             role="status"
             aria-live="polite"
-            className="pointer-events-none absolute -top-7 left-1/2 z-20 whitespace-nowrap rounded-full border border-[var(--artman-gold-border,#E3D47E)] bg-[var(--artman-charcoal,#110F13)] px-2 py-0.5 text-[11px] font-bold text-[#FFFFFF] shadow-[0_6px_16px_rgba(17,15,19,0.22)]"
+            className="pointer-events-none absolute -top-7 left-1/2 z-20 whitespace-nowrap rounded-full border border-[var(--artman-gold-border,#E3D47E)] bg-[var(--artman-inverse-bg,#110F13)] px-2 py-0.5 text-[11px] font-bold text-[var(--artman-inverse-fg,#FFFFFF)] shadow-[var(--artman-shadow-card)]"
             initial={
               prefersReduced
                 ? { opacity: 1, x: "-50%", y: 0 }
@@ -315,7 +315,7 @@ export function CartonClosingSuccess({
             strokeWidth="2.4"
           />
 
-          {/* Restrained ARTMan diagonal corner band */}
+          {/* Restrained Artman Shoes diagonal corner band */}
           <path
             d="M28 84 L58 100 H34 C30.686 100 28 97.314 28 94 V84 Z"
             fill="#FBF7DF"
@@ -418,7 +418,7 @@ export function CartonClosingSuccess({
       </svg>
 
       {showLabel && (
-        <span className="text-sm font-bold text-[var(--artman-charcoal,#110F13)]">
+        <span className="text-sm font-bold text-[var(--artman-ink,#110F13)]">
           {ariaLabel}
         </span>
       )}
@@ -445,7 +445,7 @@ export interface RewardUnboxCardProps {
 
 export function RewardUnboxCard({
   children,
-  title = "پاداش وفاداری آرتمن",
+  title = "پاداش وفاداری آرتمن شوز",
   subtitle = "برای باز کردن هدیه ضربه بزنید",
   badgeText = "پاداش آماده",
   isOpen,
@@ -485,7 +485,7 @@ export function RewardUnboxCard({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-[20px] border border-[var(--artman-gold-border,#E3D47E)] bg-[var(--artman-white,#FFFFFF)] shadow-[0_10px_28px_rgba(17,15,19,0.08)] ${className}`}
+      className={`relative w-full overflow-hidden rounded-[20px] border border-[var(--artman-gold-border,#E3D47E)] bg-[var(--artman-card,#FFFFFF)] shadow-[var(--artman-shadow-card)] ${className}`}
     >
       {/* Revealed reward body */}
       <motion.div
@@ -539,7 +539,7 @@ export function RewardUnboxCard({
             onClick={toggleOpen}
             aria-expanded={opened}
             aria-label={`${title} — ${subtitle}`}
-            className="absolute inset-0 z-10 flex min-h-[44px] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden bg-[#110F13] px-5 py-6 text-center text-[#FFFFFF] transition-colors hover:bg-[#1B1820] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#C9AF0F] disabled:cursor-not-allowed disabled:opacity-70"
+            className="absolute inset-0 z-10 flex min-h-[44px] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden bg-[var(--artman-inverse-bg,#110F13)] px-5 py-6 text-center text-[var(--artman-inverse-fg,#FFFFFF)] transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--artman-gold,#C9AF0F)] disabled:cursor-not-allowed disabled:opacity-70"
             initial={prefersReduced ? { opacity: 1 } : { y: 0, rotate: 0, opacity: 1 }}
             exit={
               prefersReduced
@@ -561,28 +561,32 @@ export function RewardUnboxCard({
             {/* Diagonal golden ribbon accent matching business card identity */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 bg-[#C9AF0F]/90"
+              className="pointer-events-none absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 bg-[var(--artman-gold,#C9AF0F)]/90"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 bg-[#C9AF0F]/35"
+              className="pointer-events-none absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 bg-[var(--artman-gold,#C9AF0F)]/35"
             />
 
             {/* Top edge diagonal band */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-[linear-gradient(115deg,#C9AF0F_0%,#C9AF0F_38%,#242129_38%,#242129_100%)]"
+              className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
+              style={{
+                backgroundImage:
+                  "linear-gradient(115deg, var(--artman-gold) 0%, var(--artman-gold) 38%, var(--artman-inverse-bg) 38%, var(--artman-inverse-bg) 100%)",
+              }}
             />
 
             {/* High-contrast charcoal label seal over ribbon */}
-            <span className="relative z-[1] flex flex-col items-center gap-1.5 rounded-[16px] border border-[#E3D47E]/50 bg-[#110F13] px-5 py-3 shadow-[0_8px_20px_rgba(0,0,0,0.35)]">
-              <span className="inline-flex items-center rounded-full border border-[#E3D47E]/60 bg-[#C9AF0F] px-2.5 py-0.5 text-[11px] font-bold text-[#110F13]">
+            <span className="relative z-[1] flex flex-col items-center gap-1.5 rounded-[16px] border border-[var(--artman-gold-border,#E3D47E)]/60 bg-[var(--artman-inverse-bg,#110F13)] px-5 py-3 shadow-[var(--artman-shadow-elevated)]">
+              <span className="inline-flex items-center rounded-full border border-[var(--artman-gold-border,#E3D47E)]/60 bg-[var(--artman-btn-bg,#C9AF0F)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--artman-btn-fg,#110F13)]">
                 {badgeText}
               </span>
-              <span className="text-base font-extrabold tracking-tight text-[#FFFFFF]">
+              <span className="text-base font-extrabold tracking-tight text-[var(--artman-inverse-fg,#FFFFFF)]">
                 {title}
               </span>
-              <span className="text-xs text-[#E4E3DE]">{subtitle}</span>
+              <span className="text-xs text-[var(--artman-inverse-fg,#E4E3DE)]/80">{subtitle}</span>
             </span>
           </motion.button>
         )}

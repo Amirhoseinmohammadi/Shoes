@@ -1,7 +1,7 @@
 {
-  "name": "فروشگاه کفش - Artmanshoes",
-  "short_name": "Artmanshoes",
-  "description": "فروشگاه آنلاین کفش با بهترین قیمت‌ها",
+  "name": "آرتمن شوز",
+  "short_name": "Artman Shoes",
+  "description": "فروش عمده و کارتنی کفش؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی) و تسویهٔ نقدی یا چکی خارج از سایت",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -106,14 +106,14 @@ export default function RecoveryRequestForm({
       dir="rtl"
       onSubmit={handleSubmit}
       noValidate
-      className="w-full min-w-0 space-y-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 dark:border-[#34363a] dark:bg-[#141518]"
+      className="w-full min-w-0 space-y-3 rounded-2xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-4"
     >
-      <p className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs leading-relaxed text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200">
+      <p className="rounded-xl border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] p-2.5 text-xs leading-relaxed text-[var(--artman-status-warning-fg)]">
         بررسی درخواست‌های بازیابی و انتقال حساب قدیمی به‌صورت دستی توسط تیم
         مدیریت انجام می‌شود و هیچ ادغام خودکاری صورت نمی‌گیرد.
       </p>
 
-      <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-gray-200 bg-white p-1 dark:border-[#34363a] dark:bg-[#1c1e21]">
+      <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-card)] p-1">
         {(["PHONE", "EMAIL"] as const).map((ch) => (
           <button
             key={ch}
@@ -122,8 +122,8 @@ export default function RecoveryRequestForm({
             onClick={() => setChannel(ch)}
             className={`min-h-9 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
               channel === ch
-                ? "bg-[#C9AF0F] text-[#110F13]"
-                : "text-gray-600 hover:text-gray-900 dark:text-[#afb1b8] dark:hover:text-white"
+                ? "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
             }`}
           >
             {ch === "PHONE" ? "شماره موبایل" : "ایمیل"}
@@ -134,7 +134,7 @@ export default function RecoveryRequestForm({
       <div>
         <label
           htmlFor={identifierId}
-          className="mb-1 block text-xs font-bold text-gray-800 dark:text-[#fafafa]"
+          className="mb-1 block text-xs font-bold text-[var(--artman-ink)]"
         >
           {channel === "PHONE" ? "شماره موبایل مورد نظر *" : "ایمیل مورد نظر *"}
         </label>
@@ -146,7 +146,7 @@ export default function RecoveryRequestForm({
           disabled={submitting}
           onChange={(e) => setIdentifier(e.target.value)}
           placeholder={channel === "PHONE" ? "09123456789" : "you@example.com"}
-          className="box-border min-h-10 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-right text-xs text-gray-900 outline-none focus:border-lime-500 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-[#fafafa] dark:focus:border-[#c4fa62]"
+          className="box-border min-h-10 w-full rounded-xl border border-[var(--artman-border)] bg-[var(--artman-card)] px-3 py-2 text-right text-xs text-[var(--artman-ink)] outline-none focus:border-[var(--artman-gold)]"
         />
       </div>
 
@@ -154,7 +154,7 @@ export default function RecoveryRequestForm({
         <div>
           <label
             htmlFor={nameId}
-            className="mb-1 block text-xs font-semibold text-gray-700 dark:text-[#afb1b8]"
+            className="mb-1 block text-xs font-semibold text-[var(--artman-ink-muted)]"
           >
             نام و نام خانوادگی (اختیاری)
           </label>
@@ -165,13 +165,13 @@ export default function RecoveryRequestForm({
             disabled={submitting}
             onChange={(e) => setClaimedName(e.target.value)}
             placeholder="نام ثبت‌شده در سفارش‌ها"
-            className="box-border min-h-10 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 outline-none focus:border-lime-500 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-[#fafafa] dark:focus:border-[#c4fa62]"
+            className="box-border min-h-10 w-full rounded-xl border border-[var(--artman-border)] bg-[var(--artman-card)] px-3 py-2 text-xs text-[var(--artman-ink)] outline-none focus:border-[var(--artman-gold)]"
           />
         </div>
         <div>
           <label
             htmlFor={telegramId}
-            className="mb-1 block text-xs font-semibold text-gray-700 dark:text-[#afb1b8]"
+            className="mb-1 block text-xs font-semibold text-[var(--artman-ink-muted)]"
           >
             نام کاربری قبلی تلگرام (اختیاری)
           </label>
@@ -183,7 +183,7 @@ export default function RecoveryRequestForm({
             disabled={submitting}
             onChange={(e) => setClaimedTelegram(e.target.value)}
             placeholder="@username"
-            className="box-border min-h-10 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-right text-xs text-gray-900 outline-none focus:border-lime-500 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-[#fafafa] dark:focus:border-[#c4fa62]"
+            className="box-border min-h-10 w-full rounded-xl border border-[var(--artman-border)] bg-[var(--artman-card)] px-3 py-2 text-right text-xs text-[var(--artman-ink)] outline-none focus:border-[var(--artman-gold)]"
           />
         </div>
       </div>
@@ -191,7 +191,7 @@ export default function RecoveryRequestForm({
       <div>
         <label
           htmlFor={orderId}
-          className="mb-1 block text-xs font-semibold text-gray-700 dark:text-[#afb1b8]"
+          className="mb-1 block text-xs font-semibold text-[var(--artman-ink-muted)]"
         >
           شماره یا کد پیگیری آخرین سفارش (اختیاری)
         </label>
@@ -203,14 +203,14 @@ export default function RecoveryRequestForm({
           disabled={submitting}
           onChange={(e) => setLastOrderRef(e.target.value)}
           placeholder="مثلاً ORD-1234"
-          className="box-border min-h-10 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-right font-mono text-xs text-gray-900 outline-none focus:border-lime-500 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-[#fafafa] dark:focus:border-[#c4fa62]"
+          className="box-border min-h-10 w-full rounded-xl border border-[var(--artman-border)] bg-[var(--artman-card)] px-3 py-2 text-right font-mono text-xs text-[var(--artman-ink)] outline-none focus:border-[var(--artman-gold)]"
         />
       </div>
 
       <div>
         <label
           htmlFor={noteId}
-          className="mb-1 block text-xs font-semibold text-gray-700 dark:text-[#afb1b8]"
+          className="mb-1 block text-xs font-semibold text-[var(--artman-ink-muted)]"
         >
           توضیحات تکمیلی (اختیاری)
         </label>
@@ -221,14 +221,14 @@ export default function RecoveryRequestForm({
           disabled={submitting}
           onChange={(e) => setNote(e.target.value)}
           placeholder="هر جزئیاتی که به تأیید مالکیت حساب کمک می‌کند..."
-          className="box-border w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs leading-relaxed text-gray-900 outline-none focus:border-lime-500 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-[#fafafa] dark:focus:border-[#c4fa62]"
+          className="box-border w-full rounded-xl border border-[var(--artman-border)] bg-[var(--artman-card)] px-3 py-2 text-xs leading-relaxed text-[var(--artman-ink)] outline-none focus:border-[var(--artman-gold)]"
         />
       </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-300 bg-red-50 p-2.5 text-xs text-red-800 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200"
+          className="rounded-xl border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] p-2.5 text-xs text-[var(--artman-status-danger-fg)]"
         >
           {error}
         </div>
@@ -237,7 +237,7 @@ export default function RecoveryRequestForm({
       {successMessage && (
         <div
           role="status"
-          className="rounded-xl border border-emerald-300 bg-emerald-50 p-2.5 text-xs leading-relaxed text-emerald-900 dark:border-[#c4fa62]/40 dark:bg-[#c4fa62]/10 dark:text-[#c4fa62]"
+          className="rounded-xl border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] p-2.5 text-xs leading-relaxed text-[var(--artman-status-delivered-fg)]"
         >
           {successMessage}
         </div>
@@ -246,7 +246,7 @@ export default function RecoveryRequestForm({
       <button
         type="submit"
         disabled={submitting}
-        className="flex min-h-10 w-full items-center justify-center rounded-[14px] border border-[#110F13] bg-[#110F13] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#242129] disabled:opacity-50"
+        className="flex min-h-10 w-full items-center justify-center rounded-[14px] border border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] px-4 py-2 text-xs font-bold text-[var(--artman-primary-ink)] transition hover:bg-[var(--artman-charcoal-soft)] disabled:opacity-50"
       >
         {submitting ? "در حال ثبت درخواست..." : "ثبت درخواست بازیابی"}
       </button>

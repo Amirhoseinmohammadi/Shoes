@@ -38,13 +38,18 @@ export function ArtmanLogo({
   const prefersReduced = useReducedMotion();
   const shouldDraw = Boolean(animateDraw && !prefersReduced);
 
-  const ink = inverted ? "#FFFFFF" : "#110F13";
-  const muted = inverted ? "#E4E3DE" : "#4B494E";
-  const gold = variant === "mono" ? ink : "#C9AF0F";
-  const divider = inverted ? "rgba(255,255,255,0.2)" : "#E4E3DE";
-  const pivotFill = variant === "mono" ? (inverted ? "#110F13" : "#FFFFFF") : "#C9AF0F";
-  const pencilFill = inverted ? "#110F13" : "#FFFFFF";
-  const nibFill = variant === "mono" ? ink : "#C9AF0F";
+  const ink = inverted ? "#FFFFFF" : "var(--artman-charcoal)";
+  const muted = inverted ? "#E4E3DE" : "var(--artman-ink-muted)";
+  const gold = variant === "mono" ? ink : "var(--artman-gold)";
+  const divider = inverted ? "rgba(255,255,255,0.2)" : "var(--artman-border)";
+  const pivotFill =
+    variant === "mono"
+      ? inverted
+        ? "#110F13"
+        : "var(--artman-card)"
+      : "var(--artman-gold)";
+  const pencilFill = inverted ? "#110F13" : "var(--artman-card)";
+  const nibFill = variant === "mono" ? ink : "var(--artman-gold)";
 
   const drawInit = shouldDraw ? { pathLength: 0, opacity: 0.2 } : false;
   const drawDone = { pathLength: 1, opacity: 1 };

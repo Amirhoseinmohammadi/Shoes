@@ -234,19 +234,18 @@ export default function ProductPage() {
     return (
       <div
         dir="rtl"
-        className="min-h-screen bg-[#FFFFFF] px-3 py-4 sm:px-6 sm:py-6"
-        style={{ backgroundColor: "#FFFFFF" }}
+        className="min-h-screen bg-[var(--artman-bg)] px-3 py-4 sm:px-6 sm:py-6"
       >
         <div className="mx-auto max-w-6xl">
-          <div className="mb-3 h-10 w-32 animate-pulse rounded-[14px] bg-[#ECEBE5]" />
+          <div className="mb-3 h-10 w-32 animate-pulse rounded-[14px] bg-[var(--artman-sand)]" />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
             <div className="lg:col-span-6">
-              <div className="aspect-[4/3] w-full animate-pulse rounded-[24px] bg-[#F5F5F3]" />
+              <div className="aspect-[4/3] w-full animate-pulse rounded-[24px] bg-[var(--artman-media-bg)]" />
             </div>
             <div className="space-y-3 lg:col-span-6">
-              <div className="h-28 animate-pulse rounded-[20px] bg-[#F6F6F5]" />
-              <div className="h-24 animate-pulse rounded-[20px] bg-[#F6F6F5]" />
-              <div className="h-44 animate-pulse rounded-[20px] bg-[#F6F6F5]" />
+              <div className="h-28 animate-pulse rounded-[20px] bg-[var(--artman-card)]" />
+              <div className="h-24 animate-pulse rounded-[20px] bg-[var(--artman-card)]" />
+              <div className="h-44 animate-pulse rounded-[20px] bg-[var(--artman-card)]" />
             </div>
           </div>
         </div>
@@ -258,8 +257,7 @@ export default function ProductPage() {
     return (
       <div
         dir="rtl"
-        className="flex min-h-[70vh] items-center justify-center bg-[#FFFFFF] px-4 py-10"
-        style={{ backgroundColor: "#FFFFFF" }}
+        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-bg)] px-4 py-10"
       >
         <ArtmanEmptyState
           icon={<AlertTriangle className="h-6 w-6" aria-hidden="true" />}
@@ -268,8 +266,7 @@ export default function ProductPage() {
           action={
             <Link
               href="/products"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
-              style={{ backgroundColor: "#110F13", color: "#FFFFFF" }}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--artman-charcoal)] px-5 py-2.5 text-sm font-semibold text-[var(--artman-primary-ink)] transition-opacity hover:opacity-90"
             >
               بازگشت به کاتالوگ
             </Link>
@@ -409,8 +406,7 @@ export default function ProductPage() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen overflow-x-clip bg-[#FFFFFF] px-3 py-3 pb-[172px] sm:px-6 sm:py-5 md:pb-12"
-      style={{ backgroundColor: "#FFFFFF" }}
+      className="min-h-screen overflow-x-clip bg-[var(--artman-bg)] px-3 py-3 pb-[172px] sm:px-6 sm:py-5 md:pb-12"
     >
       <div className="mx-auto max-w-6xl">
         {/* Top bar */}
@@ -419,19 +415,14 @@ export default function ProductPage() {
             {p.category && <ArtmanBadge tone="sand" label={p.category} />}
             {p.subCategory && <ArtmanBadge tone="sand" label={p.subCategory} />}
             {p.brand && (
-              <span className="px-1.5 text-xs font-medium text-[#4B494E]">
+              <span className="px-1.5 text-xs font-medium text-[var(--artman-ink-muted)]">
                 {p.brand}
               </span>
             )}
           </div>
           <Link
             href="/products"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[14px] border border-[#E4E3DE] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#110F13] transition-colors hover:bg-[#F6F6F5] sm:text-sm"
-            style={{
-              backgroundColor: "#FFFFFF",
-              borderColor: "#E4E3DE",
-              color: "#110F13",
-            }}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-card)] px-3.5 py-2 text-xs font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-soft)] sm:text-sm"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
             بازگشت به کاتالوگ
@@ -442,11 +433,11 @@ export default function ProductPage() {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6">
           {/* Studio Gallery Column */}
           <div className="min-w-0 space-y-3 lg:sticky lg:top-20 lg:col-span-6">
-            <div className="rounded-[24px] border border-[#E4E3DE] bg-[#F5F5F3] p-2.5 shadow-[var(--artman-shadow-soft)] sm:p-3">
+            <div className="rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-media-bg)] p-2.5 shadow-[var(--artman-shadow-soft)] sm:p-3">
               {/* Outer stage holds viewTransitionName so only one node carries it during ColorCrossfade */}
               <div
                 ref={galleryRef}
-                className="artman-zoom-stage relative overflow-hidden rounded-[24px] bg-[#F5F5F3]"
+                className="artman-zoom-stage relative overflow-hidden rounded-[24px] bg-[var(--artman-media-bg)]"
                 style={
                   {
                     viewTransitionName: `product-img-${product.id}`,
@@ -495,7 +486,7 @@ export default function ProductPage() {
                   }
                   className={
                     displayImage
-                      ? "cursor-zoom-in rounded-[24px] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C9AF0F]"
+                      ? "cursor-zoom-in rounded-[24px] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--artman-gold)]"
                       : ""
                   }
                 >
@@ -513,7 +504,7 @@ export default function ProductPage() {
                       aspectClass="aspect-[4/3] max-h-[245px] md:max-h-none"
                       fit="contain"
                       priority
-                      className="rounded-[24px] bg-[#F5F5F3]"
+                      className="rounded-[24px] bg-[var(--artman-media-bg)]"
                       imgClassName="p-2 sm:p-4"
                     />
                   </ColorCrossfade>
@@ -534,7 +525,7 @@ export default function ProductPage() {
                     type="button"
                     onClick={openLightbox}
                     aria-label="باز کردن بزرگ‌نمایی تصویر"
-                    className="absolute bottom-3 left-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/92 text-[#110F13] shadow-[0_6px_16px_rgba(17,15,19,0.12)] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 hover:border-[#110F13] hover:bg-[#FFFFFF] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9AF0F] motion-reduce:transition-none"
+                    className="absolute bottom-3 left-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)]/92 text-[var(--artman-ink)] shadow-[var(--artman-shadow-card)] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-card)] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-gold)] motion-reduce:transition-none"
                   >
                     <ZoomIn className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -544,7 +535,7 @@ export default function ProductPage() {
                 {images.length > 1 && (
                   <span
                     aria-hidden="true"
-                    className="artman-tabular pointer-events-none absolute right-3 bottom-3 z-10 rounded-full border border-[#E4E3DE] bg-[#FFFFFF]/90 px-2.5 py-1 text-[11px] font-semibold text-[#110F13] backdrop-blur-sm"
+                    className="artman-tabular pointer-events-none absolute right-3 bottom-3 z-10 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)]/90 px-2.5 py-1 text-[11px] font-semibold text-[var(--artman-ink)] backdrop-blur-sm"
                   >
                     {formatFaNumber(safeImageIndex + 1)} /{" "}
                     {formatFaNumber(images.length)}
@@ -563,10 +554,10 @@ export default function ProductPage() {
                         onClick={() => setCurrentImageIndex(idx)}
                         aria-label={`نمایش تصویر ${formatFaNumber(idx + 1)}`}
                         aria-pressed={active}
-                        className={`relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-[14px] border-2 bg-[#F5F5F3] p-1 transition sm:h-16 sm:w-16 ${
+                        className={`relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-[14px] border-2 bg-[var(--artman-media-bg)] p-1 transition sm:h-16 sm:w-16 ${
                           active
-                            ? "border-[#110F13] ring-2 ring-[#C9AF0F]/50"
-                            : "border-[#E4E3DE] opacity-80 hover:opacity-100"
+                            ? "border-[var(--artman-charcoal)] ring-2 ring-[var(--artman-gold)]/50"
+                            : "border-[var(--artman-border)] opacity-80 hover:opacity-100"
                         }`}
                       >
                         <img
@@ -583,10 +574,10 @@ export default function ProductPage() {
 
             {p.description && (
               <ArtmanCard tone="soft" className="hidden p-3 sm:p-4 lg:block">
-                <h2 className="mb-1.5 text-sm font-bold text-[#110F13]">
+                <h2 className="mb-1.5 text-sm font-bold text-[var(--artman-ink)]">
                   مشخصات مدل
                 </h2>
-                <p className="text-sm leading-relaxed break-words text-[#4B494E]">
+                <p className="text-sm leading-relaxed break-words text-[var(--artman-ink-muted)]">
                   {p.description}
                 </p>
               </ArtmanCard>
@@ -601,29 +592,29 @@ export default function ProductPage() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     {p.brand && (
-                      <p className="mb-0.5 text-xs font-medium text-[#4B494E]">
+                      <p className="mb-0.5 text-xs font-medium text-[var(--artman-ink-muted)]">
                         برند {p.brand}
                       </p>
                     )}
-                    <h1 className="text-lg leading-snug font-extrabold break-words text-[#110F13] sm:text-2xl">
+                    <h1 className="text-lg leading-snug font-extrabold break-words text-[var(--artman-ink)] sm:text-2xl">
                       {product.name}
                     </h1>
                   </div>
                 </div>
 
-                <div className="artman-tabular mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-[#E4E3DE] pt-3">
+                <div className="artman-tabular mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-[var(--artman-border)] pt-3">
                   {cartonUnitPrice !== null && pairsPerCarton !== null ? (
                     <>
-                      <p className="text-xl font-extrabold text-[#110F13] sm:text-2xl">
+                      <p className="text-xl font-extrabold text-[var(--artman-ink)] sm:text-2xl">
                         <AnimatedNumber
                           value={cartonUnitPrice}
                           suffix=" تومان"
                         />
                       </p>
-                      <span className="text-xs font-semibold text-[#725E00]">
+                      <span className="text-xs font-semibold text-[var(--artman-gold-ink)]">
                         هر کارتن {formatFaNumber(pairsPerCarton)} جفتی
                       </span>
-                      <span className="w-full text-xs text-[#4B494E]">
+                      <span className="w-full text-xs text-[var(--artman-ink-muted)]">
                         هر جفت {formatToman(pricing.effectivePairPrice)}
                         {pricing.hasActiveDiscount && (
                           <del className="mr-2 opacity-75">
@@ -634,17 +625,17 @@ export default function ProductPage() {
                     </>
                   ) : (
                     <>
-                      <p className="text-xl font-extrabold text-[#110F13] sm:text-2xl">
+                      <p className="text-xl font-extrabold text-[var(--artman-ink)] sm:text-2xl">
                         <AnimatedNumber
                           value={pricing.effectivePairPrice}
                           suffix=" تومان"
                         />
                       </p>
-                      <span className="text-xs font-medium text-[#4B494E]">
+                      <span className="text-xs font-medium text-[var(--artman-ink-muted)]">
                         برای هر جفت
                       </span>
                       {pricing.hasActiveDiscount && (
-                        <del className="text-xs text-[#4B494E]">
+                        <del className="text-xs text-[var(--artman-ink-muted)]">
                           {formatToman(pricing.basePairPrice)}
                         </del>
                       )}
@@ -654,7 +645,7 @@ export default function ProductPage() {
 
                 {currentVariant?.allowPresale &&
                   currentVariant?.presaleLeadTime && (
-                    <p className="mt-2.5 rounded-[12px] border border-[#E3D47E] bg-[#FBF7DF] px-3 py-2 text-xs font-medium text-[#725E00]">
+                    <p className="mt-2.5 rounded-[12px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-3 py-2 text-xs font-medium text-[var(--artman-gold-ink)]">
                       پیش‌فروش مجاز • موعد تحویل:{" "}
                       {currentVariant.presaleLeadTime}
                     </p>
@@ -676,7 +667,7 @@ export default function ProductPage() {
               <motion.div {...sectionEnter(0.05)}>
                 <ArtmanCard className="p-3.5 sm:p-4">
                   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-sm font-bold text-[#110F13]">
+                    <h2 className="text-sm font-bold text-[var(--artman-ink)]">
                       انتخاب رنگ
                       {currentVariant?.color
                         ? `: ${currentVariant.color}`
@@ -690,7 +681,7 @@ export default function ProductPage() {
                           className="px-2.5 py-0.5 text-[11px] font-bold"
                         />
                       )}
-                      <span className="text-xs text-[#4B494E]">
+                      <span className="text-xs text-[var(--artman-ink-muted)]">
                         {formatFaNumber(variants.length)} رنگ
                       </span>
                     </div>
@@ -741,16 +732,16 @@ export default function ProductPage() {
                           }`}
                           className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[14px] border px-2.5 py-1.5 text-xs transition active:scale-[0.97] motion-reduce:transform-none ${
                             isActive
-                              ? "border-[#110F13] bg-[#FBF7DF] text-[#110F13] ring-1 ring-[#C9AF0F]"
+                              ? "border-[var(--artman-charcoal)] bg-[var(--artman-gold-soft)] text-[var(--artman-ink)] ring-1 ring-[var(--artman-gold)]"
                               : vBlocked
-                                ? "border-[#E4E3DE] bg-[#F6F6F5] text-[#4B494E] opacity-75"
-                                : "border-[#E4E3DE] bg-[#FFFFFF] text-[#110F13] hover:border-[#110F13]"
+                                ? "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink-muted)] opacity-75"
+                                : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:border-[var(--artman-charcoal)]"
                           }`}
                         >
                           <span
                             className={`h-5 w-5 shrink-0 rounded-full ${
                               isLight
-                                ? "border border-[#D0CFC8]"
+                                ? "border border-[var(--artman-sand-strong)]"
                                 : "border border-black/15"
                             }`}
                             style={{ backgroundColor: swatch }}
@@ -780,11 +771,11 @@ export default function ProductPage() {
             <motion.div {...sectionEnter(0.1)}>
               <ArtmanCard className="p-3 sm:p-4">
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-[#110F13]">
+                  <h2 className="text-sm font-bold text-[var(--artman-ink)]">
                     ترکیب کارتن
                   </h2>
                   {availableSizes.length > 0 && (
-                    <span className="text-xs text-[#4B494E]">
+                    <span className="text-xs text-[var(--artman-ink-muted)]">
                       {formatFaNumber(availableSizes.length)} گزینه
                     </span>
                   )}
@@ -824,30 +815,30 @@ export default function ProductPage() {
                             aria-pressed={isSelected}
                             className={`w-full min-w-0 cursor-pointer rounded-[14px] border p-2.5 text-right transition active:scale-[0.99] motion-reduce:transform-none disabled:cursor-not-allowed sm:p-3 ${
                               !check.allowed
-                                ? "border-[#E4E3DE] bg-[#F6F6F5] text-[#4B494E] opacity-70"
+                                ? "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink-muted)] opacity-70"
                                 : isSelected
-                                  ? "border-[#110F13] bg-[#FBF7DF] ring-1 ring-[#C9AF0F]"
-                                  : "border-[#E4E3DE] bg-[#FFFFFF] hover:border-[#110F13]"
+                                  ? "border-[var(--artman-charcoal)] bg-[var(--artman-gold-soft)] ring-1 ring-[var(--artman-gold)]"
+                                  : "border-[var(--artman-border)] bg-[var(--artman-card)] hover:border-[var(--artman-charcoal)]"
                             }`}
                           >
                             <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
                               <div className="min-w-0">
-                                <span className="block text-sm font-bold break-words text-[#110F13]">
+                                <span className="block text-sm font-bold break-words text-[var(--artman-ink)]">
                                   {s.size}
                                 </span>
-                                <span className="mt-0.5 block text-xs text-[#4B494E]">
+                                <span className="mt-0.5 block text-xs text-[var(--artman-ink-muted)]">
                                   {getCartonRangeText(s.pairSizes)}
                                 </span>
                               </div>
                               <div className="artman-tabular shrink-0 text-left">
-                                <span className="block text-sm font-bold text-[#110F13]">
+                                <span className="block text-sm font-bold text-[var(--artman-ink)]">
                                   {formatToman(unitPrice)}
                                 </span>
                                 <span
                                   className={`mt-0.5 inline-block text-[11px] font-medium ${
                                     !check.allowed
                                       ? "text-[var(--artman-status-danger-fg)]"
-                                      : "text-[#725E00]"
+                                      : "text-[var(--artman-gold-ink)]"
                                   }`}
                                 >
                                   {check.isPresale
@@ -879,10 +870,10 @@ export default function ProductPage() {
                 {selectedSizeRow && (
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-bold text-[#110F13]">
+                      <p className="text-sm font-bold text-[var(--artman-ink)]">
                         تعداد کارتن
                       </p>
-                      <p className="artman-tabular text-xs text-[#4B494E]">
+                      <p className="artman-tabular text-xs text-[var(--artman-ink-muted)]">
                         {isPresale
                           ? "ثبت سفارش به‌صورت پیش‌فروش"
                           : maxStock !== null
@@ -891,7 +882,7 @@ export default function ProductPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-[14px] border border-[#E3D47E] bg-[#FFFFFF] p-1 shadow-[0_2px_8px_rgba(17,15,19,0.04)]">
+                    <div className="flex items-center gap-2 rounded-[14px] border border-[var(--artman-gold-border)] bg-[var(--artman-card)] p-1 shadow-[var(--artman-shadow-soft)]">
                       <button
                         type="button"
                         onClick={handleDecrement}
@@ -901,13 +892,13 @@ export default function ProductPage() {
                           Boolean(variantBlockedReason)
                         }
                         aria-label="کاهش تعداد کارتن"
-                        className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[#F6F6F5] text-[#110F13] transition-[background-color,transform] duration-150 hover:bg-[#ECEBE5] active:scale-[0.94] motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-45"
+                        className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-[background-color,transform] duration-150 hover:bg-[var(--artman-sand)] active:scale-[0.94] motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         <Minus className="h-4 w-4" aria-hidden="true" />
                       </button>
                       <span
                         aria-live="polite"
-                        className="artman-tabular min-w-[40px] text-center text-base font-extrabold text-[#110F13]"
+                        className="artman-tabular min-w-[40px] text-center text-base font-extrabold text-[var(--artman-ink)]"
                       >
                         <AnimatedNumber value={quantity} duration={0.22} />
                       </span>
@@ -920,7 +911,7 @@ export default function ProductPage() {
                           (maxStock !== null && quantity >= maxStock)
                         }
                         aria-label="افزایش تعداد کارتن"
-                        className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[#F6F6F5] text-[#110F13] transition-[background-color,transform] duration-150 hover:bg-[#ECEBE5] active:scale-[0.94] motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-45"
+                        className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-[10px] bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-[background-color,transform] duration-150 hover:bg-[var(--artman-sand)] active:scale-[0.94] motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         <Plus className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -933,7 +924,7 @@ export default function ProductPage() {
                   pairsPerCarton !== null &&
                   totalPairs !== null &&
                   totalOrderPrice !== null && (
-                    <div className="artman-tabular space-y-2 rounded-[14px] border border-[#E3D47E] bg-[#FFFFFF] p-3 text-xs sm:text-sm">
+                    <div className="artman-tabular space-y-2 rounded-[14px] border border-[var(--artman-gold-border)] bg-[var(--artman-card)] p-3 text-xs sm:text-sm">
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <ArtmanBadge
                           tone="dark"
@@ -941,35 +932,35 @@ export default function ProductPage() {
                           className="px-2.5 py-0.5 text-[11px] font-bold"
                         />
                         {currentVariant?.color && (
-                          <span className="font-semibold text-[#110F13]">
+                          <span className="font-semibold text-[var(--artman-ink)]">
                             رنگ: {currentVariant.color}
                           </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[#4B494E]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--artman-ink-muted)]">
                         <span>
                           {getCartonRangeText(selectedSizeRow.pairSizes)}
                         </span>
-                        <span className="font-semibold text-[#110F13]">
+                        <span className="font-semibold text-[var(--artman-ink)]">
                           <AnimatedNumber value={quantity} duration={0.22} />{" "}
                           کارتن،{" "}
                           <AnimatedNumber value={totalPairs} duration={0.28} />{" "}
                           جفت
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E3DE] pt-2">
-                        <span className="font-semibold text-[#110F13]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--artman-border)] pt-2">
+                        <span className="font-semibold text-[var(--artman-ink)]">
                           جمع کل کارتن
                         </span>
                         <div className="text-left">
-                          <span className="block text-base font-extrabold text-[#110F13] sm:text-lg">
+                          <span className="block text-base font-extrabold text-[var(--artman-ink)] sm:text-lg">
                             <AnimatedNumber
                               value={totalOrderPrice}
                               suffix=" تومان"
                               duration={0.32}
                             />
                           </span>
-                          <span className="block text-xs font-medium text-[#725E00]">
+                          <span className="block text-xs font-medium text-[var(--artman-gold-ink)]">
                             {formatMillionsLabel(totalOrderPrice)}
                           </span>
                         </div>
@@ -983,16 +974,16 @@ export default function ProductPage() {
                   fullWidth
                   disabled={ctaDisabled}
                   onClick={handleAddToCart}
-                  style={
+                  className={
                     ctaDisabled
-                      ? { backgroundColor: "#D0CFC8", color: "#4B494E" }
-                      : { backgroundColor: "#C9AF0F", color: "#110F13" }
+                      ? "!bg-[var(--artman-sand-strong)] !text-[var(--artman-ink-muted)]"
+                      : ""
                   }
                 >
                   <CartPulseBeacon
                     triggerKey={cartPulseCount}
                     label={`+${formatFaNumber(addedFeedback?.cartons ?? quantity)} کارتن`}
-                    ringColor="#110F13"
+                    ringColor="var(--artman-charcoal)"
                   >
                     <ShoppingBag className="h-5 w-5" aria-hidden="true" />
                   </CartPulseBeacon>
@@ -1028,11 +1019,11 @@ export default function ProductPage() {
                           ? { duration: 0 }
                           : { duration: 0.28, ease: ARTMAN_EASE }
                       }
-                      className="flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] border border-[#E3D47E] bg-[#FFFFFF] p-3 text-xs sm:text-sm"
+                      className="flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] border border-[var(--artman-gold-border)] bg-[var(--artman-card)] p-3 text-xs sm:text-sm"
                     >
-                      <span className="flex items-center gap-2 font-medium text-[#110F13]">
+                      <span className="flex items-center gap-2 font-medium text-[var(--artman-ink)]">
                         <CheckCircle2
-                          className="h-4 w-4 shrink-0 text-[#725E00]"
+                          className="h-4 w-4 shrink-0 text-[var(--artman-gold-ink)]"
                           aria-hidden="true"
                         />
                         <span>
@@ -1048,8 +1039,7 @@ export default function ProductPage() {
                       </span>
                       <Link
                         href="/cart"
-                        className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-[10px] px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90"
-                        style={{ backgroundColor: "#110F13", color: "#FFFFFF" }}
+                        className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-[10px] bg-[var(--artman-charcoal)] px-3.5 py-1.5 text-xs font-semibold text-[var(--artman-primary-ink)] transition-opacity hover:opacity-90"
                       >
                         مشاهده سبد خرید
                       </Link>
@@ -1061,10 +1051,10 @@ export default function ProductPage() {
 
             {p.description && (
               <ArtmanCard tone="soft" className="p-3 sm:p-4 lg:hidden">
-                <h2 className="mb-1.5 text-sm font-bold text-[#110F13]">
+                <h2 className="mb-1.5 text-sm font-bold text-[var(--artman-ink)]">
                   مشخصات مدل
                 </h2>
-                <p className="text-sm leading-relaxed break-words text-[#4B494E]">
+                <p className="text-sm leading-relaxed break-words text-[var(--artman-ink-muted)]">
                   {p.description}
                 </p>
               </ArtmanCard>
@@ -1085,21 +1075,21 @@ export default function ProductPage() {
           bottom: "calc(78px + env(safe-area-inset-bottom))",
         }}
       >
-        <div className="mx-auto flex max-w-lg items-center justify-between gap-2 rounded-[18px] border border-[#E4E3DE] bg-[#FFFFFF]/95 px-2.5 py-2 shadow-[0_10px_30px_rgba(17,15,19,0.14)] backdrop-blur-lg">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-2 rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-card)]/95 px-2.5 py-2 shadow-[var(--artman-shadow-elevated)] backdrop-blur-lg">
           <div className="min-w-0 flex-1 pr-0.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#4B494E]">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--artman-ink-muted)]">
               {selectedColorName && (
                 <>
                   <span
                     className={`h-3 w-3 shrink-0 rounded-full ${
                       isSelectedSwatchLight
-                        ? "border border-[#D0CFC8]"
+                        ? "border border-[var(--artman-sand-strong)]"
                         : "border border-black/15"
                     }`}
                     style={{ backgroundColor: selectedSwatch }}
                     aria-hidden="true"
                   />
-                  <span className="truncate font-semibold text-[#110F13]">
+                  <span className="truncate font-semibold text-[var(--artman-ink)]">
                     {selectedColorName}
                   </span>
                   <span aria-hidden="true" className="opacity-50">
@@ -1111,7 +1101,7 @@ export default function ProductPage() {
                 <AnimatedNumber value={quantity} duration={0.2} /> کارتن
               </span>
             </div>
-            <p className="artman-tabular mt-0.5 truncate text-[13px] font-extrabold text-[#110F13]">
+            <p className="artman-tabular mt-0.5 truncate text-[13px] font-extrabold text-[var(--artman-ink)]">
               {totalOrderPrice !== null ? (
                 <AnimatedNumber
                   value={totalOrderPrice}
@@ -1128,17 +1118,16 @@ export default function ProductPage() {
             type="button"
             disabled={ctaDisabled}
             onClick={handleAddToCart}
-            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[14px] px-3 text-xs font-extrabold whitespace-nowrap shadow-[0_4px_12px_rgba(17,15,19,0.1)] transition-[transform,opacity,background-color] duration-150 active:scale-[0.96] motion-reduce:transform-none disabled:cursor-not-allowed"
-            style={
+            className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[14px] px-3 text-xs font-extrabold whitespace-nowrap shadow-[var(--artman-shadow-soft)] transition-[transform,opacity,background-color] duration-150 active:scale-[0.96] motion-reduce:transform-none disabled:cursor-not-allowed ${
               ctaDisabled
-                ? { backgroundColor: "#D0CFC8", color: "#4B494E" }
-                : { backgroundColor: "#C9AF0F", color: "#110F13" }
-            }
+                ? "bg-[var(--artman-sand-strong)] text-[var(--artman-ink-muted)]"
+                : "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
+            }`}
           >
             <CartPulseBeacon
               triggerKey={cartPulseCount}
               showLabel={false}
-              ringColor="#110F13"
+              ringColor="var(--artman-charcoal)"
             >
               <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
             </CartPulseBeacon>
@@ -1155,7 +1144,7 @@ export default function ProductPage() {
             role="dialog"
             aria-modal="true"
             aria-label={`بزرگ‌نمایی تصویر ${product.name}`}
-            className="fixed inset-0 z-50 flex flex-col bg-[#110F13]/92 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex flex-col bg-[var(--artman-inverse-bg)]/94 backdrop-blur-md"
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
@@ -1168,13 +1157,13 @@ export default function ProductPage() {
           >
             {/* Top Toolbar */}
             <div
-              className="flex items-center justify-between gap-3 px-4 py-3 text-[#FFFFFF]"
+              className="flex items-center justify-between gap-3 px-4 py-3 text-[var(--artman-inverse-fg)]"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold">{product.name}</p>
                 {selectedColorName && (
-                  <p className="text-xs text-[#E4E3DE]">
+                  <p className="text-xs text-[var(--artman-inverse-fg)]/75">
                     رنگ: {selectedColorName}
                     {images.length > 1
                       ? ` • ${formatFaNumber(safeImageIndex + 1)} از ${formatFaNumber(images.length)}`
@@ -1190,7 +1179,7 @@ export default function ProductPage() {
                   aria-label={
                     isLightboxZoomed ? "بازنشانی بزرگ‌نمایی" : "بزرگ‌نمایی بیشتر"
                   }
-                  className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#FFFFFF]/25 bg-[#FFFFFF]/10 text-[#FFFFFF] transition-colors hover:bg-[#FFFFFF]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9AF0F]"
+                  className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[var(--artman-inverse-fg)]/25 bg-[var(--artman-inverse-fg)]/10 text-[var(--artman-inverse-fg)] transition-colors hover:bg-[var(--artman-inverse-fg)]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-gold)]"
                 >
                   {isLightboxZoomed ? (
                     <ZoomOut className="h-5 w-5" aria-hidden="true" />
@@ -1203,7 +1192,7 @@ export default function ProductPage() {
                   type="button"
                   onClick={closeLightbox}
                   aria-label="بستن بزرگ‌نمایی"
-                  className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#C9AF0F]/70 bg-[#C9AF0F] text-[#110F13] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
+                  className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[var(--artman-gold)]/70 bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-inverse-fg)]"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -1224,7 +1213,7 @@ export default function ProductPage() {
                       setIsLightboxZoomed(false);
                     }}
                     aria-label="تصویر قبلی"
-                    className="absolute right-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE]/40 bg-[#110F13]/75 text-[#FFFFFF] transition-colors hover:bg-[#110F13] sm:right-6"
+                    className="absolute right-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[var(--artman-inverse-fg)]/35 bg-[var(--artman-inverse-bg)]/80 text-[var(--artman-inverse-fg)] transition-colors hover:bg-[var(--artman-inverse-bg)] sm:right-6"
                   >
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -1236,7 +1225,7 @@ export default function ProductPage() {
                       setIsLightboxZoomed(false);
                     }}
                     aria-label="تصویر بعدی"
-                    className="absolute left-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE]/40 bg-[#110F13]/75 text-[#FFFFFF] transition-colors hover:bg-[#110F13] sm:left-6"
+                    className="absolute left-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[var(--artman-inverse-fg)]/35 bg-[var(--artman-inverse-bg)]/80 text-[var(--artman-inverse-fg)] transition-colors hover:bg-[var(--artman-inverse-bg)] sm:left-6"
                   >
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -1323,8 +1312,8 @@ export default function ProductPage() {
                       aria-pressed={active}
                       className={`h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-[12px] border-2 bg-[#F5F5F3] p-1 transition ${
                         active
-                          ? "border-[#C9AF0F] ring-2 ring-[#C9AF0F]/50"
-                          : "border-[#FFFFFF]/25 opacity-70 hover:opacity-100"
+                          ? "border-[var(--artman-gold)] ring-2 ring-[var(--artman-gold)]/50"
+                          : "border-[var(--artman-inverse-fg)]/25 opacity-70 hover:opacity-100"
                       }`}
                     >
                       <img

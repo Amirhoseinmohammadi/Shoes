@@ -40,7 +40,7 @@ export async function POST(
 
     const timestamp = new Date().toLocaleString("fa-IR");
     const text = [
-      "پیام آزمایشی آرتمان شوز",
+      "پیام آزمایشی آرتمن شوز",
       `مقصد: ${dest.displayName}`,
       `ارسال‌کننده: ${getActorLabel(session)}`,
       `زمان: ${timestamp}`,

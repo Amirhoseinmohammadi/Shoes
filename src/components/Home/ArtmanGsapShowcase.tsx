@@ -34,7 +34,7 @@ const RUNWAY_SLIDES: RunwaySlide[] = [
       "طراحی کلاسیک برای ویترین فروشگاه‌ها با زیره خوش‌فرم، دوخت تمیز و ترکیب سایز استاندارد در کارتن.",
     specs: ["کارتن ۱۰ و ۱۲ جفتی", "هر کارتن یک رنگ", "سایزبندی متنوع"],
     src: "/images/products/jordan/jordan-kerem.webp",
-    alt: "کفش جردن کرم آرتمان شوز",
+    alt: "کفش جردن کرم آرتمن شوز",
   },
   {
     id: "lacoste",
@@ -47,7 +47,7 @@ const RUNWAY_SLIDES: RunwaySlide[] = [
       "ترکیب رنگ ماندگار و سبک، مناسب ویترین چهارفصل؛ آماده برای ثبت سفارش و شارژ مجدد فروشگاه.",
     specs: ["هر کارتن یک رنگ", "سایزبندی متنوع", "مناسب چهارفصل"],
     src: "/images/products/lacoste/lacoste-sefid-meshki.webp",
-    alt: "کفش لاکوست سفید مشکی آرتمان شوز",
+    alt: "کفش لاکوست سفید مشکی آرتمن شوز",
   },
   {
     id: "dokhat",
@@ -60,7 +60,7 @@ const RUNWAY_SLIDES: RunwaySlide[] = [
       "مدل پرکاربرد با رنگ‌بندی ساده، آماده ثبت سفارش کارتنی و پیگیری ارسال.",
     specs: ["هر کارتن یک رنگ", "سایزبندی متنوع", "پیگیری با کد مرسوله"],
     src: "/images/products/doKhat/doKhat-meshki-sefid.webp",
-    alt: "کفش دو خط مشکی سفید آرتمان شوز",
+    alt: "کفش دو خط مشکی سفید آرتمن شوز",
   },
 ];
 
@@ -328,14 +328,13 @@ export default function ArtmanGsapShowcase() {
     <section
       ref={sectionRef}
       dir="rtl"
-      aria-label="مدل‌های منتخب عمدهٔ آرتمان شوز"
+      aria-label="مدل‌های منتخب عمدهٔ آرتمن شوز"
       className="mx-auto max-w-7xl px-3 pt-4 pb-1 sm:px-6 sm:pt-6"
     >
       {/* Desktop & Tablet Pinned GSAP ScrollTrigger Runway */}
       <div
         data-runway-pin
-        className="relative hidden overflow-hidden rounded-[24px] border border-[#110F13] bg-[#110F13] p-6 text-[#FFFFFF] shadow-[0_24px_60px_rgba(17,15,19,0.22)] md:block lg:p-9"
-        style={{ backgroundColor: "#110F13", borderColor: "#110F13" }}
+        className="relative hidden overflow-hidden rounded-[24px] border border-[var(--artman-gold)]/25 bg-[var(--artman-inverse-bg)] p-6 text-[var(--artman-inverse-fg)] shadow-[var(--artman-shadow-elevated)] md:block lg:p-9"
       >
         {/* Top diagonal golden bar */}
         <div
@@ -343,7 +342,8 @@ export default function ArtmanGsapShowcase() {
           className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
           style={{
             background:
-              "linear-gradient(112deg, #C9AF0F 0%, #C9AF0F 52%, #242129 52%, #242129 100%)",
+              "linear-gradient(112deg, var(--artman-gold) 0%, var(--artman-gold) 52%, var(--artman-inverse-fg) 52%, var(--artman-inverse-fg) 100%)",
+            opacity: 0.9,
           }}
         />
 
@@ -353,7 +353,7 @@ export default function ArtmanGsapShowcase() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(50% 62% at 26% 50%, rgba(201,175,15,0.22) 0%, rgba(201,175,15,0.05) 48%, transparent 74%)",
+              "radial-gradient(50% 62% at 26% 50%, color-mix(in srgb, var(--artman-gold) 22%, transparent) 0%, color-mix(in srgb, var(--artman-gold) 5%, transparent) 48%, transparent 74%)",
           }}
         />
 
@@ -367,7 +367,7 @@ export default function ArtmanGsapShowcase() {
               <span
                 key={slide.id}
                 data-runway-latin
-                className="absolute inset-x-0 top-0 font-black tracking-[0.14em] whitespace-nowrap text-white/[0.045]"
+                className="absolute inset-x-0 top-0 font-black tracking-[0.14em] whitespace-nowrap text-[var(--artman-inverse-fg)]/[0.045]"
                 style={{
                   fontSize: "clamp(3.8rem, 7.5vw, 6.8rem)",
                   lineHeight: 0.9,
@@ -382,13 +382,13 @@ export default function ArtmanGsapShowcase() {
 
         {/* Top header bar */}
         <div className="relative z-10 mb-5 flex items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#C9AF0F]/40 bg-[#C9AF0F]/15 px-3 py-1 text-xs font-bold text-[#C9AF0F]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--artman-gold)]/40 bg-[var(--artman-gold)]/15 px-3 py-1 text-xs font-bold text-[var(--artman-gold)]">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>مدل‌های منتخب عمده</span>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[#E4E3DE]">
-            <span className="artman-tabular font-bold text-[#C9AF0F]">
+          <div className="flex items-center gap-2 text-xs text-[var(--artman-inverse-fg)]/80">
+            <span className="artman-tabular font-bold text-[var(--artman-gold)]">
               {RUNWAY_SLIDES[activeSlide].num}
             </span>
             <span>/</span>
@@ -409,21 +409,20 @@ export default function ArtmanGsapShowcase() {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className="rounded-full px-3 py-1 text-xs font-bold"
-                    style={{ backgroundColor: "#C9AF0F", color: "#110F13" }}
+                    className="rounded-full bg-[var(--artman-btn-bg)] px-3 py-1 text-xs font-bold text-[var(--artman-btn-fg)]"
                   >
                     {slide.tag}
                   </span>
-                  <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-[#E4E3DE]">
+                  <span className="rounded-full border border-[var(--artman-inverse-fg)]/15 bg-[var(--artman-inverse-fg)]/5 px-3 py-1 text-xs font-medium text-[var(--artman-inverse-fg)]/85">
                     {slide.color}
                   </span>
                 </div>
 
-                <h2 className="text-3xl leading-[1.25] font-extrabold text-[#FFFFFF] lg:text-4xl">
+                <h2 className="text-3xl leading-[1.25] font-extrabold text-[var(--artman-inverse-fg)] lg:text-4xl">
                   {slide.title}
                 </h2>
 
-                <p className="max-w-lg text-sm leading-7 text-[#E4E3DE]/90 lg:text-[15px]">
+                <p className="max-w-lg text-sm leading-7 text-[var(--artman-inverse-fg)]/80 lg:text-[15px]">
                   {slide.summary}
                 </p>
 
@@ -431,10 +430,10 @@ export default function ArtmanGsapShowcase() {
                   {slide.specs.map((spec) => (
                     <span
                       key={spec}
-                      className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-[#FFFFFF]"
+                      className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--artman-inverse-fg)]/15 bg-[var(--artman-inverse-fg)]/[0.06] px-2.5 py-1.5 text-xs font-medium text-[var(--artman-inverse-fg)]"
                     >
                       <Layers
-                        className="h-3.5 w-3.5 text-[#C9AF0F]"
+                        className="h-3.5 w-3.5 text-[var(--artman-gold)]"
                         aria-hidden="true"
                       />
                       {spec}
@@ -446,15 +445,14 @@ export default function ArtmanGsapShowcase() {
                   <ArtmanMagnetic strength={0.2}>
                     <Link
                       href="/products"
-                      className="artman-cta-sweep inline-flex min-h-[46px] items-center gap-2 rounded-[14px] px-5 py-2.5 text-sm font-bold transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
-                      style={{ backgroundColor: "#C9AF0F", color: "#110F13" }}
+                      className="artman-cta-sweep inline-flex min-h-[46px] items-center gap-2 rounded-[14px] bg-[var(--artman-btn-bg)] px-5 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--artman-btn-hover)] active:scale-[0.98]"
                     >
                       <span>جزئیات و رنگ‌های {slide.title}</span>
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </ArtmanMagnetic>
-                  <span className="inline-flex items-center gap-1.5 text-xs text-[#E4E3DE]/80">
-                    <Truck className="h-3.5 w-3.5 text-[#C9AF0F]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 text-xs text-[var(--artman-inverse-fg)]/75">
+                    <Truck className="h-3.5 w-3.5 text-[var(--artman-gold)]" aria-hidden="true" />
                     پیگیری با کد مرسوله
                   </span>
                 </div>
@@ -476,7 +474,7 @@ export default function ArtmanGsapShowcase() {
                 cx="180"
                 cy="180"
                 r="172"
-                stroke="#C9AF0F"
+                stroke="var(--artman-gold)"
                 strokeWidth="1.2"
                 strokeDasharray="6 10"
               />
@@ -484,13 +482,14 @@ export default function ArtmanGsapShowcase() {
                 cx="180"
                 cy="180"
                 r="148"
-                stroke="rgba(255,255,255,0.2)"
+                stroke="var(--artman-inverse-fg)"
+                strokeOpacity="0.2"
                 strokeWidth="1"
               />
-              <line x1="180" y1="2" x2="180" y2="24" stroke="#C9AF0F" strokeWidth="2" />
-              <line x1="180" y1="336" x2="180" y2="358" stroke="#C9AF0F" strokeWidth="2" />
-              <line x1="2" y1="180" x2="24" y2="180" stroke="#C9AF0F" strokeWidth="2" />
-              <line x1="336" y1="180" x2="358" y2="180" stroke="#C9AF0F" strokeWidth="2" />
+              <line x1="180" y1="2" x2="180" y2="24" stroke="var(--artman-gold)" strokeWidth="2" />
+              <line x1="180" y1="336" x2="180" y2="358" stroke="var(--artman-gold)" strokeWidth="2" />
+              <line x1="2" y1="180" x2="24" y2="180" stroke="var(--artman-gold)" strokeWidth="2" />
+              <line x1="336" y1="180" x2="358" y2="180" stroke="var(--artman-gold)" strokeWidth="2" />
             </svg>
 
             {/* Stacked sneaker frames */}
@@ -499,7 +498,7 @@ export default function ArtmanGsapShowcase() {
                 <div
                   key={slide.id}
                   data-runway-photo
-                  className="absolute inset-0 overflow-hidden rounded-[20px] border-2 border-[#C9AF0F]/55 bg-[#FFFFFF] shadow-[0_22px_50px_rgba(0,0,0,0.45)]"
+                  className="absolute inset-0 overflow-hidden rounded-[20px] border-2 border-[var(--artman-gold)]/55 bg-[#F5F5F3] shadow-[0_22px_50px_rgba(0,0,0,0.45)]"
                   style={{ opacity: idx === 0 ? 1 : 0 }}
                 >
                   <img
@@ -512,7 +511,7 @@ export default function ArtmanGsapShowcase() {
                     className="h-full w-full scale-[1.16] object-cover object-[50%_42%]"
                   />
                   <span
-                    className="artman-tabular absolute right-3 bottom-3 rounded-full border border-[#110F13]/15 bg-[#110F13]/90 px-3 py-1 text-xs font-bold text-[#C9AF0F]"
+                    className="artman-tabular absolute right-3 bottom-3 rounded-full border border-[var(--artman-gold)]/30 bg-[var(--artman-inverse-bg)]/90 px-3 py-1 text-xs font-bold text-[var(--artman-gold)]"
                   >
                     {slide.num} — {slide.latin}
                   </span>
@@ -523,7 +522,7 @@ export default function ArtmanGsapShowcase() {
         </div>
 
         {/* Bottom Interactive Chapter Switcher & Scroll Scrub Bar */}
-        <div className="relative z-10 mt-6 border-t border-white/15 pt-4">
+        <div className="relative z-10 mt-6 border-t border-[var(--artman-inverse-fg)]/15 pt-4">
           <div className="mb-2.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               {RUNWAY_SLIDES.map((slide, idx) => {
@@ -536,8 +535,8 @@ export default function ArtmanGsapShowcase() {
                     aria-current={isActive ? "step" : undefined}
                     className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
                       isActive
-                        ? "border-[#C9AF0F] bg-[#C9AF0F] text-[#110F13]"
-                        : "border-white/20 bg-white/5 text-[#E4E3DE] hover:border-[#C9AF0F]/60 hover:text-[#FFFFFF]"
+                        ? "border-[var(--artman-gold)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                        : "border-[var(--artman-inverse-fg)]/20 bg-[var(--artman-inverse-fg)]/5 text-[var(--artman-inverse-fg)]/80 hover:border-[var(--artman-gold)]/60 hover:text-[var(--artman-inverse-fg)]"
                     }`}
                   >
                     <span className="artman-tabular ml-1">{slide.num}</span>
@@ -546,18 +545,18 @@ export default function ArtmanGsapShowcase() {
                 );
               })}
             </div>
-            <span className="text-[11px] text-[#E4E3DE]/75">
+            <span className="text-[11px] text-[var(--artman-inverse-fg)]/70">
               برای دیدن مدل بعدی، صفحه را پایین بکشید
             </span>
           </div>
 
           <div
             aria-hidden="true"
-            className="h-1 w-full overflow-hidden rounded-full bg-white/15"
+            className="h-1 w-full overflow-hidden rounded-full bg-[var(--artman-inverse-fg)]/15"
           >
             <div
               data-runway-progress
-              className="h-full w-full rounded-full bg-[#C9AF0F]"
+              className="h-full w-full rounded-full bg-[var(--artman-gold)]"
               style={{ transformOrigin: "right center", transform: "scaleX(0.33)" }}
             />
           </div>
@@ -567,10 +566,10 @@ export default function ArtmanGsapShowcase() {
       {/* Mobile Compact Deck (Zero pinning jank, crisp 360px overflow-safe) */}
       <div className="space-y-3 md:hidden">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-base font-extrabold text-[#110F13]">
+          <h2 className="text-base font-extrabold text-[var(--artman-ink)]">
             ویترین مدل‌های منتخب
           </h2>
-          <span className="rounded-full border border-[#E3D47E] bg-[#FBF7DF] px-2.5 py-0.5 text-[10px] font-bold text-[#725E00]">
+          <span className="rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--artman-gold-ink)]">
             پخش عمده
           </span>
         </div>
@@ -580,10 +579,9 @@ export default function ArtmanGsapShowcase() {
             <article
               key={slide.id}
               data-mobile-runway-card
-              className="flex min-w-0 items-center gap-3 overflow-hidden rounded-[18px] border border-[#110F13] bg-[#110F13] p-2.5 text-[#FFFFFF]"
-              style={{ backgroundColor: "#110F13", borderColor: "#110F13" }}
+              className="flex min-w-0 items-center gap-3 overflow-hidden rounded-[18px] border border-[var(--artman-gold)]/25 bg-[var(--artman-inverse-bg)] p-2.5 text-[var(--artman-inverse-fg)]"
             >
-              <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-[12px] bg-[#FFFFFF]">
+              <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-[12px] bg-[#F5F5F3]">
                 <img
                   src={slide.src}
                   alt={slide.alt}
@@ -596,17 +594,17 @@ export default function ArtmanGsapShowcase() {
               </div>
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="artman-tabular rounded-full bg-[#C9AF0F] px-2 py-0.5 text-[10px] font-bold text-[#110F13]">
+                  <span className="artman-tabular rounded-full bg-[var(--artman-btn-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--artman-btn-fg)]">
                     {slide.num}
                   </span>
-                  <span className="truncate text-[10px] text-[#E4E3DE]">
+                  <span className="truncate text-[10px] text-[var(--artman-inverse-fg)]/80">
                     {slide.tag}
                   </span>
                 </div>
-                <h3 className="truncate text-sm font-bold text-[#FFFFFF]">
+                <h3 className="truncate text-sm font-bold text-[var(--artman-inverse-fg)]">
                   {slide.title}
                 </h3>
-                <p className="line-clamp-2 text-[11px] leading-5 text-[#E4E3DE]/85">
+                <p className="line-clamp-2 text-[11px] leading-5 text-[var(--artman-inverse-fg)]/80">
                   {slide.summary}
                 </p>
               </div>

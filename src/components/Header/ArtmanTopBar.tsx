@@ -16,6 +16,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
 import { ArtmanScrollProgress } from "@/components/artman/ArtmanMotion";
+import { ThemeToggleButton } from "@/components/Theme/ThemeToggleButton";
 
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const toFaDigits = (n: number) =>
@@ -76,21 +77,19 @@ export default function ArtmanTopBar() {
 
   return (
     <header
-      className={`relative overflow-x-clip border-b border-[var(--artman-border)] bg-white/92 backdrop-blur-md transition-[shadow,background-color] duration-300 sm:sticky sm:top-0 sm:z-30 ${
-        scrolled ? "shadow-[0_8px_28px_rgba(17,15,19,0.07)]" : "shadow-none"
+      className={`relative z-30 border-b backdrop-blur-md transition-[shadow,background-color,border-color] duration-300 sm:sticky sm:top-0 sm:z-30 ${
+        scrolled ? "shadow-[var(--artman-shadow-soft)]" : "shadow-none"
       }`}
       style={{
-        backgroundColor: scrolled
-          ? "rgba(255, 255, 255, 0.94)"
-          : "rgba(255, 255, 255, 0.98)",
-        borderBottomColor: scrolled ? "var(--artman-border)" : "rgba(228, 227, 222, 0.65)",
+        backgroundColor: "var(--artman-header-bg)",
+        borderBottomColor: "var(--artman-border)",
       }}
     >
       <div className="artman-gold-bar artman-gold-sheen" aria-hidden="true" />
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-2.5">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-2.5 py-2 sm:gap-3 sm:px-6 sm:py-2.5">
         <Link
           href="/"
-          className="flex min-h-[44px] min-w-0 shrink-0 items-center gap-2 rounded-[12px] text-[var(--artman-charcoal)]"
+          className="flex min-h-[44px] min-w-0 shrink items-center gap-2 rounded-[12px] text-[var(--artman-charcoal)]"
           style={{ color: "var(--artman-charcoal)" }}
         >
           <span className="hidden sm:flex sm:items-center">
@@ -99,27 +98,27 @@ export default function ArtmanTopBar() {
               decorative
               className="h-10 w-auto shrink-0"
             />
-            <span className="sr-only">آرتمان شوز — صفحه اصلی</span>
+            <span className="sr-only">آرتمن شوز — صفحه اصلی</span>
           </span>
-          <span className="flex items-center gap-2 sm:hidden">
+          <span className="flex min-w-0 items-center gap-1.5 sm:hidden">
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-0.5"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border p-0.5"
               style={{
                 backgroundColor: "var(--artman-soft)",
                 borderColor: "var(--artman-border)",
               }}
             >
-              <ArtmanLogo variant="mark" decorative className="h-8 w-8" />
+              <ArtmanLogo variant="mark" decorative className="h-7 w-7" />
             </span>
-            <span className="flex flex-col leading-tight">
+            <span className="flex min-w-0 flex-col leading-tight">
               <span
-                className="text-sm font-bold tracking-tight text-[var(--artman-charcoal)]"
+                className="truncate text-[13px] font-bold tracking-tight text-[var(--artman-charcoal)]"
                 style={{ color: "var(--artman-charcoal)" }}
               >
-                آرتمان شوز
+                آرتمن شوز
               </span>
               <span
-                className="text-[10px] text-[var(--artman-ink-muted)]"
+                className="truncate text-[10px] text-[var(--artman-ink-muted)]"
                 style={{ color: "var(--artman-ink-muted)" }}
               >
                 پخش عمده کارتنی
@@ -160,9 +159,9 @@ export default function ArtmanTopBar() {
                         badgePopKey > 0 ? "artman-badge-pop" : ""
                       }`}
                       style={{
-                        backgroundColor: "var(--artman-gold)",
-                        color: "var(--artman-charcoal)",
-                        borderColor: "var(--artman-gold-hover)",
+                        backgroundColor: "var(--artman-btn-bg)",
+                        color: "var(--artman-btn-fg)",
+                        borderColor: "var(--artman-btn-hover)",
                       }}
                     >
                       {toFaDigits(badge)}
@@ -176,18 +175,20 @@ export default function ArtmanTopBar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <ThemeToggleButton variant="compact" />
+
           {isAdmin && (
             <Link
               href="/admin"
               className={
                 pathname.startsWith("/admin")
-                  ? "artman-nav-admin-active inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[14px] px-2.5 py-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm"
-                  : "artman-nav-admin inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[14px] px-2.5 py-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm"
+                  ? "artman-nav-admin-active inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-[14px] px-2 py-2 text-xs font-semibold transition-colors sm:gap-1.5 sm:px-3 sm:text-sm"
+                  : "artman-nav-admin inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-[14px] px-2 py-2 text-xs font-semibold transition-colors sm:gap-1.5 sm:px-3 sm:text-sm"
               }
             >
               <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">پنل مدیریت</span>
-              <span className="sm:hidden">مدیریت</span>
+              <span className="hidden xs:inline sm:hidden">مدیریت</span>
             </Link>
           )}
 
@@ -210,14 +211,14 @@ export default function ArtmanTopBar() {
               }
             >
               <User className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="max-w-[78px] truncate sm:max-w-[110px]">
+              <span className="max-w-[54px] truncate xs:max-w-[78px] sm:max-w-[110px]">
                 {userDisplay}
               </span>
             </Link>
           ) : (
             <Link
               href={`/login?next=${encodeURIComponent(pathname === "/login" ? "/" : pathname)}`}
-              className="artman-btn-primary inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[14px] px-3.5 py-2 text-xs font-bold transition-colors sm:text-sm"
+              className="artman-btn-primary inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[14px] px-3 py-2 text-xs font-bold transition-colors sm:px-3.5 sm:text-sm"
             >
               <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>ورود</span>

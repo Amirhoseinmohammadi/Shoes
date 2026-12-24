@@ -376,7 +376,7 @@ const ProfilePage = () => {
     return (
       <div className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-soft)]">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[#110F13]" />
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[var(--artman-charcoal)]" />
           <p className="text-sm text-[var(--artman-ink-muted)]">
             در حال بارگذاری...
           </p>
@@ -407,7 +407,7 @@ const ProfilePage = () => {
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
               <Link
                 href="/login?next=/profile"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#C9AF0F] px-6 py-2.5 text-sm font-bold text-[#110F13] transition hover:bg-[#A68E0C]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--artman-btn-bg)] px-6 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] transition hover:bg-[var(--artman-btn-hover)]"
               >
                 ورود / ثبت‌نام
               </Link>
@@ -437,7 +437,7 @@ const ProfilePage = () => {
       icon: <FiTool size={20} />,
       label: "پنل مدیریت",
       href: "/admin",
-      color: "bg-[#110F13] text-[#C9AF0F]",
+      color: "bg-[var(--artman-inverse-bg)] text-[var(--artman-gold)]",
       adminOnly: true,
     },
     {
@@ -501,7 +501,7 @@ const ProfilePage = () => {
               onClick={() => handleCopyCoupon(coupon.id, coupon.code)}
               className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)] ${
                 inUnbox && !feedback?.ok
-                  ? "border border-[#A68E0C]/50 bg-[#C9AF0F] text-[#110F13] hover:bg-[#A68E0C]"
+                  ? "border border-[var(--artman-gold-border)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
                   : "border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-charcoal)] hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-soft)]"
               }`}
             >
@@ -532,7 +532,7 @@ const ProfilePage = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span className="artman-tabular rounded-full border border-[#A68E0C]/40 bg-[#C9AF0F] px-2.5 py-0.5 font-bold text-[#110F13]">
+            <span className="artman-tabular rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-btn-bg)] px-2.5 py-0.5 font-bold text-[var(--artman-btn-fg)]">
               {rewardValue} تخفیف
             </span>
             <span
@@ -624,32 +624,32 @@ const ProfilePage = () => {
           </div>
         </div>
 
-        {/* Flagship Black-and-Gold ARTMan Studio Membership Card */}
+        {/* Flagship Dark-and-Gold Artman Shoes Membership Card */}
         <motion.section
-          aria-label="کارت عضویت باشگاه آرتمان شوز"
+          aria-label="کارت عضویت باشگاه آرتمن شوز"
           initial={prefersReduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.36, ease: ARTMAN_EASE }}
-          className="relative overflow-hidden rounded-[22px] border border-[#C9AF0F]/45 bg-[#110F13] text-[#FFFFFF] shadow-[0_18px_40px_rgba(17,15,19,0.24)]"
+          className="relative overflow-hidden rounded-[22px] border border-[var(--artman-gold)]/45 bg-[var(--artman-inverse-bg)] text-[var(--artman-inverse-fg)] shadow-[var(--artman-shadow-elevated)]"
         >
           {/* Business-card diagonal gold hairline top strip */}
           <div
             aria-hidden="true"
-            className="h-1.5 w-full bg-[linear-gradient(110deg,#110F13_0%,#110F13_50%,#C9AF0F_50%,#C9AF0F_76%,#242129_76%,#242129_100%)]"
+            className="h-1.5 w-full bg-[linear-gradient(110deg,var(--artman-inverse-bg)_0%,var(--artman-inverse-bg)_50%,var(--artman-gold)_50%,var(--artman-gold)_76%,color-mix(in_srgb,var(--artman-inverse-fg)_15%,var(--artman-inverse-bg))_76%,color-mix(in_srgb,var(--artman-inverse-fg)_15%,var(--artman-inverse-bg))_100%)]"
           />
 
           {/* Subtle diagonal brand cut & soft ambient gold sheen — clipped cleanly inside */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rotate-12 bg-[radial-gradient(circle,rgba(201,175,15,0.24)_0%,transparent_68%)]"
+            className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rotate-12 bg-[radial-gradient(circle,color-mix(in_srgb,var(--artman-gold)_24%,transparent)_0%,transparent_68%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-36 -skew-x-12 -translate-x-16 bg-gradient-to-l from-[#C9AF0F]/14 via-[#C9AF0F]/5 to-transparent"
+            className="pointer-events-none absolute inset-y-0 left-0 w-36 -skew-x-12 -translate-x-16 bg-gradient-to-l from-[var(--artman-gold)]/14 via-[var(--artman-gold)]/5 to-transparent"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-10 left-8 h-24 w-48 -rotate-12 border-t border-[#C9AF0F]/25"
+            className="pointer-events-none absolute -bottom-10 left-8 h-24 w-48 -rotate-12 border-t border-[var(--artman-gold)]/25"
           />
 
           <div className="relative z-10 space-y-5 p-5 sm:p-6">
@@ -662,26 +662,26 @@ const ProfilePage = () => {
               />
               <div className="flex flex-wrap items-center gap-1.5">
                 {isAdmin && (
-                  <span className="rounded-full border border-[#C9AF0F]/55 bg-[#C9AF0F] px-2.5 py-0.5 text-[11px] font-bold text-[#110F13]">
+                  <span className="rounded-full border border-[var(--artman-gold)]/55 bg-[var(--artman-btn-bg)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--artman-btn-fg)]">
                     مدیر فروشگاه
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#C9AF0F]/40 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#FBF7DF]">
-                  <FiAward size={12} aria-hidden="true" className="text-[#C9AF0F]" />
-                  عضویت آرتمان شوز
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--artman-gold)]/40 bg-[var(--artman-inverse-fg)]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--artman-inverse-fg)]">
+                  <FiAward size={12} aria-hidden="true" className="text-[var(--artman-gold)]" />
+                  عضویت آرتمن شوز
                 </span>
               </div>
             </div>
 
             {/* Card middle: member identity + AnimatedNumber points balance */}
-            <div className="flex flex-wrap items-end justify-between gap-4 border-t border-white/10 pt-4">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-t border-[var(--artman-inverse-fg)]/10 pt-4">
               <div className="flex min-w-0 flex-1 items-center gap-3.5">
-                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border-2 border-[#C9AF0F] bg-[#1B1820] text-lg font-extrabold text-[#C9AF0F] shadow-[0_0_0_4px_rgba(201,175,15,0.12)]">
+                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border-2 border-[var(--artman-gold)] bg-[var(--artman-inverse-bg)] text-lg font-extrabold text-[var(--artman-gold)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--artman-gold)_15%,transparent)]">
                   {displayName.charAt(0) || "م"}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-lg font-bold text-[#FFFFFF]">
+                    <h2 className="truncate text-lg font-bold text-[var(--artman-inverse-fg)]">
                       {displayName}
                     </h2>
                     <button
@@ -696,14 +696,14 @@ const ProfilePage = () => {
                         setNameFeedback(null);
                         setEditingName((prev) => !prev);
                       }}
-                      className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[9px] border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-[#FFFFFF] transition hover:border-[#C9AF0F] hover:bg-white/15"
+                      className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[9px] border border-[var(--artman-inverse-fg)]/20 bg-[var(--artman-inverse-fg)]/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--artman-inverse-fg)] transition hover:border-[var(--artman-gold)] hover:bg-[var(--artman-inverse-fg)]/15"
                     >
-                      <FiEdit2 size={11} aria-hidden="true" className="text-[#C9AF0F]" />
+                      <FiEdit2 size={11} aria-hidden="true" className="text-[var(--artman-gold)]" />
                       ویرایش نام
                     </button>
                   </div>
 
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#E4E3DE]">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--artman-inverse-fg)]/80">
                     {displayPhone && (
                       <span className="artman-ltr truncate font-mono" dir="ltr">
                         {displayPhone}
@@ -724,59 +724,59 @@ const ProfilePage = () => {
               </div>
 
               <div className="shrink-0 text-right sm:text-left">
-                <div className="text-[11px] font-medium text-[#E4E3DE]/80">
+                <div className="text-[11px] font-medium text-[var(--artman-inverse-fg)]/80">
                   امتیازهای شما
                 </div>
                 <div className="mt-0.5 flex items-baseline gap-1.5">
                   <AnimatedNumber
                     value={currentPoints}
-                    className="text-3xl font-extrabold tracking-tight text-[#C9AF0F] sm:text-4xl"
+                    className="text-3xl font-extrabold tracking-tight text-[var(--artman-gold)] sm:text-4xl"
                   />
-                  <span className="text-xs font-bold text-[#FBF7DF]">امتیاز</span>
+                  <span className="text-xs font-bold text-[var(--artman-inverse-fg)]/90">امتیاز</span>
                 </div>
               </div>
             </div>
 
             {/* Sleek animated reward progress bar directly on the membership card */}
-            <div className="rounded-[14px] border border-white/10 bg-white/[0.06] p-3.5 backdrop-blur-xs">
+            <div className="rounded-[14px] border border-[var(--artman-inverse-fg)]/10 bg-[var(--artman-inverse-fg)]/[0.06] p-3.5 backdrop-blur-xs">
               {profileLoading ? (
-                <p className="text-xs text-[#E4E3DE]/80">
+                <p className="text-xs text-[var(--artman-inverse-fg)]/80">
                   در حال محاسبهٔ پیشرفت جوایز...
                 </p>
               ) : loyaltyPoints?.reachedHighestTier ? (
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-[#F3DC4B]">
-                      بالاترین پلهٔ باشگاه آرتمان شوز فعال است
+                    <span className="font-bold text-[var(--artman-gold)]">
+                      بالاترین پلهٔ باشگاه آرتمن شوز فعال است
                     </span>
-                    <span className="artman-tabular font-semibold text-[#E4E3DE]">
+                    <span className="artman-tabular font-semibold text-[var(--artman-inverse-fg)]/85">
                       +{formatFa(pointsPerOrder)} امتیاز / تحویل
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--artman-inverse-fg)]/15">
                     <motion.div
                       initial={prefersReduced ? false : { scaleX: 0 }}
                       animate={{ scaleX: 1 }}
                       transition={{ duration: 0.65, ease: ARTMAN_EASE }}
-                      className="h-full w-full origin-right rounded-full bg-gradient-to-l from-[#F3DC4B] via-[#C9AF0F] to-[#B7A11A]"
+                      className="h-full w-full origin-right rounded-full bg-[var(--artman-gold)]"
                     />
                   </div>
                 </div>
               ) : nextRule ? (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="min-w-0 font-bold text-[#FFFFFF]">
+                    <span className="min-w-0 font-bold text-[var(--artman-inverse-fg)]">
                       فاصله تا جایزهٔ بعدی:{" "}
-                      <span className="text-[#C9AF0F]">
+                      <span className="text-[var(--artman-gold)]">
                         {formatFa(pointsRemaining)} امتیاز
                       </span>
                     </span>
-                    <span className="artman-tabular shrink-0 text-[11px] font-medium text-[#E4E3DE]">
+                    <span className="artman-tabular shrink-0 text-[11px] font-medium text-[var(--artman-inverse-fg)]/85">
                       {formatFa(currentPoints)} از {formatFa(nextRule.minPoints)}
                     </span>
                   </div>
                   <div
-                    className="h-2.5 w-full overflow-hidden rounded-full bg-white/15"
+                    className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--artman-inverse-fg)]/15"
                     role="progressbar"
                     aria-valuemin={0}
                     aria-valuemax={nextRule.minPoints}
@@ -787,13 +787,13 @@ const ProfilePage = () => {
                       initial={prefersReduced ? false : { width: "0%" }}
                       animate={{ width: `${progressPercent}%` }}
                       transition={{ duration: 0.7, ease: ARTMAN_EASE }}
-                      className="h-full rounded-full bg-gradient-to-l from-[#F3DC4B] via-[#C9AF0F] to-[#B7A11A]"
+                      className="h-full rounded-full bg-[var(--artman-gold)]"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#E4E3DE]/90">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--artman-inverse-fg)]/90">
                     <span>
                       پاداش پیش‌رو:{" "}
-                      <strong className="text-[#F3DC4B]">
+                      <strong className="text-[var(--artman-gold)]">
                         {formatRewardValue(
                           nextRule.rewardType,
                           nextRule.discountPercent,
@@ -809,9 +809,9 @@ const ProfilePage = () => {
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#E4E3DE]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--artman-inverse-fg)]/85">
                   <span>بابت هر سفارش تحویل‌شده</span>
-                  <span className="artman-tabular font-bold text-[#C9AF0F]">
+                  <span className="artman-tabular font-bold text-[var(--artman-gold)]">
                     +{formatFa(pointsPerOrder)} امتیاز •{" "}
                     {formatFa(successfulOrders)} سفارش موفق
                   </span>
@@ -866,7 +866,7 @@ const ProfilePage = () => {
                   <button
                     type="submit"
                     disabled={savingName}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center rounded-[12px] bg-[#C9AF0F] px-4 py-1.5 text-xs font-bold text-[#110F13] transition hover:bg-[#A68E0C] disabled:opacity-50"
+                    className="inline-flex min-h-[42px] cursor-pointer items-center rounded-[12px] bg-[var(--artman-btn-bg)] px-4 py-1.5 text-xs font-bold text-[var(--artman-btn-fg)] transition hover:bg-[var(--artman-btn-hover)] disabled:opacity-50"
                   >
                     {savingName ? "در حال ذخیره..." : "ذخیره تغییرات"}
                   </button>
@@ -906,7 +906,7 @@ const ProfilePage = () => {
             <div className="flex min-w-0 items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#C9AF0F] text-[#110F13]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
               >
                 <FiGift size={20} />
               </span>
@@ -923,7 +923,7 @@ const ProfilePage = () => {
               </div>
             </div>
             {usableCoupons.length > 0 && (
-              <span className="artman-tabular shrink-0 rounded-full border border-[#A68E0C]/40 bg-[#C9AF0F] px-2.5 py-1 text-xs font-bold text-[#110F13]">
+              <span className="artman-tabular shrink-0 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-btn-bg)] px-2.5 py-1 text-xs font-bold text-[var(--artman-btn-fg)]">
                 {formatFa(usableCoupons.length)} جایزه آمادهٔ استفاده
               </span>
             )}
@@ -1039,7 +1039,7 @@ const ProfilePage = () => {
                       initial={prefersReduced ? false : { width: "0%" }}
                       animate={{ width: `${progressPercent}%` }}
                       transition={{ duration: 0.7, ease: ARTMAN_EASE }}
-                      className="h-full rounded-full bg-[#C9AF0F]"
+                      className="h-full rounded-full bg-[var(--artman-gold)]"
                     />
                   </div>
                 </div>
@@ -1059,7 +1059,7 @@ const ProfilePage = () => {
                           key={rule.id}
                           className={`artman-tabular rounded-full border px-2.5 py-0.5 font-semibold ${
                             reached
-                              ? "border-[#A68E0C]/40 bg-[#C9AF0F] text-[#110F13]"
+                              ? "border-[var(--artman-gold-border)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
                               : "border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-ink-muted)]"
                           }`}
                         >

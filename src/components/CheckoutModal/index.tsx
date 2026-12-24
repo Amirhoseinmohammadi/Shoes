@@ -556,7 +556,7 @@ export default function CheckoutModal({
           {/* Backdrop */}
           <motion.div
             aria-hidden="true"
-            className="absolute inset-0 bg-[#110F13]/55 backdrop-blur-[3px]"
+            className="absolute inset-0 bg-[var(--artman-inverse-bg)]/60 backdrop-blur-[3px]"
             initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -590,18 +590,18 @@ export default function CheckoutModal({
                 ? { duration: 0 }
                 : { duration: 0.3, ease: ARTMAN_EASE }
             }
-            className="relative z-10 flex max-h-[92dvh] w-full max-w-lg min-w-0 flex-col overflow-hidden rounded-t-[24px] border border-[#E4E3DE] bg-[#FFFFFF] text-[#110F13] shadow-[0_24px_60px_rgba(17,15,19,0.28)] sm:max-h-[90dvh] sm:rounded-[20px]"
+            className="relative z-10 flex max-h-[92dvh] w-full max-w-lg min-w-0 flex-col overflow-hidden rounded-t-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] shadow-[var(--artman-shadow-elevated)] sm:max-h-[90dvh] sm:rounded-[20px]"
           >
             {/* Mobile grab handle */}
             <div
               aria-hidden="true"
-              className="mx-auto mt-2.5 mb-0.5 h-1 w-10 shrink-0 rounded-full bg-[#D0CFC8] sm:hidden"
+              className="mx-auto mt-2.5 mb-0.5 h-1 w-10 shrink-0 rounded-full bg-[var(--artman-sand-strong)] sm:hidden"
             />
 
             {/* Diagonal gold hairline accent */}
             <div
               aria-hidden="true"
-              className="h-[3px] w-full shrink-0 bg-[linear-gradient(120deg,#110F13_0%,#110F13_58%,#C9AF0F_58%,#C9AF0F_84%,#E3D47E_84%,#110F13_86%,#110F13_100%)]"
+              className="h-[3px] w-full shrink-0 bg-[linear-gradient(120deg,var(--artman-charcoal)_0%,var(--artman-charcoal)_58%,var(--artman-gold)_58%,var(--artman-gold)_84%,var(--artman-gold-border)_84%,var(--artman-charcoal)_86%,var(--artman-charcoal)_100%)]"
             />
 
             <AnimatePresence mode="wait" initial={false}>
@@ -622,7 +622,7 @@ export default function CheckoutModal({
                 >
                   {/* Success header close button */}
                   <div className="flex items-center justify-between px-5 pt-4">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E3D47E] bg-[#FBF7DF] px-3 py-1 text-xs font-bold text-[#725E00]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-3 py-1 text-xs font-bold text-[var(--artman-gold-ink)]">
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       ثبت نهایی انجام شد
                     </span>
@@ -630,7 +630,7 @@ export default function CheckoutModal({
                       type="button"
                       onClick={onClose}
                       aria-label="بستن"
-                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[#E4E3DE] bg-[#F5F5F3] text-[#110F13] transition-colors hover:bg-[#E4E3DE]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#110F13]"
+                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)]"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -638,7 +638,7 @@ export default function CheckoutModal({
 
                   {/* Signature Carton Closing Animation + Order Receipt */}
                   <div className="flex flex-1 flex-col items-center px-5 pt-3 pb-6 text-center">
-                    <div className="relative flex w-full items-center justify-center rounded-[20px] bg-[radial-gradient(circle_at_center,#FBF7DF_0%,#F5F5F3_68%,transparent_100%)] py-5">
+                    <div className="relative flex w-full items-center justify-center rounded-[20px] bg-[radial-gradient(circle_at_center,var(--artman-gold-soft)_0%,var(--artman-soft)_68%,transparent_100%)] py-5">
                       <CartonClosingSuccess
                         size={164}
                         replayKey={submittedOrder.orderId}
@@ -648,34 +648,34 @@ export default function CheckoutModal({
 
                     <h2
                       id={titleId}
-                      className="mt-4 text-xl font-extrabold text-[#110F13] sm:text-2xl"
+                      className="mt-4 text-xl font-extrabold text-[var(--artman-ink)] sm:text-2xl"
                     >
                       سفارش شما ثبت شد
                     </h2>
-                    <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#4B494E] sm:text-sm">
+                    <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[var(--artman-ink-muted)] sm:text-sm">
                       سفارش عمده شما با موفقیت در صف بررسی قرار گرفت. همکاران ما
                       برای هماهنگی تسویه و ارسال با شما تماس می‌گیرند.
                     </p>
 
                     {/* Order ID & Tracking code */}
                     <div className="mt-5 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      <div className="rounded-[16px] border border-[#E4E3DE] bg-[#F5F5F3] p-3 text-center">
-                        <span className="block text-[11px] font-medium text-[#4B494E]">
+                      <div className="rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-center">
+                        <span className="block text-[11px] font-medium text-[var(--artman-ink-muted)]">
                           شماره سفارش
                         </span>
-                        <span className="artman-tabular mt-1 block text-base font-extrabold text-[#110F13]">
+                        <span className="artman-tabular mt-1 block text-base font-extrabold text-[var(--artman-ink)]">
                           #{formatFa(submittedOrder.orderId)}
                         </span>
                       </div>
 
-                      <div className="rounded-[16px] border border-[#E3D47E] bg-[#FBF7DF]/80 p-3 text-center">
-                        <span className="block text-[11px] font-medium text-[#725E00]">
+                      <div className="rounded-[16px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)]/80 p-3 text-center">
+                        <span className="block text-[11px] font-medium text-[var(--artman-gold-ink)]">
                           کد پیگیری
                         </span>
                         <div className="mt-1 flex items-center justify-center gap-1.5">
                           <span
                             dir="ltr"
-                            className="artman-ltr font-mono text-sm font-bold text-[#110F13]"
+                            className="artman-ltr font-mono text-sm font-bold text-[var(--artman-ink)]"
                           >
                             {submittedOrder.trackingCode}
                           </span>
@@ -683,11 +683,11 @@ export default function CheckoutModal({
                             type="button"
                             onClick={handleCopyTracking}
                             aria-label="کپی کد پیگیری"
-                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E3D47E] bg-[#FFFFFF] text-[#110F13] transition hover:bg-[#C9AF0F]/20"
+                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[var(--artman-gold-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] transition hover:bg-[var(--artman-gold-soft)]"
                           >
                             {copiedTracking ? (
                               <Check
-                                className="h-3.5 w-3.5 text-[#725E00]"
+                                className="h-3.5 w-3.5 text-[var(--artman-gold-ink)]"
                                 aria-hidden="true"
                               />
                             ) : (
@@ -699,47 +699,46 @@ export default function CheckoutModal({
                     </div>
 
                     {/* Receipt details */}
-                    <div className="mt-4 w-full space-y-2 rounded-[18px] border border-[#E4E3DE] bg-[#FFFFFF] p-4 text-right text-xs shadow-[0_4px_16px_rgba(17,15,19,0.04)]">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[#4B494E]">
+                    <div className="mt-4 w-full space-y-2 rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-4 text-right text-xs shadow-[var(--artman-shadow-soft)]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--artman-ink-muted)]">
                         <span>تعداد کارتن و جفت</span>
-                        <span className="artman-tabular font-bold text-[#110F13]">
+                        <span className="artman-tabular font-bold text-[var(--artman-ink)]">
                           {submittedOrder.cartonSummaryLabel}
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[#4B494E]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--artman-ink-muted)]">
                         <span>شرایط فروش</span>
                         <span
-                          className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-                          style={
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                             submittedOrder.paymentMethod === "CASH"
-                              ? { backgroundColor: "#110F13", color: "#FFFFFF" }
-                              : { backgroundColor: "#C9AF0F", color: "#110F13" }
-                          }
+                              ? "bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                              : "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                          }`}
                         >
                           {submittedOrder.paymentTermLabel}
                         </span>
                       </div>
                       {submittedOrder.discount > 0 && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[#725E00]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--artman-gold-ink)]">
                           <span>کد تخفیف شخصی</span>
                           <span className="artman-tabular font-bold">
                             −{formatToman(submittedOrder.discount)}
                           </span>
                         </div>
                       )}
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E3DE] pt-2.5">
-                        <span className="font-bold text-[#110F13]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--artman-border)] pt-2.5">
+                        <span className="font-bold text-[var(--artman-ink)]">
                           مبلغ نهایی سفارش
                         </span>
-                        <span className="artman-tabular text-sm font-extrabold text-[#110F13]">
+                        <span className="artman-tabular text-sm font-extrabold text-[var(--artman-ink)]">
                           {formatToman(submittedOrder.finalTotal)}
                         </span>
                       </div>
                     </div>
 
-                    <p className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[12px] bg-[#F5F5F3] px-3 py-2 text-[11px] font-medium text-[#4B494E]">
+                    <p className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[12px] bg-[var(--artman-soft)] px-3 py-2 text-[11px] font-medium text-[var(--artman-ink-muted)]">
                       <ShieldCheck
-                        className="h-3.5 w-3.5 shrink-0 text-[#725E00]"
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--artman-gold-ink)]"
                         aria-hidden="true"
                       />
                       تسویه و هماهنگی چک خارج از سایت انجام می‌شود.
@@ -750,8 +749,7 @@ export default function CheckoutModal({
                         ref={trackOrdersLinkRef}
                         href="/orders"
                         onClick={onClose}
-                        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[14px] px-4 py-3 text-sm font-bold transition-colors hover:bg-[#A68E0C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#110F13]"
-                        style={{ backgroundColor: "#C9AF0F", color: "#110F13" }}
+                        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[14px] bg-[var(--artman-btn-bg)] px-4 py-3 text-sm font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)]"
                       >
                         <Package className="h-4 w-4" aria-hidden="true" />
                         پیگیری سفارش‌ها
@@ -759,7 +757,7 @@ export default function CheckoutModal({
                       <button
                         type="button"
                         onClick={onClose}
-                        className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 rounded-[14px] border border-[#E4E3DE] bg-[#FFFFFF] px-4 py-3 text-sm font-semibold text-[#110F13] transition-colors hover:bg-[#F5F5F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#110F13]"
+                        className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-card)] px-4 py-3 text-sm font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)]"
                       >
                         بستن و ادامه خرید
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -783,16 +781,16 @@ export default function CheckoutModal({
                   className="flex min-h-0 flex-1 flex-col overflow-hidden"
                 >
                   {/* Header */}
-                  <div className="shrink-0 border-b border-[#E4E3DE] bg-[#FFFFFF] px-4 pt-3.5 pb-3.5 sm:px-6 sm:pt-4">
+                  <div className="shrink-0 border-b border-[var(--artman-border)] bg-[var(--artman-card)] px-4 pt-3.5 pb-3.5 sm:px-6 sm:pt-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <h2
                           id={titleId}
-                          className="text-lg font-extrabold text-[#110F13]"
+                          className="text-lg font-extrabold text-[var(--artman-ink)]"
                         >
                           مرور و ثبت سفارش
                         </h2>
-                        <p className="artman-tabular mt-0.5 text-xs font-medium text-[#4B494E]">
+                        <p className="artman-tabular mt-0.5 text-xs font-medium text-[var(--artman-ink-muted)]">
                           {cartonSummary.summaryLabel}
                         </p>
                       </div>
@@ -801,24 +799,24 @@ export default function CheckoutModal({
                         onClick={onClose}
                         disabled={loading}
                         aria-label="بستن"
-                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[#E4E3DE] bg-[#F5F5F3] text-[#110F13] transition-colors hover:bg-[#E4E3DE]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#110F13] disabled:opacity-50"
+                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)] disabled:opacity-50"
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
 
                     {isAuthenticated && activeUser && (
-                      <div className="mt-3 flex min-w-0 items-center gap-3 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3] p-2.5">
+                      <div className="mt-3 flex min-w-0 items-center gap-3 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-2.5">
                         {telegramUser?.photo_url ? (
                           <Image
                             src={telegramUser.photo_url}
                             alt="تصویر کاربر"
                             width={36}
                             height={36}
-                            className="h-9 w-9 shrink-0 rounded-full border border-[#E3D47E] object-cover"
+                            className="h-9 w-9 shrink-0 rounded-full border border-[var(--artman-gold-border)] object-cover"
                           />
                         ) : (
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E3D47E] bg-[#FBF7DF] text-sm font-bold text-[#110F13]">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] text-sm font-bold text-[var(--artman-ink)]">
                             {activeUser.first_name?.charAt(0) ||
                               activeUser.authPhone?.slice(-1) ||
                               activeUser.authEmail?.charAt(0)?.toUpperCase() ||
@@ -826,13 +824,13 @@ export default function CheckoutModal({
                           </div>
                         )}
                         <div className="min-w-0 flex-1 text-sm">
-                          <p className="truncate font-bold text-[#110F13]">
+                          <p className="truncate font-bold text-[var(--artman-ink)]">
                             {`${activeUser.first_name || ""} ${activeUser.last_name || ""}`.trim() ||
                               activeUser.authPhone ||
                               activeUser.authEmail ||
-                              "مشتری آرتمان شوز"}
+                              "مشتری آرتمن شوز"}
                           </p>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#4B494E]">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--artman-ink-muted)]">
                             {(activeUser.authPhone || user?.authPhone) && (
                               <span
                                 dir="ltr"
@@ -841,7 +839,7 @@ export default function CheckoutModal({
                                 {activeUser.authPhone || user?.authPhone}
                                 {(activeUser.phoneVerified ||
                                   user?.phoneVerified) && (
-                                  <span className="rounded-full bg-[#FBF7DF] px-2 py-0.5 text-[10px] font-bold text-[#725E00]">
+                                  <span className="rounded-full bg-[var(--artman-gold-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--artman-gold-ink)]">
                                     تأیید شده
                                   </span>
                                 )}
@@ -856,7 +854,7 @@ export default function CheckoutModal({
                                   {activeUser.authEmail || user?.authEmail}
                                   {(activeUser.emailVerified ||
                                     user?.emailVerified) && (
-                                    <span className="rounded-full bg-[#FBF7DF] px-2 py-0.5 text-[10px] font-bold text-[#725E00]">
+                                    <span className="rounded-full bg-[var(--artman-gold-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--artman-gold-ink)]">
                                       تأیید شده
                                     </span>
                                   )}
@@ -881,22 +879,22 @@ export default function CheckoutModal({
                     noValidate
                     className="flex min-h-0 flex-1 flex-col overflow-hidden"
                   >
-                    <div className="min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto overscroll-contain bg-[#FFFFFF] px-4 py-4 sm:px-6 sm:py-5">
+                    <div className="min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto overscroll-contain bg-[var(--artman-card)] px-4 py-4 sm:px-6 sm:py-5">
                       {/* Carton Summary */}
                       {cartItems.length > 0 && (
                         <section
                           aria-label="خلاصه کارتن‌های سفارش"
-                          className="relative min-w-0 overflow-hidden rounded-[20px] border border-[#E4E3DE] bg-[#F5F5F3] p-4"
+                          className="relative min-w-0 overflow-hidden rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-4"
                         >
                           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#110F13]">
+                            <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--artman-ink)]">
                               <Package
-                                className="h-4 w-4 text-[#725E00]"
+                                className="h-4 w-4 text-[var(--artman-gold-ink)]"
                                 aria-hidden="true"
                               />
                               اقلام کارتن
                             </h3>
-                            <span className="artman-tabular inline-flex items-center gap-1 rounded-full border border-[#E3D47E] bg-[#FBF7DF] px-2.5 py-0.5 text-xs font-bold text-[#725E00]">
+                            <span className="artman-tabular inline-flex items-center gap-1 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--artman-gold-ink)]">
                               <AnimatedNumber
                                 value={cartonSummary.totalCartons}
                                 suffix=" کارتن"
@@ -935,22 +933,22 @@ export default function CheckoutModal({
                                     item.id ??
                                     `${item.productId ?? "item"}-${index}`
                                   }
-                                  className="min-w-0 rounded-[16px] border border-[#E4E3DE] bg-[#FFFFFF] p-3"
+                                  className="min-w-0 rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-3"
                                 >
                                   <div className="flex flex-wrap items-start justify-between gap-2">
-                                    <p className="min-w-0 flex-1 text-sm leading-snug font-bold break-words text-[#110F13]">
+                                    <p className="min-w-0 flex-1 text-sm leading-snug font-bold break-words text-[var(--artman-ink)]">
                                       {item.name || "محصول"}
                                     </p>
-                                    <span className="artman-tabular shrink-0 text-sm font-bold text-[#110F13]">
+                                    <span className="artman-tabular shrink-0 text-sm font-bold text-[var(--artman-ink)]">
                                       {formatToman(lineTotal)}
                                     </span>
                                   </div>
 
                                   <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                                    <span className="rounded-full bg-[#F5F5F3] px-2 py-0.5 font-medium text-[#110F13]">
+                                    <span className="rounded-full bg-[var(--artman-soft)] px-2 py-0.5 font-medium text-[var(--artman-ink)]">
                                       رنگ: {item.color?.trim() || "نامشخص"}
                                     </span>
-                                    <span className="artman-tabular rounded-full bg-[#FBF7DF] px-2 py-0.5 font-bold text-[#725E00]">
+                                    <span className="artman-tabular rounded-full bg-[var(--artman-gold-soft)] px-2 py-0.5 font-bold text-[var(--artman-gold-ink)]">
                                       {formatFa(qty)} کارتن
                                       {linePairs !== null
                                         ? ` (${formatFa(linePairs)} جفت)`
@@ -961,7 +959,7 @@ export default function CheckoutModal({
                                   {sizeCounts.length > 0 ? (
                                     <div className="mt-2 space-y-1">
                                       {item.size?.trim() && (
-                                        <p className="text-[11px] leading-relaxed break-words text-[#4B494E]">
+                                        <p className="text-[11px] leading-relaxed break-words text-[var(--artman-ink-muted)]">
                                           ترکیب: {item.size.trim()}
                                         </p>
                                       )}
@@ -969,7 +967,7 @@ export default function CheckoutModal({
                                         {sizeCounts.map(({ size, count }) => (
                                           <span
                                             key={`${index}-sz-${size}`}
-                                            className="rounded-md border border-[#E4E3DE] bg-[#F5F5F3] px-1.5 py-0.5 text-[10px] font-semibold text-[#110F13]"
+                                            className="rounded-md border border-[var(--artman-border)] bg-[var(--artman-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--artman-ink)]"
                                           >
                                             {formatFa(size)}: {formatFa(count)}
                                           </span>
@@ -977,7 +975,7 @@ export default function CheckoutModal({
                                       </div>
                                     </div>
                                   ) : (
-                                    <p className="mt-2 text-[11px] leading-relaxed break-words text-[#4B494E]">
+                                    <p className="mt-2 text-[11px] leading-relaxed break-words text-[var(--artman-ink-muted)]">
                                       ترکیب: {item.size?.trim() || "ثبت نشده"}
                                     </p>
                                   )}
@@ -987,10 +985,10 @@ export default function CheckoutModal({
                           </ul>
 
                           {/* Totals breakdown */}
-                          <div className="artman-tabular mt-3.5 space-y-2 border-t border-[#E4E3DE] pt-3 text-xs">
-                            <div className="flex flex-wrap items-center justify-between gap-2 text-[#4B494E]">
+                          <div className="artman-tabular mt-3.5 space-y-2 border-t border-[var(--artman-border)] pt-3 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--artman-ink-muted)]">
                               <span>جمع قبل از کد</span>
-                              <span className="font-semibold text-[#110F13]">
+                              <span className="font-semibold text-[var(--artman-ink)]">
                                 <AnimatedNumber
                                   value={totalPrice}
                                   suffix=" تومان"
@@ -1001,8 +999,8 @@ export default function CheckoutModal({
                             <div
                               className={`flex flex-wrap items-center justify-between gap-2 ${
                                 loyaltyDiscount > 0
-                                  ? "font-bold text-[#725E00]"
-                                  : "text-[#4B494E]"
+                                  ? "font-bold text-[var(--artman-gold-ink)]"
+                                  : "text-[var(--artman-ink-muted)]"
                               }`}
                             >
                               <span>
@@ -1023,26 +1021,26 @@ export default function CheckoutModal({
                             </div>
 
                             {selectedTerm && (
-                              <div className="flex flex-wrap items-center justify-between gap-2 text-[#4B494E]">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--artman-ink-muted)]">
                                 <span>شرایط فروش</span>
-                                <span className="rounded-full border border-[#E3D47E] bg-[#FFFFFF] px-2.5 py-0.5 font-bold text-[#110F13]">
+                                <span className="rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-card)] px-2.5 py-0.5 font-bold text-[var(--artman-ink)]">
                                   {selectedTerm.label}
                                 </span>
                               </div>
                             )}
 
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E3DE] pt-2.5">
-                              <span className="text-sm font-extrabold text-[#110F13]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--artman-border)] pt-2.5">
+                              <span className="text-sm font-extrabold text-[var(--artman-ink)]">
                                 مبلغ نهایی سفارش
                               </span>
                               <div className="text-left">
-                                <span className="block text-base font-extrabold text-[#110F13] sm:text-lg">
+                                <span className="block text-base font-extrabold text-[var(--artman-ink)] sm:text-lg">
                                   <AnimatedNumber
                                     value={finalTotal}
                                     suffix=" تومان"
                                   />
                                 </span>
-                                <span className="block text-[11px] font-semibold text-[#725E00]">
+                                <span className="block text-[11px] font-semibold text-[var(--artman-gold-ink)]">
                                   {formatMillionsLabel(finalTotal)}
                                 </span>
                               </div>
@@ -1054,25 +1052,25 @@ export default function CheckoutModal({
                       {/* Coupon selector */}
                       <section
                         aria-label="کد تخفیف شخصی"
-                        className="min-w-0 rounded-[20px] border border-[#E4E3DE] bg-[#F5F5F3] p-4"
+                        className="min-w-0 rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-4"
                       >
                         <label
                           htmlFor={loyaltySelectId}
-                          className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#110F13]"
+                          className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[var(--artman-ink)]"
                         >
                           <Tag
-                            className="h-3.5 w-3.5 text-[#725E00]"
+                            className="h-3.5 w-3.5 text-[var(--artman-gold-ink)]"
                             aria-hidden="true"
                           />
                           کد تخفیف شخصی (جایزهٔ امتیاز و وفاداری)
                         </label>
 
                         {profileLoading ? (
-                          <p className="text-xs text-[#4B494E]">
+                          <p className="text-xs text-[var(--artman-ink-muted)]">
                             در حال بررسی کدهای تخفیف آمادهٔ مصرف...
                           </p>
                         ) : coupons.length === 0 ? (
-                          <p className="text-xs leading-relaxed break-words text-[#4B494E]">
+                          <p className="text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
                             در حال حاضر کد تخفیف آمادهٔ مصرفی برای حساب شما
                             موجود نیست.
                           </p>
@@ -1081,7 +1079,7 @@ export default function CheckoutModal({
                             <select
                               id={loyaltySelectId}
                               name="loyaltyCode"
-                              className="artman-select box-border min-h-11 w-full max-w-full min-w-0 rounded-[14px] border border-[#D0CFC8] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#110F13] outline-none focus:border-[#110F13] focus-visible:ring-2 focus-visible:ring-[#C9AF0F]/40 disabled:opacity-50"
+                              className="artman-select box-border min-h-11 w-full max-w-full min-w-0 rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-card)] px-3 py-2 text-xs font-medium text-[var(--artman-ink)] outline-none focus:border-[var(--artman-charcoal)] focus-visible:ring-2 focus-visible:ring-[var(--artman-gold)]/40 disabled:opacity-50"
                               value={loyaltyCode}
                               disabled={loading}
                               onChange={(event) =>
@@ -1110,7 +1108,7 @@ export default function CheckoutModal({
                                     duration: 0.2,
                                     ease: ARTMAN_EASE,
                                   }}
-                                  className="mt-2.5 flex flex-wrap items-center gap-1 rounded-[12px] border border-[#E3D47E] bg-[#FBF7DF] px-3 py-2 text-xs leading-relaxed font-semibold break-words text-[#725E00]"
+                                  className="mt-2.5 flex flex-wrap items-center gap-1 rounded-[12px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-3 py-2 text-xs leading-relaxed font-semibold break-words text-[var(--artman-gold-ink)]"
                                 >
                                   <Check
                                     className="h-3.5 w-3.5 shrink-0"
@@ -1119,7 +1117,7 @@ export default function CheckoutModal({
                                   کد{" "}
                                   <span
                                     dir="ltr"
-                                    className="font-mono font-bold text-[#110F13]"
+                                    className="font-mono font-bold text-[var(--artman-ink)]"
                                   >
                                     {selectedCoupon.code}
                                   </span>{" "}
@@ -1136,16 +1134,16 @@ export default function CheckoutModal({
                         aria-label="شرایط فروش"
                         className="min-w-0 space-y-2.5"
                       >
-                        <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#110F13]">
+                        <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--artman-ink)]">
                           <Wallet
-                            className="h-4 w-4 text-[#725E00]"
+                            className="h-4 w-4 text-[var(--artman-gold-ink)]"
                             aria-hidden="true"
                           />
                           شرایط فروش
                         </h3>
 
                         {termsLoading ? (
-                          <div className="rounded-[16px] border border-[#E4E3DE] bg-[#F5F5F3] p-3.5 text-xs text-[#4B494E]">
+                          <div className="rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-xs text-[var(--artman-ink-muted)]">
                             در حال دریافت شرایط فروش...
                           </div>
                         ) : enabledTerms.length === 0 ? (
@@ -1180,22 +1178,22 @@ export default function CheckoutModal({
                                   }
                                   onClick={() => setPaymentMethod(term.method)}
                                   aria-pressed={active}
-                                  className={`relative flex min-h-[44px] min-w-0 cursor-pointer flex-col items-start gap-1.5 rounded-[18px] border p-3.5 text-right transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#110F13] disabled:cursor-not-allowed disabled:opacity-45 ${
+                                  className={`relative flex min-h-[44px] min-w-0 cursor-pointer flex-col items-start gap-1.5 rounded-[18px] border p-3.5 text-right transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)] disabled:cursor-not-allowed disabled:opacity-45 ${
                                     active
-                                      ? "border-[#C9AF0F] bg-[#FBF7DF] shadow-[0_6px_18px_rgba(201,175,15,0.16)]"
-                                      : "border-[#E4E3DE] bg-[#FFFFFF] hover:border-[#110F13]/40"
+                                      ? "border-[var(--artman-gold)] bg-[var(--artman-gold-soft)] shadow-[var(--artman-shadow-soft)]"
+                                      : "border-[var(--artman-border)] bg-[var(--artman-card)] hover:border-[var(--artman-charcoal)]/40"
                                   }`}
                                 >
                                   <div className="flex w-full items-center justify-between gap-2">
-                                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#110F13]">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--artman-ink)]">
                                       {isCash ? (
                                         <Wallet
-                                          className="h-3.5 w-3.5 text-[#725E00]"
+                                          className="h-3.5 w-3.5 text-[var(--artman-gold-ink)]"
                                           aria-hidden="true"
                                         />
                                       ) : (
                                         <FileText
-                                          className="h-3.5 w-3.5 text-[#725E00]"
+                                          className="h-3.5 w-3.5 text-[var(--artman-gold-ink)]"
                                           aria-hidden="true"
                                         />
                                       )}
@@ -1204,8 +1202,8 @@ export default function CheckoutModal({
                                     <span
                                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
                                         active
-                                          ? "border-[#110F13] bg-[#110F13] text-[#C9AF0F]"
-                                          : "border-[#D0CFC8] bg-[#FFFFFF]"
+                                          ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-gold)]"
+                                          : "border-[var(--artman-sand-strong)] bg-[var(--artman-card)]"
                                       }`}
                                       aria-hidden="true"
                                     >
@@ -1217,7 +1215,7 @@ export default function CheckoutModal({
                                       )}
                                     </span>
                                   </div>
-                                  <p className="text-[11px] leading-relaxed break-words text-[#4B494E]">
+                                  <p className="text-[11px] leading-relaxed break-words text-[var(--artman-ink-muted)]">
                                     {term.description}
                                   </p>
                                 </motion.button>
@@ -1226,9 +1224,9 @@ export default function CheckoutModal({
                           </div>
                         )}
 
-                        <p className="flex items-center gap-2 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3] px-3.5 py-2.5 text-xs leading-relaxed font-semibold break-words text-[#110F13]">
+                        <p className="flex items-center gap-2 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 py-2.5 text-xs leading-relaxed font-semibold break-words text-[var(--artman-ink)]">
                           <ShieldCheck
-                            className="h-4 w-4 shrink-0 text-[#725E00]"
+                            className="h-4 w-4 shrink-0 text-[var(--artman-gold-ink)]"
                             aria-hidden="true"
                           />
                           تسویه و هماهنگی چک خارج از سایت انجام می‌شود.
@@ -1240,9 +1238,9 @@ export default function CheckoutModal({
                         aria-label="اطلاعات گیرنده"
                         className="min-w-0 space-y-3.5"
                       >
-                        <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#110F13]">
+                        <h3 className="flex items-center gap-1.5 text-sm font-bold text-[var(--artman-ink)]">
                           <MapPin
-                            className="h-4 w-4 text-[#725E00]"
+                            className="h-4 w-4 text-[var(--artman-gold-ink)]"
                             aria-hidden="true"
                           />
                           اطلاعات تحویل و گیرنده
@@ -1251,10 +1249,10 @@ export default function CheckoutModal({
                         <div>
                           <label
                             htmlFor={nameId}
-                            className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#110F13]"
+                            className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--artman-ink)]"
                           >
                             <User
-                              className="h-3.5 w-3.5 text-[#4B494E]"
+                              className="h-3.5 w-3.5 text-[var(--artman-ink-muted)]"
                               aria-hidden="true"
                             />
                             نام و نام خانوادگی گیرنده *
@@ -1269,17 +1267,17 @@ export default function CheckoutModal({
                             onChange={(e) => setName(e.target.value)}
                             placeholder="مثلاً علی رضایی"
                             disabled={loading}
-                            className="box-border min-h-[46px] w-full max-w-full min-w-0 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3] px-3.5 py-2.5 text-sm text-[#110F13] placeholder:text-[#4B494E]/65 transition outline-none focus:border-[#110F13] focus:bg-[#FFFFFF] focus-visible:ring-2 focus-visible:ring-[#C9AF0F]/45 disabled:opacity-50"
+                            className="box-border min-h-[46px] w-full max-w-full min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 py-2.5 text-sm text-[var(--artman-ink)] placeholder:text-[var(--artman-ink-muted)]/65 transition outline-none focus:border-[var(--artman-charcoal)] focus:bg-[var(--artman-card)] focus-visible:ring-2 focus-visible:ring-[var(--artman-gold)]/45 disabled:opacity-50"
                           />
                         </div>
 
                         <div>
                           <label
                             htmlFor={phoneId}
-                            className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#110F13]"
+                            className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--artman-ink)]"
                           >
                             <Phone
-                              className="h-3.5 w-3.5 text-[#4B494E]"
+                              className="h-3.5 w-3.5 text-[var(--artman-ink-muted)]"
                               aria-hidden="true"
                             />
                             شماره تماس *
@@ -1296,14 +1294,14 @@ export default function CheckoutModal({
                             onChange={(e) => setPhone(e.target.value)}
                             placeholder="09123456789"
                             disabled={loading}
-                            className="artman-ltr artman-tabular box-border min-h-[46px] w-full max-w-full min-w-0 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3] px-3.5 py-2.5 text-sm text-[#110F13] placeholder:text-[#4B494E]/65 transition outline-none focus:border-[#110F13] focus:bg-[#FFFFFF] focus-visible:ring-2 focus-visible:ring-[#C9AF0F]/45 disabled:opacity-50"
+                            className="artman-ltr artman-tabular box-border min-h-[46px] w-full max-w-full min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 py-2.5 text-sm text-[var(--artman-ink)] placeholder:text-[var(--artman-ink-muted)]/65 transition outline-none focus:border-[var(--artman-charcoal)] focus:bg-[var(--artman-card)] focus-visible:ring-2 focus-visible:ring-[var(--artman-gold)]/45 disabled:opacity-50"
                           />
                         </div>
 
                         <div>
                           <label
                             htmlFor={addressId}
-                            className="mb-1.5 block text-xs font-bold text-[#110F13]"
+                            className="mb-1.5 block text-xs font-bold text-[var(--artman-ink)]"
                           >
                             نشانی گیرنده *
                           </label>
@@ -1335,10 +1333,10 @@ export default function CheckoutModal({
                             }}
                             placeholder="استان، شهر، خیابان، پلاک، واحد و کد پستی"
                             disabled={loading}
-                            className={`box-border w-full max-w-full min-w-0 resize-y rounded-[14px] border px-3.5 py-2.5 text-sm leading-relaxed text-[#110F13] placeholder:text-[#4B494E]/65 transition outline-none focus:border-[#110F13] focus:bg-[#FFFFFF] focus-visible:ring-2 focus-visible:ring-[#C9AF0F]/45 disabled:opacity-50 ${
+                            className={`box-border w-full max-w-full min-w-0 resize-y rounded-[14px] border px-3.5 py-2.5 text-sm leading-relaxed text-[var(--artman-ink)] placeholder:text-[var(--artman-ink-muted)]/65 transition outline-none focus:border-[var(--artman-charcoal)] focus:bg-[var(--artman-card)] focus-visible:ring-2 focus-visible:ring-[var(--artman-gold)]/45 disabled:opacity-50 ${
                               showEmptyAddressHint
                                 ? "border-[var(--artman-status-danger-fg)] bg-[var(--artman-status-danger-bg)]/40"
-                                : "border-[#E4E3DE] bg-[#F5F5F3]"
+                                : "border-[var(--artman-border)] bg-[var(--artman-soft)]"
                             }`}
                           />
                           {showEmptyAddressHint && (
@@ -1362,7 +1360,7 @@ export default function CheckoutModal({
                               <Link
                                 href="/login?next=/cart?checkout=1"
                                 onClick={onClose}
-                                className="inline-flex min-h-10 items-center rounded-[12px] bg-[#110F13] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#242129]"
+                                className="inline-flex min-h-10 items-center rounded-[12px] bg-[var(--artman-charcoal)] px-3.5 py-1.5 text-xs font-semibold text-[var(--artman-primary-ink)] transition hover:bg-[var(--artman-charcoal-soft)]"
                               >
                                 ورود به حساب
                               </Link>
@@ -1373,12 +1371,12 @@ export default function CheckoutModal({
                     </div>
 
                     {/* Sticky Footer Actions */}
-                    <div className="shrink-0 space-y-2 border-t border-[#E4E3DE] bg-[#FFFFFF] px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4">
+                    <div className="shrink-0 space-y-2 border-t border-[var(--artman-border)] bg-[var(--artman-card)] px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4">
                       <div className="flex items-center justify-between gap-2 pb-1 text-xs">
-                        <span className="font-medium text-[#4B494E]">
+                        <span className="font-medium text-[var(--artman-ink-muted)]">
                           مبلغ نهایی قابل تسویه
                         </span>
-                        <span className="artman-tabular text-sm font-extrabold text-[#110F13]">
+                        <span className="artman-tabular text-sm font-extrabold text-[var(--artman-ink)]">
                           <AnimatedNumber value={finalTotal} suffix=" تومان" />
                         </span>
                       </div>
@@ -1392,19 +1390,11 @@ export default function CheckoutModal({
                               ? undefined
                               : { scale: 0.98 }
                           }
-                          style={
-                            !submitDisabled
-                              ? {
-                                  backgroundColor: "#C9AF0F",
-                                  color: "#110F13",
-                                }
-                              : undefined
-                          }
-                          className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] py-3 text-sm font-extrabold transition-colors hover:bg-[#A68E0C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#110F13] disabled:cursor-not-allowed disabled:bg-[#E4E3DE] disabled:text-[#4B494E]"
+                          className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-[var(--artman-btn-bg)] py-3 text-sm font-extrabold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)] disabled:cursor-not-allowed disabled:bg-[var(--artman-border)] disabled:text-[var(--artman-ink-muted)]"
                         >
                           {loading ? (
                             <>
-                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#110F13] border-t-transparent" />
+                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--artman-btn-fg)] border-t-transparent" />
                               در حال ثبت سفارش...
                             </>
                           ) : (
@@ -1423,7 +1413,7 @@ export default function CheckoutModal({
                           type="button"
                           onClick={onClose}
                           disabled={loading}
-                          className="min-h-[50px] cursor-pointer rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3] px-4 py-2.5 text-sm font-semibold text-[#110F13] transition-colors hover:bg-[#E4E3DE]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#110F13] disabled:opacity-50"
+                          className="min-h-[50px] cursor-pointer rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-sand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)] disabled:opacity-50"
                         >
                           انصراف
                         </button>

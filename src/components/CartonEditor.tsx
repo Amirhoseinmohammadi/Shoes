@@ -28,8 +28,10 @@ export default function CartonEditor({
   onChange: (rows: CartonDraft[]) => void;
 }) {
   return (
-    <fieldset className="my-4 space-y-3 rounded-xl border p-4">
-      <legend>کارتن‌های این رنگ</legend>
+    <fieldset className="my-4 space-y-3 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-card)] p-4 text-[var(--artman-ink)]">
+      <legend className="px-1 text-sm font-bold text-[var(--artman-ink)]">
+        کارتن‌های این رنگ
+      </legend>
       {rows.map((row, index) => {
         const update = (patch: Partial<CartonDraft>) =>
           onChange(
@@ -39,28 +41,30 @@ export default function CartonEditor({
           );
         return (
           <div key={index} className="grid gap-2">
-            <label>
+            <label className="text-xs font-medium text-[var(--artman-ink)]">
               سایز هر جفت با فاصله (۱۰ یا ۱۲ عدد)
               <input
                 required
-                className="block w-full rounded border p-2"
+                className="mt-1 block w-full rounded-lg border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] p-2 text-[var(--artman-ink)]"
                 value={row.mix}
                 onChange={(e) => update({ mix: e.target.value })}
               />
             </label>
-            <label>
+            <label className="text-xs font-medium text-[var(--artman-ink)]">
               موجودی به کارتن{" "}
               <input
                 required
                 type="number"
                 min="0"
                 step="1"
+                className="rounded-lg border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] px-2 py-1 text-[var(--artman-ink)]"
                 value={row.stock}
                 onChange={(e) => update({ stock: e.target.value })}
               />
             </label>
             <button
               type="button"
+              className="w-fit text-xs font-semibold text-[var(--artman-status-danger-fg)] hover:underline"
               onClick={() => onChange(rows.filter((_, i) => i !== index))}
             >
               حذف این ترکیب
@@ -69,7 +73,7 @@ export default function CartonEditor({
         );
       })}
       <button
-        className="rounded-lg bg-lime-300 px-4 py-2 text-black"
+        className="rounded-lg bg-[var(--artman-btn-bg)] px-4 py-2 text-sm font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
         type="button"
         onClick={() => onChange([...rows, { mix: "", stock: "0" }])}
       >

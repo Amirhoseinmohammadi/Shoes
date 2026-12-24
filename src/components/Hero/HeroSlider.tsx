@@ -64,7 +64,7 @@ const HeroSlider = () => {
 
   return (
     <div
-      className="relative w-full overflow-hidden bg-blue-700"
+      className="relative w-full overflow-hidden bg-[var(--artman-inverse-bg)]"
       style={{ minHeight: "500px" }}
     >
       <div className="absolute inset-0">
@@ -78,11 +78,11 @@ const HeroSlider = () => {
           priority
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-900/60 via-blue-700/40 to-transparent"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--artman-inverse-bg)]/85 via-[var(--artman-inverse-bg)]/55 to-transparent"></div>
       </div>
 
       <div className="relative z-10 flex h-full flex-col items-start justify-center px-6 py-12 md:px-12 md:py-16">
-        <div className="w-full text-white md:w-2/3">
+        <div className="w-full text-[var(--artman-inverse-fg)] md:w-2/3">
           <h1
             className={`mb-4 text-4xl leading-tight font-extrabold transition-all duration-700 md:text-5xl ${
               isTransitioning
@@ -94,7 +94,7 @@ const HeroSlider = () => {
           </h1>
 
           <p
-            className={`mb-8 text-lg text-white/90 transition-all delay-100 duration-700 ${
+            className={`mb-8 text-lg text-[var(--artman-inverse-fg)]/90 transition-all delay-100 duration-700 ${
               isTransitioning
                 ? "translate-y-4 opacity-0"
                 : "translate-y-0 opacity-100"
@@ -105,7 +105,7 @@ const HeroSlider = () => {
 
           <Link
             href={slide.ctaLink}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#C9AF0F] px-6 py-2.5 text-sm font-bold text-[#110F13] shadow-md transition-colors hover:bg-[#B7A11A]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--artman-btn-bg)] px-6 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] shadow-md transition-colors hover:bg-[var(--artman-btn-hover)]"
           >
             {slide.cta}
           </Link>
@@ -119,8 +119,8 @@ const HeroSlider = () => {
             onClick={() => handleDotClick(index)}
             className={`h-3 rounded-full transition-all duration-300 ${
               currentSlide === index
-                ? "w-8 bg-yellow-400"
-                : "w-3 bg-white/50 hover:bg-white/70"
+                ? "w-8 bg-[var(--artman-gold)]"
+                : "w-3 bg-[var(--artman-inverse-fg)]/50 hover:bg-[var(--artman-inverse-fg)]/70"
             }`}
             aria-label={`رفتن به اسلاید ${index + 1}`}
           />

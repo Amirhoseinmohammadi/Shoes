@@ -719,14 +719,14 @@ export default function AdminTelegramNotificationsPage() {
 
         {/* Server Config Banner (Read-only — zero token input!) */}
         <section aria-label="وضعیت پیکربندی سرور" className="mb-6">
-          <div className="artman-diagonal-cut overflow-hidden rounded-[20px] border border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] p-5 text-white shadow-[var(--artman-shadow-card)] sm:p-6">
+          <div className="artman-diagonal-cut overflow-hidden rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-inverse-bg)] p-5 text-[var(--artman-inverse-fg)] shadow-[var(--artman-shadow-card)] sm:p-6">
             <div className="relative z-[2] flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0 space-y-2">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[var(--artman-gold)] px-3 py-1 text-xs font-bold text-[var(--artman-charcoal)]">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[var(--artman-btn-bg)] px-3 py-1 text-xs font-bold text-[var(--artman-btn-fg)]">
                   <ShieldCheckIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>پیکربندی امن سرور (فقط خواندنی)</span>
                 </div>
-                <p className="max-w-2xl text-xs leading-6 text-white/85 sm:text-sm">
+                <p className="max-w-2xl text-xs leading-6 opacity-85 sm:text-sm">
                   توکن ربات تلگرام فقط در متغیرهای محیطی سرور (.env) نگهداری
                   می‌شود و هرگز در این صفحه یا پایگاه داده وارد و ذخیره
                   نمی‌شود. ثبت سفارش مشتریان هیچ وابستگی به تلگرام ندارد.
@@ -748,7 +748,7 @@ export default function AdminTelegramNotificationsPage() {
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${
                         config.webhookEnabled
                           ? "bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40"
-                          : "bg-white/10 text-white/80 ring-1 ring-white/20"
+                          : "bg-white/10 text-[var(--artman-inverse-fg)]/85 ring-1 ring-white/20"
                       }`}
                     >
                       وب‌هوک: {config.webhookEnabled ? "فعال" : "غیرفعال"}
@@ -768,8 +768,8 @@ export default function AdminTelegramNotificationsPage() {
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${
                         config.realSendEnabled
-                          ? "bg-[var(--artman-gold)] text-[var(--artman-charcoal)]"
-                          : "bg-white/10 text-white/85 ring-1 ring-white/20"
+                          ? "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                          : "bg-white/10 text-[var(--artman-inverse-fg)]/85 ring-1 ring-white/20"
                       }`}
                     >
                       ارسال واقعی:{" "}
@@ -783,7 +783,7 @@ export default function AdminTelegramNotificationsPage() {
                     {config.botUsername && (
                       <span
                         dir="ltr"
-                        className="artman-ltr inline-flex items-center rounded-full bg-white/10 px-3 py-1 font-mono text-[11px] text-white ring-1 ring-white/20"
+                        className="artman-ltr inline-flex items-center rounded-full bg-white/10 px-3 py-1 font-mono text-[11px] text-[var(--artman-inverse-fg)] ring-1 ring-white/20"
                       >
                         @{config.botUsername}
                       </span>
@@ -796,14 +796,14 @@ export default function AdminTelegramNotificationsPage() {
               <div className="shrink-0 rounded-[16px] border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-sm font-bold text-white">
+                    <div className="flex items-center gap-1.5 text-sm font-bold text-[var(--artman-inverse-fg)]">
                       <BellAlertIcon
                         className="h-4 w-4 shrink-0 text-[var(--artman-gold)]"
                         aria-hidden="true"
                       />
                       <span>ارسال اعلان سفارش‌ها</span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-white/75">
+                    <p className="mt-0.5 text-[11px] opacity-80">
                       {orderNotifications
                         ? "فعال برای مقصد تأییدشدهٔ فعلی"
                         : "متوقف (سفارش‌ها به‌صورت معوق ثبت می‌شوند)"}
@@ -819,12 +819,12 @@ export default function AdminTelegramNotificationsPage() {
                     onClick={handleToggleOrderNotifications}
                     className={`relative inline-flex h-11 w-[76px] shrink-0 cursor-pointer items-center rounded-full border p-1 transition-colors disabled:opacity-50 ${
                       orderNotifications
-                        ? "border-[var(--artman-gold)] bg-[var(--artman-gold)]"
+                        ? "border-[var(--artman-btn-bg)] bg-[var(--artman-btn-bg)]"
                         : "border-white/30 bg-white/20"
                     }`}
                   >
                     <span
-                      className={`flex h-8 w-8 items-center justify-center rounded-full bg-[var(--artman-charcoal)] text-[10px] font-bold text-white shadow transition-transform ${
+                      className={`flex h-8 w-8 items-center justify-center rounded-full bg-[var(--artman-inverse-bg)] text-[10px] font-bold text-[var(--artman-inverse-fg)] shadow transition-transform ${
                         orderNotifications ? "translate-x-0" : "-translate-x-9"
                       }`}
                     >
@@ -1215,8 +1215,8 @@ export default function AdminTelegramNotificationsPage() {
                           <div
                             className={`flex flex-wrap items-center justify-between gap-2 px-4 py-3 ${
                               dest.isActive
-                                ? "bg-[var(--artman-charcoal)] text-white"
-                                : "border-b border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-charcoal)]"
+                                ? "bg-[var(--artman-inverse-bg)] text-[var(--artman-inverse-fg)]"
+                                : "border-b border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
                             }`}
                           >
                             <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -1226,8 +1226,8 @@ export default function AdminTelegramNotificationsPage() {
                               <span
                                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                                   dest.isActive
-                                    ? "bg-white/15 text-white"
-                                    : "bg-[var(--artman-white)] text-[var(--artman-ink-muted)] ring-1 ring-[var(--artman-sand-strong)]"
+                                    ? "bg-white/15 text-[var(--artman-inverse-fg)]"
+                                    : "bg-[var(--artman-card)] text-[var(--artman-ink-muted)] ring-1 ring-[var(--artman-sand-strong)]"
                                 }`}
                               >
                                 {dest.type === "PRIVATE" ? "خصوصی" : "گروه"}
@@ -1542,7 +1542,7 @@ export default function AdminTelegramNotificationsPage() {
                               <div className="flex flex-wrap items-center gap-2">
                                 <Link
                                   href={`/admin/orders?orderId=${n.orderId}`}
-                                  className="artman-tabular inline-flex min-h-[32px] items-center gap-1 rounded-[10px] bg-[var(--artman-charcoal)] px-2.5 py-1 text-xs font-bold text-white hover:bg-[var(--artman-charcoal-soft)]"
+                                  className="artman-tabular inline-flex min-h-[32px] items-center gap-1 rounded-[10px] bg-[var(--artman-inverse-bg)] px-2.5 py-1 text-xs font-bold text-[var(--artman-inverse-fg)] hover:opacity-90"
                                 >
                                   <span>#{formatFaNumber(n.orderId)}</span>
                                   {n.order?.trackingCode && (
@@ -1656,7 +1656,7 @@ export default function AdminTelegramNotificationsPage() {
                                   {n.lastErrorCode && (
                                     <span
                                       dir="ltr"
-                                      className="artman-ltr ml-2 inline-block rounded bg-[var(--artman-charcoal)] px-1.5 py-0.5 font-mono text-[10px] text-white"
+                                      className="artman-ltr ml-2 inline-block rounded bg-[var(--artman-inverse-bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--artman-inverse-fg)]"
                                     >
                                       {n.lastErrorCode}
                                     </span>

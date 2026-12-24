@@ -187,7 +187,7 @@ export async function POST(request: NextRequest) {
 
       const replyText =
         txResult.status === "APPROVED"
-          ? `اطلاعات مقصد «${txResult.displayName}» در پنل آرتمان شوز به‌روزرسانی شد.`
+          ? `اطلاعات مقصد «${txResult.displayName}» در پنل آرتمن شوز به‌روزرسانی شد.`
           : `درخواست اتصال «${txResult.displayName}» ثبت شد و در انتظار تأیید نهایی مدیر در پنل است.`;
       await sendPairingReplySafe(chatId, replyText);
 
@@ -203,8 +203,8 @@ export async function POST(request: NextRequest) {
     if (chatType === "private" && text.startsWith("/start")) {
       const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || "";
       const replyText = appUrl
-        ? `سلام! ربات اعلان سفارش‌های آرتمان شوز فعال است. برای اتصال، از لینک یک‌بارمصرف پنل مدیریت استفاده کنید.\nوب‌سایت: ${appUrl}`
-        : "سلام! ربات اعلان سفارش‌های آرتمان شوز فعال است. برای اتصال، از لینک یک‌بارمصرف پنل مدیریت استفاده کنید.";
+        ? `سلام! ربات اعلان سفارش‌های آرتمن شوز فعال است. برای اتصال، از لینک یک‌بارمصرف پنل مدیریت استفاده کنید.\nوب‌سایت: ${appUrl}`
+        : "سلام! ربات اعلان سفارش‌های آرتمن شوز فعال است. برای اتصال، از لینک یک‌بارمصرف پنل مدیریت استفاده کنید.";
       await sendPairingReplySafe(chatId, replyText);
     }
 

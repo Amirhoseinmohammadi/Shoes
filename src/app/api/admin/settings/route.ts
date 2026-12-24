@@ -7,7 +7,11 @@ import {
   errorResponse,
   unauthorizedResponse,
 } from "@/lib/apiResponse";
-import { DEFAULT_PALETTE, sanitizePalette } from "@/lib/pricing";
+import {
+  DEFAULT_THEME_CONFIG,
+  sanitizeThemeConfig,
+  themeConfigToStoredPalette,
+} from "@/lib/theme-system";
 
 async function ensureStoreSetting() {
   return prisma.storeSetting.upsert({
@@ -15,9 +19,33 @@ async function ensureStoreSetting() {
     update: {},
     create: {
       id: 1,
-      publishedPalette: DEFAULT_PALETTE as unknown as Prisma.InputJsonValue,
+      storeName: "Artman Shoes",
+      publishedPalette: themeConfigToStoredPalette(
+        DEFAULT_THEME_CONFIG,
+      ) as unknown as Prisma.InputJsonValue,
     },
   });
+}
+
+function formatSettingsResponse(setting: Awaited<ReturnType<typeof ensureStoreSetting>>) {
+  const themeConfig =
+    sanitizeThemeConfig(setting.publishedPalette) ?? DEFAULT_THEME_CONFIG;
+  const previewThemeConfig = sanitizeThemeConfig(setting.previewPalette);
+  const previousThemeConfig = sanitizeThemeConfig(setting.previousPalette);
+
+  return {
+    ...setting,
+    themeConfig,
+    previewThemeConfig,
+    previousThemeConfig,
+    publishedPalette: themeConfigToStoredPalette(themeConfig),
+    previewPalette: previewThemeConfig
+      ? themeConfigToStoredPalette(previewThemeConfig)
+      : null,
+    previousPalette: previousThemeConfig
+      ? themeConfigToStoredPalette(previousThemeConfig)
+      : null,
+  };
 }
 
 export async function GET() {
@@ -32,13 +60,7 @@ export async function GET() {
 
     const setting = await ensureStoreSetting();
     return successResponse({
-      settings: {
-        ...setting,
-        publishedPalette:
-          sanitizePalette(setting.publishedPalette) ?? DEFAULT_PALETTE,
-        previewPalette: sanitizePalette(setting.previewPalette),
-        previousPalette: sanitizePalette(setting.previousPalette),
-      },
+      settings: formatSettingsResponse(setting),
     });
   } catch (error) {
     console.error("GET /api/admin/settings error:", error);
@@ -65,66 +87,87 @@ export async function PATCH(req: NextRequest) {
     const action = typeof body.action === "string" ? body.action : "SAVE_GENERAL";
 
     if (action === "PREVIEW_PALETTE") {
-      const palette = sanitizePalette(body.palette);
-      if (!palette) {
-        return errorResponse("کد رنگ هگز نامعتبر است", 400);
+      const config = sanitizeThemeConfig(body.themeConfig ?? body.palette);
+      if (!config) {
+        return errorResponse("کد رنگ HEX نامعتبر است. فرمت صحیح: ‎#RRGGBB", 400);
       }
       const updated = await prisma.storeSetting.update({
         where: { id: 1 },
-        data: { previewPalette: palette as unknown as Prisma.InputJsonValue },
+        data: {
+          previewPalette: themeConfigToStoredPalette(
+            config,
+          ) as unknown as Prisma.InputJsonValue,
+        },
       });
-      return successResponse({ settings: updated });
+      return successResponse({ settings: formatSettingsResponse(updated) });
     }
 
     if (action === "PUBLISH_PALETTE") {
-      const nextPalette =
-        sanitizePalette(body.palette) ??
-        sanitizePalette(current.previewPalette) ??
-        DEFAULT_PALETTE;
+      const incoming = body.themeConfig ?? body.palette;
+      let nextConfig = incoming !== undefined ? sanitizeThemeConfig(incoming) : null;
+      if (incoming !== undefined && !nextConfig) {
+        return errorResponse("کد رنگ HEX نامعتبر است. فرمت صحیح: ‎#RRGGBB", 400);
+      }
+      if (!nextConfig) {
+        nextConfig =
+          sanitizeThemeConfig(current.previewPalette) ?? DEFAULT_THEME_CONFIG;
+      }
       const prevPublished =
-        sanitizePalette(current.publishedPalette) ?? DEFAULT_PALETTE;
+        sanitizeThemeConfig(current.publishedPalette) ?? DEFAULT_THEME_CONFIG;
 
       const updated = await prisma.storeSetting.update({
         where: { id: 1 },
         data: {
-          previousPalette: prevPublished as unknown as Prisma.InputJsonValue,
-          publishedPalette: nextPalette as unknown as Prisma.InputJsonValue,
+          previousPalette: themeConfigToStoredPalette(
+            prevPublished,
+          ) as unknown as Prisma.InputJsonValue,
+          publishedPalette: themeConfigToStoredPalette(
+            nextConfig,
+          ) as unknown as Prisma.InputJsonValue,
           previewPalette: Prisma.JsonNull,
         },
       });
-      return successResponse({ settings: updated });
+      return successResponse({ settings: formatSettingsResponse(updated) });
     }
 
     if (action === "ROLLBACK_PALETTE") {
-      const rollbackTarget = sanitizePalette(current.previousPalette);
+      const rollbackTarget = sanitizeThemeConfig(current.previousPalette);
       if (!rollbackTarget) {
         return errorResponse("پالت قبلی برای بازگردانی وجود ندارد", 400);
       }
       const currPublished =
-        sanitizePalette(current.publishedPalette) ?? DEFAULT_PALETTE;
+        sanitizeThemeConfig(current.publishedPalette) ?? DEFAULT_THEME_CONFIG;
       const updated = await prisma.storeSetting.update({
         where: { id: 1 },
         data: {
-          publishedPalette: rollbackTarget as unknown as Prisma.InputJsonValue,
-          previousPalette: currPublished as unknown as Prisma.InputJsonValue,
+          publishedPalette: themeConfigToStoredPalette(
+            rollbackTarget,
+          ) as unknown as Prisma.InputJsonValue,
+          previousPalette: themeConfigToStoredPalette(
+            currPublished,
+          ) as unknown as Prisma.InputJsonValue,
           previewPalette: Prisma.JsonNull,
         },
       });
-      return successResponse({ settings: updated });
+      return successResponse({ settings: formatSettingsResponse(updated) });
     }
 
     if (action === "RESET_PALETTE") {
       const currPublished =
-        sanitizePalette(current.publishedPalette) ?? DEFAULT_PALETTE;
+        sanitizeThemeConfig(current.publishedPalette) ?? DEFAULT_THEME_CONFIG;
       const updated = await prisma.storeSetting.update({
         where: { id: 1 },
         data: {
-          previousPalette: currPublished as unknown as Prisma.InputJsonValue,
-          publishedPalette: DEFAULT_PALETTE as unknown as Prisma.InputJsonValue,
+          previousPalette: themeConfigToStoredPalette(
+            currPublished,
+          ) as unknown as Prisma.InputJsonValue,
+          publishedPalette: themeConfigToStoredPalette(
+            DEFAULT_THEME_CONFIG,
+          ) as unknown as Prisma.InputJsonValue,
           previewPalette: Prisma.JsonNull,
         },
       });
-      return successResponse({ settings: updated });
+      return successResponse({ settings: formatSettingsResponse(updated) });
     }
 
     const shippingFee =
@@ -154,8 +197,15 @@ export async function PATCH(req: NextRequest) {
     let pointsPerDeliveredOrder = current.pointsPerDeliveredOrder;
     if (body.pointsPerDeliveredOrder !== undefined) {
       const parsedPoints = Number(body.pointsPerDeliveredOrder);
-      if (!Number.isSafeInteger(parsedPoints) || parsedPoints < 0 || parsedPoints > 100000) {
-        return errorResponse("امتیاز هر سفارش موفق باید عدد صحیح بین ۰ تا ۱۰۰٬۰۰۰ باشد", 400);
+      if (
+        !Number.isSafeInteger(parsedPoints) ||
+        parsedPoints < 0 ||
+        parsedPoints > 100000
+      ) {
+        return errorResponse(
+          "امتیاز هر سفارش موفق باید عدد صحیح بین ۰ تا ۱۰۰٬۰۰۰ باشد",
+          400,
+        );
       }
       pointsPerDeliveredOrder = parsedPoints;
     }
@@ -202,7 +252,7 @@ export async function PATCH(req: NextRequest) {
       },
     });
 
-    return successResponse({ settings: updated });
+    return successResponse({ settings: formatSettingsResponse(updated) });
   } catch (error) {
     console.error("PATCH /api/admin/settings error:", error);
     return errorResponse("خطا در ذخیره تنظیمات", 500);

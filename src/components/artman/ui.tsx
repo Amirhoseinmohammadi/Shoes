@@ -90,42 +90,42 @@ export const ORDER_STATUS_META: Record<
     bg: "var(--artman-status-pending-bg)",
     fg: "var(--artman-status-pending-fg)",
     border: "var(--artman-status-pending-border)",
-    dot: "#A68E0C",
+    dot: "var(--artman-status-pending-fg)",
   },
   CONFIRMED: {
     label: "تأییدشده",
     bg: "var(--artman-status-confirmed-bg)",
     fg: "var(--artman-status-confirmed-fg)",
     border: "var(--artman-status-confirmed-border)",
-    dot: "#2f608d",
+    dot: "var(--artman-status-confirmed-fg)",
   },
   PROCESSING: {
     label: "در حال آماده‌سازی",
     bg: "var(--artman-status-processing-bg)",
     fg: "var(--artman-status-processing-fg)",
     border: "var(--artman-status-processing-border)",
-    dot: "#4B494E",
+    dot: "var(--artman-status-processing-fg)",
   },
   SHIPPED: {
     label: "ارسال‌شده",
     bg: "var(--artman-status-shipped-bg)",
     fg: "var(--artman-status-shipped-fg)",
     border: "var(--artman-status-shipped-border)",
-    dot: "#184735",
+    dot: "var(--artman-status-shipped-fg)",
   },
   DELIVERED: {
     label: "تحویل‌شده",
     bg: "var(--artman-status-delivered-bg)",
     fg: "var(--artman-status-delivered-fg)",
     border: "var(--artman-status-delivered-border)",
-    dot: "#1d4b23",
+    dot: "var(--artman-status-delivered-fg)",
   },
   CANCELLED: {
     label: "لغوشده",
     bg: "var(--artman-status-danger-bg)",
     fg: "var(--artman-status-danger-fg)",
     border: "var(--artman-status-danger-border)",
-    dot: "#8b1e16",
+    dot: "var(--artman-status-danger-fg)",
   },
 };
 
@@ -225,7 +225,7 @@ export function ArtmanBadge({
       bg: "var(--artman-sand)",
       fg: "var(--artman-ink)",
       border: "var(--artman-sand-strong)",
-      dot: "#4B494E",
+      dot: "var(--artman-ink-muted)",
     };
     return (
       <span
@@ -256,13 +256,13 @@ export function ArtmanBadge({
       border: "var(--artman-gold-border)",
     },
     gold: {
-      bg: "var(--artman-gold)",
-      fg: "var(--artman-charcoal)",
-      border: "var(--artman-gold-hover)",
+      bg: "var(--artman-btn-bg)",
+      fg: "var(--artman-btn-fg)",
+      border: "var(--artman-btn-hover)",
     },
     dark: {
       bg: "var(--artman-charcoal)",
-      fg: "#FFFFFF",
+      fg: "var(--artman-primary-ink)",
       border: "var(--artman-charcoal)",
     },
     sand: {
@@ -424,7 +424,7 @@ export function ProductImage({
   return (
     <div
       className={cx(
-        "relative w-full overflow-hidden rounded-[18px] bg-[#F5F5F3]",
+        "relative w-full overflow-hidden rounded-[18px] bg-[var(--artman-media-bg)]",
         aspectClass,
         className,
       )}
@@ -453,7 +453,7 @@ export function ProductImage({
           )}
         />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[#F5F5F3] px-3 pt-8 pb-3 text-center text-[var(--artman-ink-muted)] sm:pt-6">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[var(--artman-media-bg)] px-3 pt-8 pb-3 text-center text-[var(--artman-ink-muted)] sm:pt-6">
           <ImageOff
             className="h-6 w-6 opacity-70 sm:h-7 sm:w-7"
             aria-hidden="true"

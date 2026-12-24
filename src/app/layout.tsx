@@ -3,30 +3,40 @@ import RootLayoutClient from "./layout.client";
 import "@/styles/index.css";
 import "@/styles/artman.css";
 import FontLoader from "@/components/FontLoader.client";
+import { prisma } from "@/lib/prisma";
+import {
+  DEFAULT_THEME_CONFIG,
+  THEME_INIT_SCRIPT,
+  buildThemeCssString,
+  sanitizeThemeConfig,
+  type ThemeConfig,
+} from "@/lib/theme-system";
+
+export const dynamic = "force-dynamic";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://shoes-tau-self.vercel.app"
 ).replace(/\/+$/, "");
 
 const ORGANIZATION_DESCRIPTION =
-  "خرید عمده و کارتنی کفش از آرتمان شوز؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی) و تسویهٔ نقدی یا چکی خارج از سایت.";
+  "خرید عمده و کارتنی کفش از آرتمن شوز؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی) و تسویهٔ نقدی یا چکی خارج از سایت.";
 
 // ✅ SEO Metadata
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "آرتمان شوز | فروش عمده و کارتنی کفش",
-    template: "%s | آرتمان شوز",
+    default: "آرتمن شوز | فروش عمده و کارتنی کفش",
+    template: "%s | آرتمن شوز",
   },
   description: ORGANIZATION_DESCRIPTION,
-  applicationName: "آرتمان شوز",
-  authors: [{ name: "آرتمان شوز" }],
-  creator: "آرتمان شوز",
+  applicationName: "آرتمن شوز",
+  authors: [{ name: "آرتمن شوز" }],
+  creator: "آرتمن شوز",
   keywords: [
     "خرید عمده کفش",
     "فروش کارتنی کفش",
     "پخش عمده کفش",
-    "آرتمان شوز",
+    "آرتمن شوز",
     "کارتن ۱۰ جفتی",
     "کارتن ۱۲ جفتی",
     "سری‌دوزی کفش",
@@ -44,22 +54,22 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fa_IR",
     url: SITE_URL,
-    siteName: "آرتمان شوز",
-    title: "آرتمان شوز | فروش عمده و کارتنی کفش",
+    siteName: "آرتمن شوز",
+    title: "آرتمن شوز | فروش عمده و کارتنی کفش",
     description:
-      "سفارش عمده کفش از آرتمان شوز؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی)، قیمت شفاف هر کارتن و پیگیری ارسال با کد مرسوله.",
+      "سفارش عمده کفش از آرتمن شوز؛ هر کارتن یک رنگ، با سایزبندی متنوع (۱۰ و ۱۲ جفتی)، قیمت شفاف هر کارتن و پیگیری ارسال با کد مرسوله.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "آرتمان شوز — فروش عمده و کارتنی کفش",
+        alt: "آرتمن شوز — فروش عمده و کارتنی کفش",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "آرتمان شوز | فروش عمده و کارتنی کفش",
+    title: "آرتمن شوز | فروش عمده و کارتنی کفش",
     description:
       "پخش عمده کفش کارتنی ۱۰ و ۱۲ جفتی؛ هر کارتن یک رنگ با سایزبندی متنوع و شرایط فروش نقدی و چکی خارج از سایت.",
     images: ["/og-image.png"],
@@ -81,7 +91,7 @@ const ORGANIZATION_JSON_LD = {
     {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "آرتمان شوز",
+      name: "آرتمن شوز",
       alternateName: "Artman Shoes",
       url: SITE_URL,
       logo: `${SITE_URL}/icon.svg`,
@@ -91,7 +101,7 @@ const ORGANIZATION_JSON_LD = {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: "آرتمان شوز",
+      name: "آرتمن شوز",
       inLanguage: "fa-IR",
       publisher: {
         "@id": `${SITE_URL}/#organization`,
@@ -106,7 +116,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#110F13" },
   ],
 };
 
@@ -117,11 +127,28 @@ export async function generateStaticParams() {
 const SHABNAM_FONT_CSS_URL =
   "https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@v5.0.1/dist/font-face.css";
 
-export default function RootLayout({
+async function loadInitialThemeConfig(): Promise<ThemeConfig> {
+  try {
+    const setting = await prisma.storeSetting.findUnique({
+      where: { id: 1 },
+      select: { publishedPalette: true },
+    });
+    const sanitized = sanitizeThemeConfig(setting?.publishedPalette);
+    return sanitized ?? DEFAULT_THEME_CONFIG;
+  } catch (error) {
+    console.warn("layout: DB unavailable for publishedPalette", error);
+    return DEFAULT_THEME_CONFIG;
+  }
+}
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const initialThemeConfig = await loadInitialThemeConfig();
+  const themeCssString = buildThemeCssString(initialThemeConfig);
+
   return (
     <html
       suppressHydrationWarning
@@ -129,7 +156,19 @@ export default function RootLayout({
       dir="rtl"
       className="scroll-smooth"
     >
-      <head>
+      <head suppressHydrationWarning>
+        <meta name="color-scheme" content="light dark" suppressHydrationWarning />
+        <script
+          id="artman-theme-init"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
+        <style
+          id="artman-theme-vars"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: themeCssString }}
+        />
+
         <link
           rel="preload"
           href="https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@v5.0.1/dist/Shabnam.woff2"
@@ -157,11 +196,13 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="font-shabnam artman-surface bg-[var(--artman-ivory)] text-[var(--artman-ink)] antialiased">
+      <body className="font-shabnam artman-surface bg-[var(--artman-bg)] text-[var(--artman-ink)] antialiased">
         <a href="#main-content" className="sr-only focus:not-sr-only">
           رفتن به محتوای اصلی
         </a>
-        <RootLayoutClient>{children}</RootLayoutClient>
+        <RootLayoutClient initialThemeConfig={initialThemeConfig}>
+          {children}
+        </RootLayoutClient>
       </body>
     </html>
   );

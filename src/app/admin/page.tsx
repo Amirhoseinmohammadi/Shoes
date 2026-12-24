@@ -36,6 +36,7 @@ import {
   Calendar,
   Truck,
   Boxes,
+  Palette,
 } from "lucide-react";
 
 interface DashboardStats {
@@ -111,6 +112,12 @@ const QUICK_TILES = [
     title: "مشتریان و اعتبار",
     description: "سقف اعتبار خریداران، احراز هویت و گردش حساب",
     icon: Users,
+  },
+  {
+    href: "/admin/settings#appearance",
+    title: "تنظیمات ظاهری",
+    description: "انتخاب پالت آماده، ویرایش رنگ روشن/تاریک و پیش‌نمایش زنده",
+    icon: Palette,
   },
   {
     href: "/admin/settings",
@@ -347,7 +354,7 @@ export default function AdminPage() {
                   className="h-1.5 w-1.5 rounded-full bg-[var(--artman-gold)]"
                   aria-hidden="true"
                 />
-                پیشخوان اجرایی آرتمن
+                پیشخوان اجرایی آرتمن شوز
               </div>
               <h1 className="text-lg font-bold leading-snug text-[var(--artman-ink)] sm:text-2xl">
                 سلام، {user?.first_name || "مدیر گرامی"}
@@ -361,10 +368,17 @@ export default function AdminPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/admin/orders"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] bg-[var(--artman-gold)] px-4 py-2.5 text-sm font-bold text-[#110F13] transition-colors hover:bg-[var(--artman-gold-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-gold)]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] bg-[var(--artman-btn-bg)] px-4 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-gold)]"
               >
                 <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>سفارش‌ها و ارسال</span>
+              </Link>
+              <Link
+                href="/admin/settings#appearance"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[14px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-3.5 py-2 text-xs font-bold text-[var(--artman-gold-ink)] transition-colors hover:border-[var(--artman-gold)]"
+              >
+                <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>تنظیمات ظاهری</span>
               </Link>
               <button
                 type="button"
@@ -926,7 +940,7 @@ export default function AdminPage() {
                       className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs"
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[var(--artman-gold)] text-xs font-bold text-[#110F13]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[var(--artman-btn-bg)] text-xs font-bold text-[var(--artman-btn-fg)]">
                           {(u.firstName || "ک").slice(0, 1)}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -1174,7 +1188,7 @@ export default function AdminPage() {
               <Link
                 href={`/admin/orders?orderId=${selectedOrder.id}`}
                 onClick={() => setSelectedOrder(null)}
-                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[14px] bg-[var(--artman-gold)] px-4 py-2.5 text-sm font-bold text-[#110F13] transition-colors hover:bg-[var(--artman-gold-hover)]"
+                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[14px] bg-[var(--artman-btn-bg)] px-4 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
               >
                 <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>مدیریت و ارسال در صفحه سفارش‌ها</span>

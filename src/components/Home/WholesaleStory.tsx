@@ -72,14 +72,13 @@ export default function WholesaleStory() {
   return (
     <section
       dir="rtl"
-      aria-label="روند خرید عمده از آرتمان شوز"
+      aria-label="روند خرید عمده از آرتمن شوز"
       className="mx-auto max-w-7xl overflow-x-clip px-3 pt-4 pb-1 sm:px-6 sm:pt-6"
     >
       <div
         ref={sectionRef}
         onPointerMove={handlePointerMove}
-        className="artman-story-grid artman-spot-container relative grid grid-cols-1 gap-2.5 overflow-hidden rounded-[24px] border border-[#E4E3DE]/80 bg-[#F5F5F3] p-2.5 sm:grid-cols-3 sm:gap-3.5 sm:p-4"
-        style={{ backgroundColor: "#F5F5F3", borderColor: "#E4E3DE" }}
+        className="artman-story-grid artman-spot-container relative grid grid-cols-1 gap-2.5 overflow-hidden rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-2.5 sm:grid-cols-3 sm:gap-3.5 sm:p-4"
       >
         {/* Subtle interactive pointer spotlight glow (non-essential visual polish) */}
         <div
@@ -92,43 +91,36 @@ export default function WholesaleStory() {
           return (
             <article
               key={step.num}
-              className="artman-story-card group relative z-10 flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-[18px] border border-[#E4E3DE]/90 bg-[#FFFFFF] p-4 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#C9AF0F] hover:shadow-[0_10px_24px_rgba(17,15,19,0.07)] sm:p-5"
-              style={{ backgroundColor: "#FFFFFF", borderColor: "#E4E3DE" }}
+              className="artman-story-card group relative z-10 flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-4 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[var(--artman-gold)] hover:shadow-[var(--artman-shadow-card)] sm:p-5"
             >
               {/* Animated gold top bar on hover */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-right scale-x-0 bg-[#C9AF0F] transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-right scale-x-0 bg-[var(--artman-gold)] transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
               />
 
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] border border-[#110F13]/10 bg-[#110F13] text-[#C9AF0F] transition-transform duration-300 group-hover:scale-105 group-hover:rotate-[-3deg] motion-reduce:transform-none"
-                    style={{ backgroundColor: "#110F13", color: "#C9AF0F" }}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] border border-[var(--artman-gold-border)] bg-[var(--artman-inverse-bg)] text-[var(--artman-inverse-fg)] transition-transform duration-300 group-hover:scale-105 group-hover:rotate-[-3deg] motion-reduce:transform-none"
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span
-                    className="rounded-full border border-[#E3D47E] bg-[#FBF7DF] px-2 py-0.5 text-[10px] font-bold text-[#725E00]"
-                    style={{
-                      backgroundColor: "#FBF7DF",
-                      borderColor: "#E3D47E",
-                      color: "#725E00",
-                    }}
+                    className="rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--artman-gold-ink)]"
                   >
                     {step.meta}
                   </span>
                 </div>
-                <span className="artman-tabular text-lg font-extrabold tracking-tight text-[#110F13]/15 transition-colors duration-300 group-hover:text-[#C9AF0F]">
+                <span className="artman-tabular text-lg font-extrabold tracking-tight text-[var(--artman-ink)]/15 transition-colors duration-300 group-hover:text-[var(--artman-gold-ink)]">
                   {step.num}
                 </span>
               </div>
 
-              <h3 className="text-sm font-bold text-[#110F13] sm:text-[15px]">
+              <h3 className="text-sm font-bold text-[var(--artman-ink)] sm:text-[15px]">
                 {step.title}
               </h3>
-              <p className="text-xs leading-6 text-[#4B494E]">{step.desc}</p>
+              <p className="text-xs leading-6 text-[var(--artman-ink-muted)]">{step.desc}</p>
             </article>
           );
         })}

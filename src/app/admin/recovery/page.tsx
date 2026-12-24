@@ -81,25 +81,25 @@ function getStatusBadge(status: RecoveryStatus) {
       return {
         label: "در انتظار",
         className:
-          "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+          "border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] text-[var(--artman-status-warning-fg)]",
       };
     case "APPROVED":
       return {
         label: "تأییدشده",
         className:
-          "bg-emerald-100 text-emerald-800 dark:bg-[#c4fa62]/15 dark:text-[#c4fa62]",
+          "border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]",
       };
     case "RESOLVED":
       return {
         label: "رفع تعارض",
         className:
-          "bg-cyan-100 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300",
+          "border border-[var(--artman-status-confirmed-border)] bg-[var(--artman-status-confirmed-bg)] text-[var(--artman-status-confirmed-fg)]",
       };
     case "REJECTED":
       return {
         label: "رد شده",
         className:
-          "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
+          "border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]",
       };
   }
 }
@@ -261,7 +261,7 @@ export default function AdminRecoveryPage() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen overflow-x-hidden bg-gray-50/50 py-8 dark:bg-[#101113]"
+      className="min-h-screen overflow-x-hidden bg-[var(--artman-soft)] py-6 text-[var(--artman-ink)] sm:py-8"
     >
       <div className="container mx-auto max-w-5xl px-4">
         {/* Header */}
@@ -270,19 +270,19 @@ export default function AdminRecoveryPage() {
             <Link
               href="/admin"
               aria-label="بازگشت به داشبورد"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-gray-700 shadow-sm dark:bg-[#1c1e21] dark:text-gray-200"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] shadow-[var(--artman-shadow-soft)] hover:border-[var(--artman-gold-border)]"
             >
               <ArrowRightIcon className="h-5 w-5" />
             </Link>
             <div className="min-w-0">
-              <h1 className="flex flex-wrap items-center gap-2 text-xl font-bold text-gray-900 break-words sm:text-2xl dark:text-white">
-                <KeyIcon className="h-7 w-7 shrink-0 text-amber-500 dark:text-[#c4fa62]" />
+              <h1 className="flex flex-wrap items-center gap-2 text-xl font-bold text-[var(--artman-ink)] break-words sm:text-2xl">
+                <KeyIcon className="h-7 w-7 shrink-0 text-[var(--artman-gold-ink)]" />
                 <span>
                   بازیابی و تعارض حساب‌ها (
                   {requests.length.toLocaleString("fa-IR")})
                 </span>
               </h1>
-              <p className="mt-0.5 text-xs text-gray-500 break-words dark:text-[#afb1b8]">
+              <p className="mt-0.5 text-xs text-[var(--artman-ink-muted)] break-words">
                 بررسی دستی درخواست‌های اتصال حساب‌های قدیمی و رفع تعارض موبایل یا
                 ایمیل
               </p>
@@ -291,7 +291,7 @@ export default function AdminRecoveryPage() {
 
           <Link
             href="/admin/users"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-bold text-gray-800 transition hover:bg-gray-50 sm:w-auto dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-gray-100 dark:hover:bg-[#23262a]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-card)] px-4 py-2.5 text-xs font-bold text-[var(--artman-ink)] transition-colors hover:border-[var(--artman-gold-border)] sm:w-auto"
           >
             <UserIcon className="h-4 w-4 shrink-0" />
             <span>بازگشت به فهرست مشتریان</span>
@@ -302,7 +302,7 @@ export default function AdminRecoveryPage() {
         <div
           role="tablist"
           aria-label="فیلتر وضعیت درخواست‌های بازیابی"
-          className="mb-6 flex flex-wrap gap-2 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm dark:border-[#34363a] dark:bg-[#1c1e21]"
+          className="mb-6 flex flex-wrap gap-2 rounded-2xl border border-[var(--artman-border)] bg-[var(--artman-card)] p-3 shadow-[var(--artman-shadow-soft)]"
         >
           {STATUS_TABS.map((tab) => {
             const active = statusFilter === tab.value;
@@ -315,8 +315,8 @@ export default function AdminRecoveryPage() {
                 onClick={() => setStatusFilter(tab.value)}
                 className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   active
-                    ? "bg-[#c4fa62] text-black"
-                    : "border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 dark:border-[#34363a] dark:bg-[#101113] dark:text-gray-200 dark:hover:bg-[#181a1d]"
+                    ? "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                    : "border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] hover:border-[var(--artman-gold-border)]"
                 }`}
               >
                 {tab.label}
@@ -360,14 +360,14 @@ export default function AdminRecoveryPage() {
               return (
                 <article
                   key={item.id}
-                  className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-[#34363a] dark:bg-[#1c1e21]"
+                  className="min-w-0 rounded-2xl border border-[var(--artman-border)] bg-[var(--artman-card)] p-4 shadow-[var(--artman-shadow-soft)] sm:p-5"
                 >
                   {/* Top row */}
-                  <div className="mb-3 flex flex-wrap items-start justify-between gap-2 border-b border-gray-100 pb-3 dark:border-[#34363a]">
+                  <div className="mb-3 flex flex-wrap items-start justify-between gap-2 border-b border-[var(--artman-border)] pb-3">
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <span
                         dir="ltr"
-                        className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-bold text-gray-900 dark:bg-[#101113] dark:text-[#c4fa62]"
+                        className="rounded-md border border-[var(--artman-border)] bg-[var(--artman-soft)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--artman-gold-ink)]"
                       >
                         #{item.id}
                       </span>
@@ -379,8 +379,8 @@ export default function AdminRecoveryPage() {
                       <span
                         className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 text-[11px] font-bold ${
                           isConflict
-                            ? "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"
-                            : "bg-indigo-100 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-200"
+                            ? "border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]"
+                            : "border border-[var(--artman-status-confirmed-border)] bg-[var(--artman-status-confirmed-bg)] text-[var(--artman-status-confirmed-fg)]"
                         }`}
                       >
                         <ShieldExclamationIcon className="h-3.5 w-3.5 shrink-0" />
@@ -388,35 +388,35 @@ export default function AdminRecoveryPage() {
                       </span>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[var(--artman-ink-muted)]">
                       <ClockIcon className="h-3.5 w-3.5 shrink-0" />
                       {new Date(item.createdAt).toLocaleString("fa-IR")}
                     </span>
                   </div>
 
                   {/* Identifier & OTP verification status */}
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-[#34363a] dark:bg-[#101113]">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3">
                     <div className="min-w-0">
-                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <span className="block text-[11px] text-[var(--artman-ink-muted)]">
                         {item.channel === "PHONE"
                           ? "شماره موبایل مورد ادعا"
                           : "ایمیل مورد ادعا"}
                       </span>
                       <div
                         dir="ltr"
-                        className="mt-0.5 flex items-center gap-1.5 font-mono text-sm font-bold text-gray-900 break-all dark:text-white"
+                        className="mt-0.5 flex items-center gap-1.5 font-mono text-sm font-bold text-[var(--artman-ink)] break-all"
                       >
                         {item.channel === "PHONE" ? (
-                          <PhoneIcon className="h-4 w-4 shrink-0 text-lime-500 dark:text-[#c4fa62]" />
+                          <PhoneIcon className="h-4 w-4 shrink-0 text-[var(--artman-gold-ink)]" />
                         ) : (
-                          <EnvelopeIcon className="h-4 w-4 shrink-0 text-lime-500 dark:text-[#c4fa62]" />
+                          <EnvelopeIcon className="h-4 w-4 shrink-0 text-[var(--artman-gold-ink)]" />
                         )}
                         <span>{item.identifier}</span>
                       </div>
                     </div>
 
                     {item.identifierVerifiedAt ? (
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--artman-status-delivered-fg)]">
                         <CheckBadgeIcon className="h-4 w-4 shrink-0" />
                         <span>
                           تأییدشده با OTP (
@@ -427,7 +427,7 @@ export default function AdminRecoveryPage() {
                         </span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--artman-status-warning-fg)]">
                         <ExclamationTriangleIcon className="h-4 w-4 shrink-0" />
                         <span>مالکیت شناسه هنوز تأیید نشده</span>
                       </span>
@@ -435,43 +435,43 @@ export default function AdminRecoveryPage() {
                   </div>
 
                   {/* Claimed details grid */}
-                  <div className="mb-3 grid grid-cols-1 gap-2 rounded-xl border border-gray-100 bg-gray-50/60 p-3 text-xs sm:grid-cols-3 dark:border-[#34363a] dark:bg-[#101113]/70">
+                  <div className="mb-3 grid grid-cols-1 gap-2 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs sm:grid-cols-3">
                     <div className="min-w-0">
-                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <span className="block text-[11px] text-[var(--artman-ink-muted)]">
                         نام اعلام‌شده
                       </span>
-                      <strong className="mt-0.5 block break-words text-gray-900 dark:text-white">
+                      <strong className="mt-0.5 block break-words text-[var(--artman-ink)]">
                         {item.claimedName || "—"}
                       </strong>
                     </div>
                     <div className="min-w-0">
-                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <span className="block text-[11px] text-[var(--artman-ink-muted)]">
                         آیدی / نام کاربری تلگرام
                       </span>
                       <strong
                         dir="ltr"
-                        className="mt-0.5 block font-mono break-all text-gray-900 dark:text-white"
+                        className="mt-0.5 block font-mono break-all text-[var(--artman-ink)]"
                       >
                         {item.claimedTelegram || "—"}
                       </strong>
                     </div>
                     <div className="min-w-0">
-                      <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <span className="block text-[11px] text-[var(--artman-ink-muted)]">
                         کد/شماره آخرین سفارش
                       </span>
                       <strong
                         dir="ltr"
-                        className="mt-0.5 block font-mono break-all text-gray-900 dark:text-white"
+                        className="mt-0.5 block font-mono break-all text-[var(--artman-ink)]"
                       >
                         {item.lastOrderRef || "—"}
                       </strong>
                     </div>
                     {item.note && (
-                      <div className="border-t border-gray-200 pt-2 sm:col-span-3 dark:border-[#34363a]">
-                        <span className="block text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                      <div className="border-t border-[var(--artman-border)] pt-2 sm:col-span-3">
+                        <span className="block text-[11px] text-[var(--artman-ink-muted)]">
                           توضیحات درخواست‌کننده
                         </span>
-                        <p className="mt-0.5 whitespace-pre-wrap break-words text-gray-800 dark:text-gray-200">
+                        <p className="mt-0.5 whitespace-pre-wrap break-words text-[var(--artman-ink)]">
                           {item.note}
                         </p>
                       </div>
@@ -480,8 +480,8 @@ export default function AdminRecoveryPage() {
 
                   {/* Requester & Target user cards */}
                   <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-3 text-xs dark:border-[#34363a] dark:bg-[#101113]">
-                      <div className="mb-1 text-[11px] font-bold text-gray-500 dark:text-[#afb1b8]">
+                    <div className="min-w-0 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs">
+                      <div className="mb-1 text-[11px] font-bold text-[var(--artman-ink-muted)]">
                         ثبت‌کننده درخواست
                       </div>
                       {item.requesterUser ? (
@@ -489,15 +489,15 @@ export default function AdminRecoveryPage() {
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
                               dir="ltr"
-                              className="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[11px] font-bold dark:bg-[#1c1e21] dark:text-[#c4fa62]"
+                              className="rounded border border-[var(--artman-border)] bg-[var(--artman-card)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--artman-gold-ink)]"
                             >
                               #{item.requesterUser.id}
                             </span>
-                            <strong className="break-words text-gray-900 dark:text-white">
+                            <strong className="break-words text-[var(--artman-ink)]">
                               {formatUserName(item.requesterUser)}
                             </strong>
                           </div>
-                          <div className="text-[11px] text-gray-600 dark:text-[#afb1b8]">
+                          <div className="text-[11px] text-[var(--artman-ink-muted)]">
                             تعداد سفارش:{" "}
                             {(
                               item.requesterUser._count?.orders ?? 0
@@ -505,7 +505,7 @@ export default function AdminRecoveryPage() {
                           </div>
                           <div
                             dir="ltr"
-                            className="flex flex-wrap gap-x-2 gap-y-0.5 font-mono text-[10px] text-gray-500 break-all dark:text-[#afb1b8]"
+                            className="flex flex-wrap gap-x-2 gap-y-0.5 font-mono text-[10px] text-[var(--artman-ink-muted)] break-all"
                           >
                             {item.requesterUser.authPhone && (
                               <span>{item.requesterUser.authPhone}</span>
@@ -522,14 +522,14 @@ export default function AdminRecoveryPage() {
                           </div>
                         </div>
                       ) : (
-                        <span className="text-gray-500 dark:text-[#afb1b8]">
+                        <span className="text-[var(--artman-ink-muted)]">
                           ثبت‌شده بدون نشست فعال (مهمان)
                         </span>
                       )}
                     </div>
 
-                    <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-3 text-xs dark:border-[#34363a] dark:bg-[#101113]">
-                      <div className="mb-1 text-[11px] font-bold text-gray-500 dark:text-[#afb1b8]">
+                    <div className="min-w-0 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs">
+                      <div className="mb-1 text-[11px] font-bold text-[var(--artman-ink-muted)]">
                         حساب مقصد (متصل‌شده)
                       </div>
                       {item.targetUser ? (
@@ -537,15 +537,15 @@ export default function AdminRecoveryPage() {
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
                               dir="ltr"
-                              className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800 dark:bg-[#c4fa62]/15 dark:text-[#c4fa62]"
+                              className="rounded border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--artman-status-delivered-fg)]"
                             >
                               #{item.targetUser.id}
                             </span>
-                            <strong className="break-words text-gray-900 dark:text-white">
+                            <strong className="break-words text-[var(--artman-ink)]">
                               {formatUserName(item.targetUser)}
                             </strong>
                           </div>
-                          <div className="text-[11px] text-gray-600 dark:text-[#afb1b8]">
+                          <div className="text-[11px] text-[var(--artman-ink-muted)]">
                             تعداد سفارش:{" "}
                             {(
                               item.targetUser._count?.orders ?? 0
@@ -553,7 +553,7 @@ export default function AdminRecoveryPage() {
                           </div>
                           <div
                             dir="ltr"
-                            className="flex flex-wrap gap-x-2 gap-y-0.5 font-mono text-[10px] text-gray-500 break-all dark:text-[#afb1b8]"
+                            className="flex flex-wrap gap-x-2 gap-y-0.5 font-mono text-[10px] text-[var(--artman-ink-muted)] break-all"
                           >
                             {item.targetUser.authPhone && (
                               <span>{item.targetUser.authPhone}</span>
@@ -570,7 +570,7 @@ export default function AdminRecoveryPage() {
                           </div>
                         </div>
                       ) : (
-                        <span className="text-gray-500 dark:text-[#afb1b8]">
+                        <span className="text-[var(--artman-ink-muted)]">
                           هنوز حساب مقصدی تعیین نشده است
                         </span>
                       )}
@@ -579,9 +579,9 @@ export default function AdminRecoveryPage() {
 
                   {/* Conflict Owner Warning Box */}
                   {item.conflictOwner && (
-                    <div className="mb-3 rounded-xl border border-amber-400/70 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+                    <div className="mb-3 rounded-xl border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] p-3 text-xs text-[var(--artman-status-warning-fg)]">
                       <div className="mb-1.5 flex items-center gap-1.5 font-bold">
-                        <ExclamationTriangleIcon className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+                        <ExclamationTriangleIcon className="h-4 w-4 shrink-0 text-[var(--artman-status-warning-fg)]" />
                         <span>
                           هشدار تعارض: این شناسه هم‌اکنون به حساب دیگری متصل است
                         </span>
@@ -589,7 +589,7 @@ export default function AdminRecoveryPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span
                           dir="ltr"
-                          className="rounded bg-amber-200/80 px-1.5 py-0.5 font-mono font-bold text-amber-950 dark:bg-amber-500/25 dark:text-amber-100"
+                          className="rounded border border-[var(--artman-status-warning-border)] bg-[var(--artman-card)] px-1.5 py-0.5 font-mono font-bold text-[var(--artman-status-warning-fg)]"
                         >
                           #{item.conflictOwner.id}
                         </span>
@@ -625,8 +625,8 @@ export default function AdminRecoveryPage() {
 
                   {/* Audit Resolution Info or Pending Review Controls */}
                   {item.status !== "PENDING" ? (
-                    <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs dark:border-[#34363a] dark:bg-[#101113]">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 dark:text-[#afb1b8]">
+                    <div className="rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--artman-ink-muted)]">
                         <span>
                           بررسی‌شده توسط: {item.reviewedByLabel || "مدیر"}
                         </span>
@@ -637,16 +637,16 @@ export default function AdminRecoveryPage() {
                         )}
                       </div>
                       {item.resolutionNote && (
-                        <p className="mt-1.5 whitespace-pre-wrap break-words text-gray-800 dark:text-gray-200">
+                        <p className="mt-1.5 whitespace-pre-wrap break-words text-[var(--artman-ink)]">
                           یادداشت رسیدگی: {item.resolutionNote}
                         </p>
                       )}
                     </div>
                   ) : (
-                    <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3.5 dark:border-[#34363a] dark:bg-[#101113]">
+                    <div className="space-y-3 rounded-xl border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5">
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <label className="block text-xs sm:col-span-1">
-                          <span className="mb-1 block font-bold text-gray-700 dark:text-gray-200">
+                          <span className="mb-1 block font-bold text-[var(--artman-ink)]">
                             شناسه عددی حساب مقصد
                           </span>
                           <input
@@ -661,12 +661,12 @@ export default function AdminRecoveryPage() {
                               })
                             }
                             placeholder="مثلاً ۴۲"
-                            className="w-full min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-mono text-gray-900 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-white"
+                            className="w-full min-w-0 rounded-xl border border-[var(--artman-sand-strong)] bg-[var(--artman-card)] px-3 py-2 font-mono text-xs text-[var(--artman-ink)]"
                           />
                         </label>
 
                         <label className="block text-xs sm:col-span-2">
-                          <span className="mb-1 block font-bold text-gray-700 dark:text-gray-200">
+                          <span className="mb-1 block font-bold text-[var(--artman-ink)]">
                             دلیل / یادداشت رسیدگی (الزامی برای ثبت در تاریخچه)
                           </span>
                           <input
@@ -678,13 +678,13 @@ export default function AdminRecoveryPage() {
                               })
                             }
                             placeholder="مثلاً تأیید مالکیت با فاکتور سفارش قبلی و تماس تلفنی"
-                            className="w-full min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-900 dark:border-[#34363a] dark:bg-[#1c1e21] dark:text-white"
+                            className="w-full min-w-0 rounded-xl border border-[var(--artman-sand-strong)] bg-[var(--artman-card)] px-3 py-2 text-xs text-[var(--artman-ink)]"
                           />
                         </label>
                       </div>
 
                       {item.conflictOwner && (
-                        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-amber-300/70 bg-amber-50/80 p-2.5 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] p-2.5 text-xs text-[var(--artman-status-warning-fg)]">
                           <input
                             type="checkbox"
                             checked={draft.confirmRelease}
@@ -693,7 +693,7 @@ export default function AdminRecoveryPage() {
                                 confirmRelease: e.target.checked,
                               })
                             }
-                            className="mt-0.5 h-4 w-4 shrink-0 accent-amber-500"
+                            className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--artman-gold)]"
                           />
                           <span className="leading-relaxed">
                             تأیید می‌کنم شناسه از حساب #{item.conflictOwner.id}{" "}
@@ -712,7 +712,7 @@ export default function AdminRecoveryPage() {
                               ? `این شناسه متعلق به حساب #${item.conflictOwner?.id} است؛ از رفع تعارض استفاده کنید.`
                               : undefined
                           }
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#c4fa62] px-4 py-2 text-xs font-bold text-black transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl min-h-[42px] bg-[var(--artman-btn-bg)] px-4 py-2 text-xs font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
                         >
                           <LinkIcon className="h-4 w-4 shrink-0" />
                           <span>تأیید و اتصال</span>
@@ -725,7 +725,7 @@ export default function AdminRecoveryPage() {
                             onClick={() =>
                               handleAction(item, "RESOLVE_CONFLICT")
                             }
-                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-400/70 bg-amber-500/20 px-4 py-2 text-xs font-bold text-amber-900 transition hover:bg-amber-500/30 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none dark:text-amber-200"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--artman-status-warning-border)] bg-[var(--artman-status-warning-bg)] px-4 py-2 text-xs font-bold text-[var(--artman-status-warning-fg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
                           >
                             <CheckCircleIcon className="h-4 w-4 shrink-0" />
                             <span>رفع تعارض و انتقال</span>
@@ -736,7 +736,7 @@ export default function AdminRecoveryPage() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleAction(item, "REJECT")}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-400/60 bg-red-50 px-4 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] px-4 py-2 text-xs font-bold text-[var(--artman-status-danger-fg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
                         >
                           <XCircleIcon className="h-4 w-4 shrink-0" />
                           <span>رد درخواست</span>

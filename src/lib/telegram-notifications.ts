@@ -311,7 +311,7 @@ export function formatOrderTelegramMessage(order: OrderMessageInput): {
         : "نقدی");
 
   const lines: string[] = [
-    "سفارش جدید آرتمان شوز",
+    "سفارش جدید آرتمن شوز",
     `شماره سفارش: ${orderRef} (#${faNum(order.id)})`,
     `مشتری: ${order.customerName}`,
     "",

@@ -97,7 +97,7 @@ function LoginPageContent() {
         className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-soft)] px-4"
       >
         <div className="text-center">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[#110F13]" />
+          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[var(--artman-charcoal)]" />
           <p className="text-sm text-[var(--artman-ink-muted)]">
             در حال بررسی وضعیت ورود...
           </p>
@@ -116,8 +116,8 @@ function LoginPageContent() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden"
       >
-        <div className="absolute -top-32 -left-24 h-72 w-[140%] -rotate-6 bg-gradient-to-l from-[#C9AF0F]/12 via-[#C9AF0F]/5 to-transparent" />
-        <div className="absolute -bottom-28 -right-20 h-64 w-[130%] -rotate-6 border-t border-[#C9AF0F]/20 bg-[var(--artman-white)]/60" />
+        <div className="absolute -top-32 -left-24 h-72 w-[140%] -rotate-6 bg-gradient-to-l from-[var(--artman-gold)]/12 via-[var(--artman-gold)]/5 to-transparent" />
+        <div className="absolute -bottom-28 -right-20 h-64 w-[130%] -rotate-6 border-t border-[var(--artman-gold)]/20 bg-[var(--artman-white)]/60" />
       </div>
 
       <div className="relative z-10 w-full max-w-md space-y-4">
@@ -132,9 +132,9 @@ function LoginPageContent() {
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--artman-ink)]">
             <span
               aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-[#C9AF0F]"
+              className="h-2 w-2 rounded-full bg-[var(--artman-gold)]"
             />
-            آرتمان شوز
+            آرتمن شوز
           </span>
         </div>
 
@@ -151,8 +151,8 @@ function LoginPageContent() {
             aria-hidden="true"
             className="pointer-events-none absolute top-0 left-0 h-28 w-28 overflow-hidden"
           >
-            <div className="absolute -top-12 -left-12 h-24 w-24 rotate-45 bg-[#C9AF0F]/14" />
-            <div className="absolute -top-14 -left-14 h-20 w-20 rotate-45 border-b-2 border-[#C9AF0F]/55" />
+            <div className="absolute -top-12 -left-12 h-24 w-24 rotate-45 bg-[var(--artman-gold)]/14" />
+            <div className="absolute -top-14 -left-14 h-20 w-20 rotate-45 border-b-2 border-[var(--artman-gold)]/55" />
           </div>
 
           <div className="relative p-5 sm:p-7">
@@ -166,13 +166,13 @@ function LoginPageContent() {
                 />
               </div>
               <p className="mt-2.5 text-[11px] font-medium text-[var(--artman-ink-muted)]">
-                سامانه سفارش عمده و پیگیری کارتن آرتمان شوز
+                سامانه سفارش عمده و پیگیری کارتن آرتمن شوز
               </p>
             </div>
 
             {isAuthenticated && user ? (
               <div className="space-y-4 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C9AF0F] bg-[#110F13] text-[#C9AF0F]">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--artman-gold)] bg-[var(--artman-inverse-bg)] text-[var(--artman-gold)]">
                   <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
                 </div>
                 <div>
@@ -192,7 +192,7 @@ function LoginPageContent() {
                 <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
                   <Link
                     href={nextPath !== "/" ? nextPath : "/profile"}
-                    className="flex min-h-[44px] flex-1 items-center justify-center rounded-[14px] bg-[#C9AF0F] px-4 py-2.5 text-sm font-bold text-[#110F13] transition-colors hover:bg-[#A68E0C]"
+                    className="flex min-h-[44px] flex-1 items-center justify-center rounded-[14px] bg-[var(--artman-btn-bg)] px-4 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
                   >
                     {nextPath !== "/" ? "ادامه مسیر قبلی" : "مشاهده حساب کاربری"}
                   </Link>
@@ -241,9 +241,9 @@ function LoginPageContent() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setAuthMode(tab.id)}
-                        className={`relative flex min-h-[44px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[12px] px-2.5 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9AF0F] ${
+                        className={`relative flex min-h-[44px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[12px] px-2.5 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-gold)] ${
                           active
-                            ? "text-[#FFFFFF]"
+                            ? "text-[var(--artman-primary-ink)]"
                             : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
                         }`}
                       >
@@ -254,12 +254,12 @@ function LoginPageContent() {
                             }
                             transition={{ duration: 0.24, ease: ARTMAN_EASE }}
                             aria-hidden="true"
-                            className="absolute inset-0 rounded-[12px] bg-[#110F13] shadow-[0_6px_16px_rgba(17,15,19,0.18)]"
+                            className="absolute inset-0 rounded-[12px] bg-[var(--artman-charcoal)] shadow-[var(--artman-shadow-soft)]"
                           />
                         )}
                         <Icon
                           className={`relative z-10 h-3.5 w-3.5 shrink-0 ${
-                            active ? "text-[#C9AF0F]" : "opacity-75"
+                            active ? "text-[var(--artman-gold)]" : "opacity-75"
                           }`}
                           aria-hidden="true"
                         />
@@ -291,7 +291,7 @@ function LoginPageContent() {
                   {(config.smsEnabled || config.emailEnabled) && (
                     <button
                       type="button"
-                      className="mt-2 min-h-11 w-full text-sm font-semibold text-[#725E00]"
+                      className="mt-2 min-h-11 w-full text-sm font-semibold text-[var(--artman-gold-ink)]"
                       onClick={() => setAuthMode(authMode === "OTP" ? "PASSWORD" : "OTP")}
                     >
                       {authMode === "OTP" ? "ورود با رمز عبور" : "ورود با کد یک‌بارمصرف"}
@@ -344,7 +344,7 @@ export default function LoginPage() {
           dir="rtl"
           className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-soft)] px-4"
         >
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[#110F13]" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[var(--artman-charcoal)]" />
         </div>
       }
     >

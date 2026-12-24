@@ -179,38 +179,19 @@ export function canPurchaseVariantCarton(
   };
 }
 
-export interface SitePalette {
-  accent: string;
-  bg: string;
-  card: string;
-  line: string;
-}
+import {
+  DEFAULT_LEGACY_PALETTE,
+  sanitizeThemeConfig,
+  themeConfigToLegacyPalette,
+  type SitePalette,
+} from "./theme-system";
 
-export const DEFAULT_PALETTE: SitePalette = {
-  accent: "#C9AF0F",
-  bg: "#FFFFFF",
-  card: "#F6F6F5",
-  line: "#E4E3DE",
-};
+export type { SitePalette };
 
-const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+export const DEFAULT_PALETTE: SitePalette = DEFAULT_LEGACY_PALETTE;
 
 export function sanitizePalette(input: unknown): SitePalette | null {
-  if (!input || typeof input !== "object") return null;
-  const obj = input as Record<string, unknown>;
-  const accent = typeof obj.accent === "string" ? obj.accent.trim() : "";
-  const bg = typeof obj.bg === "string" ? obj.bg.trim() : "";
-  const card = typeof obj.card === "string" ? obj.card.trim() : "";
-  const line = typeof obj.line === "string" ? obj.line.trim() : "";
-
-  if (
-    !HEX_COLOR_RE.test(accent) ||
-    !HEX_COLOR_RE.test(bg) ||
-    !HEX_COLOR_RE.test(card) ||
-    !HEX_COLOR_RE.test(line)
-  ) {
-    return null;
-  }
-
-  return { accent, bg, card, line };
+  const config = sanitizeThemeConfig(input);
+  if (!config) return null;
+  return themeConfigToLegacyPalette(config);
 }

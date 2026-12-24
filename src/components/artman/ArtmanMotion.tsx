@@ -9,7 +9,7 @@ import {
 } from "framer-motion";
 
 /**
- * Shared studio motion tokens tuned for ARTMan Shoes (150–450ms GPU-composited).
+ * Shared studio motion tokens tuned for Artman Shoes (150–450ms GPU-composited).
  */
 export const ARTMAN_EASE = [0.22, 1, 0.36, 1] as const;
 

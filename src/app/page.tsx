@@ -32,10 +32,7 @@ export default async function Home() {
   const initialProducts = await getInitialProducts();
 
   return (
-    <div
-      className="min-h-screen w-full bg-[#FFFFFF] text-[#110F13]"
-      style={{ backgroundColor: "#FFFFFF", color: "#110F13" }}
-    >
+    <div className="min-h-screen w-full bg-[var(--artman-bg)] text-[var(--artman-ink)]">
       <Hero />
       <ArtmanMarquee />
       <ArtmanGsapShowcase />

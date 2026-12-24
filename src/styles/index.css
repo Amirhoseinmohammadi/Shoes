@@ -1,6 +1,7 @@
 @import "tailwindcss";
+@source "../";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   --breakpoint-xs: 450px;
@@ -93,16 +94,28 @@
     font-family: "Shabnam", sans-serif;
     padding: env(safe-area-inset-top) env(safe-area-inset-right)
       env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background-color: var(--color-white);
-    color: var(--color-body-color);
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease;
+    background-color: var(--artman-bg);
+    color: var(--artman-ink);
   }
+}
 
-  .dark body {
-    background-color: var(--color-dark);
-    color: var(--color-body-color-dark);
+/* Smooth theme transition only while actively toggling mode (zero cost otherwise) */
+html.artman-theme-transitioning,
+html.artman-theme-transitioning *,
+html.artman-theme-transitioning *::before,
+html.artman-theme-transitioning *::after {
+  transition-property:
+    background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-duration: 250ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.artman-theme-transitioning,
+  html.artman-theme-transitioning *,
+  html.artman-theme-transitioning *::before,
+  html.artman-theme-transitioning *::after {
+    transition-duration: 0ms !important;
   }
 }
 

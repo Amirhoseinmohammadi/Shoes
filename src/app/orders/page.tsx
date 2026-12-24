@@ -120,7 +120,7 @@ function OrderTrackingTimeline({ status }: { status: OrderStatus }) {
                     aria-hidden="true"
                     className={`absolute top-[13px] right-0 h-[2.5px] w-1/2 transition-colors ${
                       prevDone
-                        ? "bg-[#110F13]"
+                        ? "bg-[var(--artman-charcoal)]"
                         : "bg-[var(--artman-sand-strong)]"
                     }`}
                   />
@@ -130,7 +130,7 @@ function OrderTrackingTimeline({ status }: { status: OrderStatus }) {
                     aria-hidden="true"
                     className={`absolute top-[13px] left-0 h-[2.5px] w-1/2 transition-colors ${
                       nextDone
-                        ? "bg-[#110F13]"
+                        ? "bg-[var(--artman-charcoal)]"
                         : "bg-[var(--artman-sand-strong)]"
                     }`}
                   />
@@ -140,9 +140,9 @@ function OrderTrackingTimeline({ status }: { status: OrderStatus }) {
                 <span
                   className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-bold transition-all ${
                     isActive
-                      ? "border-[#110F13] bg-[#C9AF0F] text-[#110F13] ring-4 ring-[#C9AF0F]/25"
+                      ? "border-[var(--artman-charcoal)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] ring-4 ring-[var(--artman-gold)]/25"
                       : isCompleted
-                        ? "border-[#110F13] bg-[#110F13] text-[#FFFFFF]"
+                        ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
                         : "border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-ink-muted)]"
                   }`}
                 >
@@ -321,7 +321,7 @@ const OrdersPage = () => {
         className="artman-surface flex min-h-[70vh] items-center justify-center bg-[var(--artman-soft)] px-4"
       >
         <div className="text-center">
-          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[#110F13]" />
+          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[var(--artman-charcoal)]" />
           <p className="text-sm font-medium text-[var(--artman-ink-muted)]">
             در حال بررسی دسترسی...
           </p>
@@ -339,7 +339,7 @@ const OrdersPage = () => {
         <div className="w-full max-w-md overflow-hidden rounded-[22px] border border-[var(--artman-border)] bg-[var(--artman-white)] text-center shadow-[var(--artman-shadow-card)]">
           <div className="artman-gold-bar" aria-hidden="true" />
           <div className="p-6 sm:p-8">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#C9AF0F]/50 bg-[#110F13] text-[#C9AF0F]">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--artman-gold)]/50 bg-[var(--artman-inverse-bg)] text-[var(--artman-gold)]">
               <Package className="h-6 w-6" aria-hidden="true" />
             </div>
             <h1 className="mb-2 text-lg font-bold text-[var(--artman-ink)]">
@@ -351,7 +351,7 @@ const OrdersPage = () => {
             <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
               <Link
                 href="/login?next=/orders"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#C9AF0F] px-6 py-2.5 text-sm font-bold text-[#110F13] transition-colors hover:bg-[#A68E0C]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--artman-btn-bg)] px-6 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
               >
                 ورود / ثبت‌نام
               </Link>
@@ -375,7 +375,7 @@ const OrdersPage = () => {
         className="artman-surface flex min-h-[70vh] items-center justify-center bg-[var(--artman-soft)] px-4"
       >
         <div className="text-center">
-          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[#110F13]" />
+          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[var(--artman-charcoal)]" />
           <p className="text-sm font-medium text-[var(--artman-ink-muted)]">
             در حال بارگذاری سفارش‌ها...
           </p>
@@ -416,11 +416,11 @@ const OrdersPage = () => {
           className="w-full max-w-md bg-[var(--artman-white)]"
           icon={<Package className="h-6 w-6" aria-hidden="true" />}
           title="هیچ سفارشی ثبت نشده است"
-          description="می‌توانید از کاتالوگ عمده آرتمان شوز کارتن‌های مورد نیاز خود را انتخاب و ثبت کنید."
+          description="می‌توانید از کاتالوگ عمده آرتمن شوز کارتن‌های مورد نیاز خود را انتخاب و ثبت کنید."
           action={
             <Link
               href="/products"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#C9AF0F] px-6 py-2.5 text-sm font-bold text-[#110F13] transition-colors hover:bg-[#A68E0C]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--artman-btn-bg)] px-6 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
             >
               مشاهده محصولات
             </Link>
@@ -454,7 +454,7 @@ const OrdersPage = () => {
           </div>
           <Link
             href="/products"
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[13px] bg-[#C9AF0F] px-4 py-2 text-xs font-bold text-[#110F13] transition-colors hover:bg-[#A68E0C]"
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[13px] bg-[var(--artman-btn-bg)] px-4 py-2 text-xs font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
           >
             ثبت سفارش جدید
           </Link>
@@ -486,10 +486,10 @@ const OrdersPage = () => {
                   aria-hidden="true"
                   className={`absolute inset-x-0 top-0 h-[3px] ${
                     order.status === "DELIVERED"
-                      ? "bg-[#110F13]"
+                      ? "bg-[var(--artman-charcoal)]"
                       : order.status === "CANCELLED"
                         ? "bg-[var(--artman-status-danger-fg)]/60"
-                        : "bg-[linear-gradient(110deg,#C9AF0F_0%,#C9AF0F_42%,#110F13_42%,#110F13_100%)]"
+                        : "bg-[linear-gradient(110deg,var(--artman-gold)_0%,var(--artman-gold)_42%,var(--artman-charcoal)_42%,var(--artman-charcoal)_100%)]"
                   }`}
                 />
 
@@ -521,7 +521,7 @@ const OrdersPage = () => {
                             handleCopyCode(trackingCopyId, order.trackingCode!)
                           }
                           aria-label="کپی کد پیگیری سفارش"
-                          className="inline-flex min-h-[28px] cursor-pointer items-center gap-1 rounded-[8px] border border-[var(--artman-border)] bg-[var(--artman-white)] px-2 py-0.5 text-[10px] font-semibold text-[var(--artman-ink)] transition-colors hover:border-[#110F13] hover:bg-[var(--artman-soft)]"
+                          className="inline-flex min-h-[28px] cursor-pointer items-center gap-1 rounded-[8px] border border-[var(--artman-border)] bg-[var(--artman-white)] px-2 py-0.5 text-[10px] font-semibold text-[var(--artman-ink)] transition-colors hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-soft)]"
                         >
                           {copiedKey === trackingCopyId ? (
                             <>
@@ -609,7 +609,7 @@ const OrdersPage = () => {
                                 )
                               }
                               aria-label="کپی کد مرسوله"
-                              className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[10px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-2.5 py-1 text-[11px] font-semibold text-[var(--artman-ink)] transition-colors hover:border-[#110F13] hover:bg-[var(--artman-soft)]"
+                              className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[10px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-2.5 py-1 text-[11px] font-semibold text-[var(--artman-ink)] transition-colors hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-soft)]"
                             >
                               {copiedKey === shipmentCopyId ? (
                                 <>
@@ -815,7 +815,7 @@ const OrdersPage = () => {
                           key={item.id}
                           className="flex items-start gap-3 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)]/45 p-3"
                         >
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[var(--artman-border)] bg-[#F5F5F3]">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[var(--artman-border)] bg-[var(--artman-media-bg)]">
                             {item.product.image ? (
                               <img
                                 src={item.product.image}
@@ -836,7 +836,7 @@ const OrdersPage = () => {
                                 {item.product.name}
                               </span>
                               <div className="artman-tabular flex flex-wrap items-center gap-1.5 text-[11px]">
-                                <span className="inline-flex items-center rounded-full border border-[#C9AF0F]/50 bg-[var(--artman-gold-soft)] px-2 py-0.5 font-bold text-[var(--artman-ink)]">
+                                <span className="inline-flex items-center rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-2 py-0.5 font-bold text-[var(--artman-ink)]">
                                   {formatFaNumber(item.quantity)} کارتن
                                 </span>
                                 {item.color && (

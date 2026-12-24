@@ -341,21 +341,20 @@ const Shoes = ({
     return (
       <section
         dir="rtl"
-        className="min-h-screen bg-[#FFFFFF] px-3 py-6 sm:px-6 sm:py-8"
-        style={{ backgroundColor: "#FFFFFF" }}
+        className="min-h-screen bg-[var(--artman-bg)] px-3 py-6 sm:px-6 sm:py-8"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="mb-6 h-12 w-full animate-pulse rounded-[16px] bg-[#F5F5F3]" />
+          <div className="mb-6 h-12 w-full animate-pulse rounded-[16px] bg-[var(--artman-soft)]" />
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
             {[...Array(8)].map((_, i) => (
               <div
                 key={i}
-                className="overflow-hidden rounded-[20px] border border-[#E4E3DE] bg-[#FFFFFF] p-2 sm:p-2.5"
+                className="overflow-hidden rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-2 sm:p-2.5"
               >
-                <div className="aspect-[4/3] w-full animate-pulse rounded-[14px] bg-[#F5F5F3]" />
-                <div className="mt-3 h-3.5 w-3/4 animate-pulse rounded bg-[#ECEBE5]" />
-                <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-[#F5F5F3]" />
-                <div className="mt-4 h-11 w-full animate-pulse rounded-[14px] bg-[#ECEBE5]" />
+                <div className="aspect-[4/3] w-full animate-pulse rounded-[14px] bg-[var(--artman-media-bg)]" />
+                <div className="mt-3 h-3.5 w-3/4 animate-pulse rounded bg-[var(--artman-sand)]" />
+                <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-[var(--artman-soft)]" />
+                <div className="mt-4 h-11 w-full animate-pulse rounded-[14px] bg-[var(--artman-sand)]" />
               </div>
             ))}
           </div>
@@ -368,23 +367,21 @@ const Shoes = ({
     return (
       <section
         dir="rtl"
-        className="flex min-h-[70vh] items-center justify-center bg-[#FFFFFF] px-4 py-10"
-        style={{ backgroundColor: "#FFFFFF" }}
+        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-bg)] px-4 py-10"
       >
         <ArtmanCard className="w-full max-w-md text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]">
             <AlertTriangle className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h2 className="mb-2 text-lg font-bold text-[#110F13]">
+          <h2 className="mb-2 text-lg font-bold text-[var(--artman-ink)]">
             خطا در بارگذاری محصولات
           </h2>
-          <p className="mb-6 text-sm text-[#4B494E]">
+          <p className="mb-6 text-sm text-[var(--artman-ink-muted)]">
             مشکلی در دریافت فهرست محصولات پیش آمد. لطفاً دوباره تلاش کنید.
           </p>
           <ArtmanButton
             fullWidth
             onClick={() => window.location.reload()}
-            style={{ backgroundColor: "#C9AF0F", color: "#110F13" }}
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             تلاش مجدد
@@ -397,8 +394,7 @@ const Shoes = ({
   return (
     <section
       dir="rtl"
-      className="min-h-screen overflow-x-clip bg-[#FFFFFF] px-3 py-6 sm:px-6 sm:py-8"
-      style={{ backgroundColor: "#FFFFFF" }}
+      className="min-h-screen overflow-x-clip bg-[var(--artman-bg)] px-3 py-6 sm:px-6 sm:py-8"
     >
       <Suspense fallback={null}>
         <BrandQuerySync
@@ -411,21 +407,14 @@ const Shoes = ({
         {/* Heading Row */}
         <header className="mb-5 flex flex-wrap items-end justify-between gap-2.5">
           <div className="min-w-0">
-            <HeadingTag className="text-xl font-extrabold text-[#110F13] sm:text-2xl">
-              کاتالوگ عمدهٔ آرتمان شوز
+            <HeadingTag className="text-xl font-extrabold text-[var(--artman-ink)] sm:text-2xl">
+              کاتالوگ عمدهٔ آرتمن شوز
             </HeadingTag>
-            <p className="mt-1 text-xs text-[#4B494E] sm:text-sm">
+            <p className="mt-1 text-xs text-[var(--artman-ink-muted)] sm:text-sm">
               انتخاب رنگ، سایزبندی متنوع و کارتن ۱۰ یا ۱۲ جفتی
             </p>
           </div>
-          <p
-            className="artman-tabular rounded-full border border-[#E4E3DE] bg-[#F5F5F3] px-3.5 py-1 text-xs font-semibold text-[#110F13]"
-            style={{
-              backgroundColor: "#F5F5F3",
-              borderColor: "#E4E3DE",
-              color: "#110F13",
-            }}
-          >
+          <p className="artman-tabular rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--artman-ink)]">
             {formatFaNumber(filteredShoes.length)} مدل
           </p>
         </header>
@@ -436,7 +425,7 @@ const Shoes = ({
           <div className="flex items-center gap-2 sm:gap-2.5">
             <div className="relative min-w-0 flex-1 sm:max-w-md">
               <Search
-                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[#4B494E]"
+                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[var(--artman-ink-muted)]"
                 aria-hidden="true"
               />
               <input
@@ -445,14 +434,14 @@ const Shoes = ({
                 placeholder="جستجوی مدل یا برند..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-h-[44px] w-full min-w-0 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3] py-2.5 pr-10 pl-9 text-sm text-[#110F13] transition-colors placeholder:text-[#4B494E]/75 focus:border-[#110F13] focus:bg-[#FFFFFF] focus:outline-none"
+                className="min-h-[44px] w-full min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] py-2.5 pr-10 pl-9 text-sm text-[var(--artman-ink)] transition-colors placeholder:text-[var(--artman-ink-muted)]/75 focus:border-[var(--artman-charcoal)] focus:bg-[var(--artman-card)] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   aria-label="پاک کردن جستجو"
                   onClick={() => setSearchQuery("")}
-                  className="absolute top-1/2 left-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#4B494E] hover:bg-[#E4E3DE]/60"
+                  className="absolute top-1/2 left-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[var(--artman-ink-muted)] hover:bg-[var(--artman-border)]/60"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -467,27 +456,18 @@ const Shoes = ({
                 setOnlyAvailable((prev) => !prev);
               }}
               aria-pressed={onlyAvailable}
-              className="hidden min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-[14px] border px-3.5 py-2 text-xs font-semibold transition-colors sm:inline-flex sm:text-sm"
-              style={
+              className={`hidden min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-[14px] border px-3.5 py-2 text-xs font-semibold transition-colors sm:inline-flex sm:text-sm ${
                 onlyAvailable
-                  ? {
-                      backgroundColor: "#110F13",
-                      color: "#FFFFFF",
-                      borderColor: "#110F13",
-                    }
-                  : {
-                      backgroundColor: "#FFFFFF",
-                      color: "#110F13",
-                      borderColor: "#E4E3DE",
-                    }
-              }
+                  ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                  : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)]"
+              }`}
             >
               <span
                 aria-hidden="true"
                 className={`flex h-4 w-4 items-center justify-center rounded-full border ${
                   onlyAvailable
-                    ? "border-[#C9AF0F] bg-[#C9AF0F] text-[#110F13]"
-                    : "border-[#D0CFC8] bg-[#F5F5F3]"
+                    ? "border-[var(--artman-gold)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                    : "border-[var(--artman-sand-strong)] bg-[var(--artman-soft)]"
                 }`}
               >
                 {onlyAvailable && <Check className="h-3 w-3 stroke-[3]" />}
@@ -507,27 +487,11 @@ const Shoes = ({
               aria-expanded={filtersDrawerOpen}
               aria-haspopup="dialog"
               className="shrink-0 gap-1.5 rounded-[14px] px-3 sm:ms-auto sm:px-4"
-              style={
-                filtersDrawerOpen || activeDrawerFilterCount > 0
-                  ? {
-                      backgroundColor: "#110F13",
-                      color: "#FFFFFF",
-                      borderColor: "#110F13",
-                    }
-                  : {
-                      backgroundColor: "#FFFFFF",
-                      color: "#110F13",
-                      borderColor: "#E4E3DE",
-                    }
-              }
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               <span className="text-xs font-semibold sm:text-sm">فیلتر</span>
               {activeDrawerFilterCount > 0 && (
-                <span
-                  className="artman-tabular inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-bold"
-                  style={{ backgroundColor: "#C9AF0F", color: "#110F13" }}
-                >
+                <span className="artman-tabular inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-1 text-[11px] font-bold text-[var(--artman-btn-fg)]">
                   {formatFaNumber(activeDrawerFilterCount)}
                 </span>
               )}
@@ -535,7 +499,7 @@ const Shoes = ({
           </div>
 
           {/* Horizontal Scrollable RTL Category Tabs with Gold Active Underline */}
-          <div className="artman-scroll-x border-b border-[#E4E3DE]">
+          <div className="artman-scroll-x border-b border-[var(--artman-border)]">
             <div
               role="tablist"
               aria-label="دسته‌بندی محصولات"
@@ -555,8 +519,8 @@ const Shoes = ({
                     }}
                     className={`relative min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap px-3 pb-2.5 pt-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
                       active
-                        ? "text-[#110F13]"
-                        : "text-[#4B494E] hover:text-[#110F13]"
+                        ? "text-[var(--artman-ink)]"
+                        : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
                     }`}
                   >
                     <span>{cat}</span>
@@ -571,7 +535,7 @@ const Shoes = ({
                             ? { duration: 0 }
                             : { duration: 0.28, ease: ARTMAN_EASE }
                         }
-                        className="absolute right-1.5 bottom-0 left-1.5 h-[3px] rounded-full bg-[#C9AF0F]"
+                        className="absolute right-1.5 bottom-0 left-1.5 h-[3px] rounded-full bg-[var(--artman-gold)]"
                       />
                     )}
                   </button>
@@ -589,25 +553,16 @@ const Shoes = ({
                 setOnlyAvailable((prev) => !prev);
               }}
               aria-pressed={onlyAvailable}
-              className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors sm:hidden"
-              style={
+              className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors sm:hidden ${
                 onlyAvailable
-                  ? {
-                      backgroundColor: "#110F13",
-                      color: "#FFFFFF",
-                      borderColor: "#110F13",
-                    }
-                  : {
-                      backgroundColor: "#F5F5F3",
-                      color: "#110F13",
-                      borderColor: "#E4E3DE",
-                    }
-              }
+                  ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                  : "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
+              }`}
             >
               <span
                 aria-hidden="true"
                 className={`h-2 w-2 rounded-full ${
-                  onlyAvailable ? "bg-[#C9AF0F]" : "bg-[#B5B3AB]"
+                  onlyAvailable ? "bg-[var(--artman-gold)]" : "bg-[var(--artman-sand-strong)]"
                 }`}
               />
               فقط موجود
@@ -620,7 +575,7 @@ const Shoes = ({
                   captureFlipState();
                   setSelectedSubCategory("همه");
                 }}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border border-[#E3D47E] bg-[#FBF7DF] px-2.5 py-1 text-xs font-medium text-[#725E00]"
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-2.5 py-1 text-xs font-medium text-[var(--artman-gold-ink)]"
               >
                 <span>زیرگروه: {selectedSubCategory}</span>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -634,7 +589,7 @@ const Shoes = ({
                   captureFlipState();
                   setSelectedBrand("همه");
                 }}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border border-[#E3D47E] bg-[#FBF7DF] px-2.5 py-1 text-xs font-medium text-[#725E00]"
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-2.5 py-1 text-xs font-medium text-[var(--artman-gold-ink)]"
               >
                 <span>برند: {selectedBrand}</span>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -645,7 +600,7 @@ const Shoes = ({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-[#725E00] transition-colors hover:bg-[#FBF7DF]"
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-[var(--artman-gold-ink)] transition-colors hover:bg-[var(--artman-gold-soft)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 پاک کردن همه
@@ -709,13 +664,13 @@ const Shoes = ({
         panelClassName="mx-auto max-w-2xl px-4 pt-1 pb-5 sm:px-6 sm:pb-6"
       >
         <div dir="rtl" className="flex flex-col gap-5">
-          <div className="flex items-center justify-between gap-3 border-b border-[#E4E3DE] pb-3">
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--artman-border)] pb-3">
             <div className="flex items-center gap-2">
               <SlidersHorizontal
-                className="h-4 w-4 text-[#110F13]"
+                className="h-4 w-4 text-[var(--artman-ink)]"
                 aria-hidden="true"
               />
-              <h2 className="text-base font-bold text-[#110F13]">
+              <h2 className="text-base font-bold text-[var(--artman-ink)]">
                 فیلترهای پیشرفته
               </h2>
             </div>
@@ -723,14 +678,14 @@ const Shoes = ({
               type="button"
               onClick={() => setFiltersDrawerOpen(false)}
               aria-label="بستن فیلترها"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E4E3DE] bg-[#F5F5F3] text-[#110F13] transition-colors hover:bg-[#110F13] hover:text-[#FFFFFF]"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-charcoal)] hover:text-[var(--artman-primary-ink)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
           <div className="space-y-2">
-            <span className="block text-sm font-semibold text-[#110F13]">
+            <span className="block text-sm font-semibold text-[var(--artman-ink)]">
               گروه
             </span>
             <div className="flex flex-wrap gap-2">
@@ -745,20 +700,11 @@ const Shoes = ({
                       setSelectedCategory(cat);
                     }}
                     aria-pressed={active}
-                    className="min-h-[40px] cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                    style={
+                    className={`min-h-[40px] cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       active
-                        ? {
-                            backgroundColor: "#110F13",
-                            color: "#FFFFFF",
-                            borderColor: "#110F13",
-                          }
-                        : {
-                            backgroundColor: "#F5F5F3",
-                            color: "#110F13",
-                            borderColor: "#E4E3DE",
-                          }
-                    }
+                        ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                        : "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
+                    }`}
                   >
                     {cat}
                   </button>
@@ -768,7 +714,7 @@ const Shoes = ({
           </div>
 
           <div className="space-y-2">
-            <span className="block text-sm font-semibold text-[#110F13]">
+            <span className="block text-sm font-semibold text-[var(--artman-ink)]">
               زیرگروه
             </span>
             <div className="flex flex-wrap gap-2">
@@ -783,20 +729,11 @@ const Shoes = ({
                       setSelectedSubCategory(sub);
                     }}
                     aria-pressed={active}
-                    className="min-h-[40px] cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                    style={
+                    className={`min-h-[40px] cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       active
-                        ? {
-                            backgroundColor: "#110F13",
-                            color: "#FFFFFF",
-                            borderColor: "#110F13",
-                          }
-                        : {
-                            backgroundColor: "#F5F5F3",
-                            color: "#110F13",
-                            borderColor: "#E4E3DE",
-                          }
-                    }
+                        ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                        : "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
+                    }`}
                   >
                     {sub}
                   </button>
@@ -823,8 +760,8 @@ const Shoes = ({
             </ArtmanSelect>
           )}
 
-          <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-3 rounded-[14px] border border-[#E4E3DE] bg-[#F5F5F3] px-4 py-2.5">
-            <span className="text-sm font-semibold text-[#110F13]">
+          <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-3 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-4 py-2.5">
+            <span className="text-sm font-semibold text-[var(--artman-ink)]">
               فقط مدل‌های قابل سفارش (موجود)
             </span>
             <input
@@ -834,11 +771,11 @@ const Shoes = ({
                 captureFlipState();
                 setOnlyAvailable(e.target.checked);
               }}
-              className="h-5 w-5 rounded accent-[#110F13]"
+              className="h-5 w-5 rounded accent-[var(--artman-charcoal)]"
             />
           </label>
 
-          <div className="flex items-center gap-2.5 border-t border-[#E4E3DE] pt-4">
+          <div className="flex items-center gap-2.5 border-t border-[var(--artman-border)] pt-4">
             {hasActiveFilters && (
               <ArtmanButton
                 variant="outline"
@@ -852,7 +789,6 @@ const Shoes = ({
             <ArtmanButton
               fullWidth
               onClick={() => setFiltersDrawerOpen(false)}
-              style={{ backgroundColor: "#C9AF0F", color: "#110F13" }}
             >
               نمایش {formatFaNumber(filteredShoes.length)} مدل
             </ArtmanButton>

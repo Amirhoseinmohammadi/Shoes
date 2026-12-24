@@ -48,7 +48,7 @@ export default function PreviewShell({
               آ
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="text-base font-bold tracking-tight">آرتمان شوز</span>
+              <span className="text-base font-bold tracking-tight">آرتمن شوز</span>
               <span className="text-[11px] text-[var(--artman-ink-muted)]">
                 پخش عمده کفش کارتنی
               </span>
@@ -88,7 +88,7 @@ export default function PreviewShell({
       <footer className="mt-8 border-t border-[var(--artman-sand-strong)]/80 bg-[var(--artman-sand-soft)]">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 py-5 text-xs text-[var(--artman-ink-muted)] sm:flex-row sm:items-center sm:px-6">
           <span>
-            آرتمان شوز — نسخهٔ پیش‌نمایش طراحی (بدون اثر روی دیتابیس، سبد خرید یا ورود اصلی)
+            آرتمن شوز — نسخهٔ پیش‌نمایش طراحی (بدون اثر روی دیتابیس، سبد خرید یا ورود اصلی)
           </span>
           <span>تمامی مبالغ بر پایهٔ دادهٔ نمونه هستند</span>
         </div>

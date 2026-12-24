@@ -15,16 +15,16 @@ import {
   Store,
   Menu,
   X,
-  Sun,
-  Moon,
   RefreshCw,
   PanelRightClose,
   PanelRightOpen,
   ChevronLeft,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useArtmanTheme } from "@/contexts/ThemeContext";
 import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
 import { SlideSheetMotion } from "@/components/artman/ArtmanMotion";
+import { ThemeToggleButton } from "@/components/Theme/ThemeToggleButton";
 
 export type AdminTheme = "light" | "dark";
 
@@ -110,19 +110,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/admin";
   const router = useRouter();
   const { user, isAdmin, loading: authLoading } = useAuth();
+  const { resolvedTheme } = useArtmanTheme();
 
-  const [theme, setTheme] = useState<AdminTheme>("light");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Hydrate persisted admin theme & sidebar state safely on client
+  // Hydrate persisted admin sidebar state safely on client
   useEffect(() => {
     try {
-      const savedTheme = window.localStorage.getItem(ADMIN_THEME_STORAGE_KEY);
-      if (savedTheme === "dark" || savedTheme === "light") {
-        setTheme(savedTheme);
-      }
       const savedCollapsed = window.localStorage.getItem(
         ADMIN_SIDEBAR_STORAGE_KEY,
       );
@@ -138,18 +134,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next: AdminTheme = prev === "dark" ? "light" : "dark";
-      try {
-        window.localStorage.setItem(ADMIN_THEME_STORAGE_KEY, next);
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
-  }, []);
 
   const toggleCollapsed = useCallback(() => {
     setCollapsed((prev) => {
@@ -181,7 +165,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return (
       <div
         dir="rtl"
-        data-admin-theme={theme}
+        data-admin-theme={resolvedTheme}
         className="artman-surface min-h-[65vh] w-full overflow-x-clip bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-colors duration-200"
       >
         {children}
@@ -236,13 +220,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       dir="rtl"
-      data-admin-theme={theme}
+      data-admin-theme={resolvedTheme}
       className="artman-surface flex min-h-screen w-full overflow-x-clip bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-colors duration-200"
     >
       {/* Desktop Collapsible RTL Sidebar (240px <-> 72px) */}
       <aside
         aria-label="منوی کناری مدیریت"
-        className={`hidden shrink-0 border-l border-[var(--artman-border)] bg-[var(--artman-white)] transition-[width] duration-200 ease-out lg:sticky lg:top-[69px] lg:flex lg:h-[calc(100dvh-69px)] lg:flex-col ${
+        className={`hidden shrink-0 border-l border-[var(--artman-border)] bg-[var(--artman-card)] transition-[width] duration-200 ease-out lg:sticky lg:top-[69px] lg:flex lg:h-[calc(100dvh-69px)] lg:flex-col ${
           collapsed ? "w-[72px]" : "w-[240px]"
         }`}
       >
@@ -257,18 +241,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             className={`flex min-w-0 items-center gap-2.5 rounded-[12px] py-1 transition-opacity hover:opacity-85 ${
               collapsed ? "justify-center" : ""
             }`}
-            title="پیشخوان آرتمن"
+            title="پیشخوان آرتمن شوز"
           >
             <ArtmanLogo
               variant="mark"
-              inverted={theme === "dark"}
               decorative
               className="h-9 w-9 shrink-0"
             />
             {!collapsed && (
               <div className="min-w-0 leading-tight">
                 <div className="truncate text-sm font-bold text-[var(--artman-ink)]">
-                  آرتمان شوز
+                  آرتمن شوز
                 </div>
                 <div className="truncate text-[11px] font-medium text-[var(--artman-ink-muted)]">
                   پنل مدیریت عمده
@@ -324,12 +307,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         side="right"
         ariaLabel="منوی پنل مدیریت"
         className="lg:hidden"
-        panelClassName="bg-[var(--artman-white)] text-[var(--artman-ink)] border-l border-[var(--artman-border)] max-w-[min(86vw,300px)]"
+        panelClassName="bg-[var(--artman-card)] text-[var(--artman-ink)] border-l border-[var(--artman-border)] max-w-[min(86vw,300px)]"
       >
         <div
           dir="rtl"
-          data-admin-theme={theme}
-          className="flex h-full flex-col bg-[var(--artman-white)] text-[var(--artman-ink)]"
+          data-admin-theme={resolvedTheme}
+          className="flex h-full flex-col bg-[var(--artman-card)] text-[var(--artman-ink)]"
         >
           <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[var(--artman-border)] px-4">
             <Link
@@ -339,13 +322,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             >
               <ArtmanLogo
                 variant="mark"
-                inverted={theme === "dark"}
                 decorative
                 className="h-9 w-9 shrink-0"
               />
               <div className="min-w-0 leading-tight">
                 <div className="truncate text-sm font-bold text-[var(--artman-ink)]">
-                  آرتمان شوز
+                  آرتمن شوز
                 </div>
                 <div className="truncate text-[11px] text-[var(--artman-ink-muted)]">
                   مدیریت عمده‌فروشی
@@ -367,7 +349,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="shrink-0 space-y-2 border-t border-[var(--artman-border)] p-3">
             {user && (
               <div className="flex items-center gap-2.5 rounded-[14px] bg-[var(--artman-soft)] px-3 py-2.5 text-xs">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--artman-gold)] font-bold text-[#110F13]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--artman-btn-bg)] font-bold text-[var(--artman-btn-fg)]">
                   {(user.first_name || "م").slice(0, 1)}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -399,7 +381,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Admin Shell Top Header Bar */}
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[var(--artman-border)] bg-[var(--artman-white)] px-3 sm:top-[69px] sm:px-5 lg:px-6">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[var(--artman-border)] bg-[var(--artman-card)] px-3 sm:top-[69px] sm:px-5 lg:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {/* Mobile Menu Trigger */}
             <button
@@ -449,31 +431,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <span className="hidden md:inline">به‌روزرسانی</span>
             </button>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-pressed={theme === "dark"}
-              aria-label={
-                theme === "dark" ? "تغییر به حالت روشن" : "تغییر به حالت تیره"
-              }
-              title={theme === "dark" ? "حالت روشن" : "حالت تیره"}
-              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-2.5 text-xs font-semibold text-[var(--artman-ink)] transition-colors hover:border-[var(--artman-gold-border)] hover:bg-[var(--artman-gold-soft)] sm:px-3"
-            >
-              {theme === "dark" ? (
-                <>
-                  <Sun
-                    className="h-4 w-4 shrink-0 text-[var(--artman-gold)]"
-                    aria-hidden="true"
-                  />
-                  <span className="hidden sm:inline">روشن</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">تیره</span>
-                </>
-              )}
-            </button>
+            <ThemeToggleButton variant="admin" />
           </div>
         </header>
 

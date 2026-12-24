@@ -3,8 +3,8 @@ import "@/components/redesign-preview/artman-theme.css";
 import PreviewShell from "@/components/redesign-preview/PreviewShell";
 
 export const metadata: Metadata = {
-  title: "پیش‌نمایش بازطراحی — آرتمان شوز",
-  description: "پیش‌نمایش تعاملی محلی فروشگاه عمده و پنل مدیریت آرتمان شوز",
+  title: "پیش‌نمایش بازطراحی — آرتمن شوز",
+  description: "پیش‌نمایش تعاملی محلی فروشگاه عمده و پنل مدیریت آرتمن شوز",
   robots: {
     index: false,
     follow: false,
