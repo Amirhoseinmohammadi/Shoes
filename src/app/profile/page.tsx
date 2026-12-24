@@ -5,13 +5,9 @@ import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  FiSettings,
-  FiBell,
   FiShoppingCart,
-  FiHeart,
   FiLogOut,
   FiTool,
-  FiUser,
   FiCopy,
   FiCheck,
   FiGift,
@@ -430,41 +426,11 @@ const ProfilePage = () => {
 
   const menuItems: MenuItem[] = [
     {
-      id: "profile",
-      icon: <FiUser size={20} />,
-      label: "اطلاعات حساب",
-      href: "/profile/edit",
-      color: "bg-[var(--artman-soft)] text-[var(--artman-charcoal)]",
-    },
-    {
       id: "orders",
       icon: <FiShoppingCart size={20} />,
       label: "سفارش‌ها و پیگیری مرسوله",
       href: "/orders",
       color: "bg-[var(--artman-gold-soft)] text-[var(--artman-gold-ink)]",
-    },
-    {
-      id: "wishlist",
-      icon: <FiHeart size={20} />,
-      label: "علاقه‌مندی‌ها",
-      href: "/profile/wishlist",
-      color:
-        "bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]",
-    },
-    {
-      id: "notifications",
-      icon: <FiBell size={20} />,
-      label: "اعلان‌ها",
-      href: "/profile/notifications",
-      color:
-        "bg-[var(--artman-status-confirmed-bg)] text-[var(--artman-status-confirmed-fg)]",
-    },
-    {
-      id: "settings",
-      icon: <FiSettings size={20} />,
-      label: "تنظیمات",
-      href: "/profile/settings",
-      color: "bg-[var(--artman-sand)] text-[var(--artman-charcoal)]",
     },
     {
       id: "admin",
