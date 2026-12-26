@@ -91,10 +91,10 @@ export default function HomeCatalogSection({
                       )
                     }
                     style={{ backgroundColor: tile.bg }}
-                    className={`flex min-h-[104px] cursor-pointer flex-col items-center justify-center rounded-[24px] border border-[var(--artman-border)] px-4 py-5 text-center transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 motion-reduce:transform-none sm:min-h-[120px] sm:rounded-[26px] sm:py-6 ${
+                    className={`flex min-h-[96px] cursor-pointer flex-col items-center justify-center rounded-[22px] border px-3 py-4 text-center transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 motion-reduce:transform-none sm:min-h-[120px] sm:rounded-[26px] sm:px-4 sm:py-6 ${
                       isSelected
-                        ? "ring-2 ring-[var(--artman-focus-ring)] ring-offset-2 ring-offset-[var(--artman-bg)]"
-                        : ""
+                        ? "border-[var(--artman-focus-ring)] ring-2 ring-[var(--artman-focus-ring)] ring-offset-2 ring-offset-[var(--artman-bg)]"
+                        : "border-[var(--artman-border)]"
                     }`}
                   >
                     <span className="text-[22px] leading-tight font-black text-[var(--artman-ink)] sm:text-[26px]">
@@ -146,7 +146,7 @@ export default function HomeCatalogSection({
                 onClick={() => setOnlyAvailable((prev) => !prev)}
                 className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 text-[13px] font-bold transition-colors duration-200 ${
                   onlyAvailable
-                    ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                    ? "artman-btn-dark border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
                     : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:bg-[var(--artman-soft)]"
                 }`}
               >
@@ -176,7 +176,7 @@ export default function HomeCatalogSection({
                   key={skeletonIdx}
                   className="flex flex-col rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-2.5 sm:rounded-[28px] sm:p-4"
                 >
-                  <div className="aspect-[1/0.9] w-full animate-pulse rounded-[18px] bg-[var(--artman-soft)] sm:aspect-[1/0.86] sm:rounded-[22px]" />
+                  <div className="artman-product-media aspect-[1/0.9] min-h-[140px] w-full animate-pulse rounded-[18px] bg-[var(--artman-soft)] sm:aspect-[1/0.86] sm:min-h-[190px] sm:rounded-[22px]" />
                   <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-[var(--artman-sand)] sm:h-5" />
                   <div className="mt-2 h-3 w-4/5 animate-pulse rounded bg-[var(--artman-soft)]" />
                   <div className="mt-4 h-6 w-1/2 animate-pulse rounded bg-[var(--artman-sand)]" />
@@ -199,7 +199,7 @@ export default function HomeCatalogSection({
               <button
                 type="button"
                 onClick={() => void mutate()}
-                className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-charcoal)] px-6 text-[14px] font-bold text-[var(--artman-primary-ink)] transition-colors duration-200 hover:bg-[var(--artman-charcoal-soft)]"
+                className="artman-btn-dark mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-charcoal)] px-6 text-[14px] font-bold text-[var(--artman-primary-ink)] transition-colors duration-200 hover:bg-[var(--artman-charcoal-soft)]"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>تلاش مجدد</span>

@@ -30,7 +30,13 @@ export default function HomePurchaseSteps() {
               key={step.num}
               className="flex flex-col items-start rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-6 sm:rounded-[26px] sm:p-7"
             >
-              <span className="inline-flex min-h-[28px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-3 text-[13px] font-black text-[var(--artman-btn-fg)] tabular-nums">
+              <span
+                style={{
+                  backgroundColor: "var(--artman-btn-bg, #f5c518)",
+                  color: "var(--artman-btn-fg, #1e1c1f)",
+                }}
+                className="inline-flex min-h-[28px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-3 text-[13px] font-black text-[var(--artman-btn-fg)] tabular-nums"
+              >
                 {step.num}
               </span>
               <h3 className="mt-4 text-[20px] font-black text-[var(--artman-ink)] sm:text-[22px]">

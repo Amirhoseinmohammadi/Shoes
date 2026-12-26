@@ -148,12 +148,6 @@ const CartItemCard = ({
             </button>
           </div>
 
-          {item.brand && (
-            <p className="text-xs font-medium text-[var(--artman-ink-muted)]">
-              برند: {item.brand}
-            </p>
-          )}
-
           {(item.color ||
             pairsPerCarton !== null ||
             item.size ||
@@ -545,7 +539,7 @@ const CartPageContent = () => {
             action={
               <Link
                 href="/products"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-7 py-2.5 text-sm font-extrabold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))]"
+                className="artman-btn-brand inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-7 py-2.5 text-sm font-extrabold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))]"
               >
                 مشاهده محصولات
               </Link>
@@ -554,7 +548,7 @@ const CartPageContent = () => {
         </div>
       ) : (
         <>
-          <div className="mx-auto w-full max-w-[1200px] min-w-0 px-4 py-6 pb-[calc(180px+env(safe-area-inset-bottom))] sm:px-6 sm:py-8 md:pb-12 lg:px-8">
+          <div className="mx-auto w-full max-w-[1200px] min-w-0 px-4 py-6 pb-[calc(188px+env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-8 md:pb-12 lg:px-8">
             {/* Header */}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
@@ -821,7 +815,11 @@ const CartPageContent = () => {
                       type="button"
                       disabled={loading}
                       onClick={handleOpenCheckout}
-                      className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-6 py-3 text-sm font-extrabold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[var(--artman-border)] disabled:text-[var(--artman-ink-muted)]"
+                      className={`inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-full px-6 py-3 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))] active:scale-[0.98] disabled:cursor-not-allowed ${
+                        loading
+                          ? "bg-[var(--artman-border)] text-[var(--artman-ink-muted)]"
+                          : "artman-btn-brand bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
+                      }`}
                     >
                       ثبت سفارش
                     </button>
@@ -846,7 +844,7 @@ const CartPageContent = () => {
                 ? { duration: 0 }
                 : { duration: 0.28, ease: ARTMAN_EASE }
             }
-            className="fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] left-4 z-30 md:hidden"
+            className="artman-sticky-purchase fixed right-4 left-4 bottom-[calc(88px+env(safe-area-inset-bottom,0px))] z-[35] md:hidden"
           >
             <div className="mx-auto flex max-w-[460px] items-center justify-between gap-3 rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)]/95 px-4 py-3 shadow-[var(--artman-shadow-elevated)] backdrop-blur-lg">
               <div className="artman-tabular min-w-0">
@@ -874,7 +872,11 @@ const CartPageContent = () => {
                 type="button"
                 disabled={loading}
                 onClick={handleOpenCheckout}
-                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-6 py-2.5 text-sm font-extrabold whitespace-nowrap text-[var(--artman-btn-fg)] shadow-sm transition-transform hover:bg-[var(--artman-btn-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))] active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-[var(--artman-border)] disabled:text-[var(--artman-ink-muted)]"
+                className={`inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center rounded-full px-6 py-2.5 text-sm font-extrabold whitespace-nowrap shadow-sm transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))] active:scale-[0.97] disabled:cursor-not-allowed ${
+                  loading
+                    ? "bg-[var(--artman-border)] text-[var(--artman-ink-muted)]"
+                    : "artman-btn-brand bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
+                }`}
               >
                 ثبت سفارش
               </button>

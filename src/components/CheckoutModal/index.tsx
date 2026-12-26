@@ -749,7 +749,7 @@ export default function CheckoutModal({
                         ref={trackOrdersLinkRef}
                         href="/orders"
                         onClick={onClose}
-                        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[var(--artman-btn-bg)] px-5 py-3 text-sm font-extrabold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))]"
+                        className="artman-btn-brand inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[var(--artman-btn-bg)] px-5 py-3 text-sm font-extrabold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))]"
                       >
                         <Package className="h-4 w-4" aria-hidden="true" />
                         پیگیری سفارش‌ها
@@ -1202,7 +1202,7 @@ export default function CheckoutModal({
                                     <span
                                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
                                         active
-                                          ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-gold)]"
+                                          ? "border-[var(--artman-btn-bg)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
                                           : "border-[var(--artman-sand-strong)] bg-[var(--artman-card)]"
                                       }`}
                                       aria-hidden="true"
@@ -1390,11 +1390,15 @@ export default function CheckoutModal({
                               ? undefined
                               : { scale: 0.98 }
                           }
-                          className="flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-btn-bg)] py-3 text-sm font-extrabold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))] disabled:cursor-not-allowed disabled:bg-[var(--artman-border)] disabled:text-[var(--artman-ink-muted)]"
+                          className={`flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full py-3 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))] disabled:cursor-not-allowed sm:min-h-[50px] ${
+                            submitDisabled
+                              ? "border border-[var(--artman-border)] bg-[var(--artman-disabled-bg)] text-[var(--artman-disabled-fg)]"
+                              : "artman-btn-brand bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
+                          }`}
                         >
                           {loading ? (
                             <>
-                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--artman-btn-fg)] border-t-transparent" />
+                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                               در حال ثبت سفارش...
                             </>
                           ) : (

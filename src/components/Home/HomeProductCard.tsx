@@ -69,7 +69,7 @@ export default memo(function HomeProductCard({
       <Link
         href={`/products/${product.id}`}
         aria-label={`مشاهده جزئیات ${product.name}`}
-        className="relative block aspect-[1/0.9] w-full overflow-hidden rounded-[18px] sm:aspect-[1/0.86] sm:rounded-[22px]"
+        className="artman-product-media relative block aspect-[1/0.9] min-h-[140px] w-full overflow-hidden rounded-[18px] sm:aspect-[1/0.86] sm:min-h-[190px] sm:rounded-[22px]"
         style={{ backgroundColor: pastelBg }}
       >
         {showImage ? (
@@ -110,14 +110,14 @@ export default memo(function HomeProductCard({
         </h3>
 
         {snapshot.specLine && (
-          <p className="mt-1 truncate text-[10.5px] leading-snug font-medium text-[var(--artman-ink-muted)] sm:text-[13px]">
+          <p className="mt-1 break-words text-[11px] leading-snug font-medium text-[var(--artman-ink-muted)] sm:text-[13px]">
             {snapshot.specLine}
           </p>
         )}
 
         {showColorSwatches && variants.length > 0 && (
           <div
-            className="-mx-1 mt-2 flex flex-wrap items-center gap-0.5 sm:gap-1"
+            className="mt-1.5 flex flex-wrap items-center"
             role="group"
             aria-label={`انتخاب رنگ برای ${product.name}`}
           >
@@ -139,18 +139,18 @@ export default memo(function HomeProductCard({
                   aria-label={`انتخاب رنگ ${colorName}`}
                   aria-pressed={isActive}
                   title={colorName}
-                  className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full before:absolute before:-inset-1 before:content-[''] sm:h-8 sm:w-8"
+                  className="flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 hover:bg-[var(--artman-soft)]/70"
                 >
                   <span
                     aria-hidden="true"
-                    className={`flex h-4 w-4 items-center justify-center rounded-full transition-[transform,box-shadow] duration-150 motion-reduce:transition-none sm:h-5 sm:w-5 ${
+                    className={`flex h-6 w-6 items-center justify-center rounded-full transition-[transform,box-shadow] duration-150 motion-reduce:transition-none ${
                       isActive
                         ? "scale-105 ring-2 ring-[var(--artman-focus-ring)] ring-offset-1 ring-offset-[var(--artman-card)]"
                         : "hover:scale-105"
                     }`}
                   >
                     <span
-                      className="h-3.5 w-3.5 rounded-full border border-[var(--artman-border)] sm:h-4 sm:w-4"
+                      className="h-5 w-5 rounded-full border border-[var(--artman-border)]"
                       style={{ backgroundColor: swatchColor }}
                     />
                   </span>
@@ -176,7 +176,7 @@ export default memo(function HomeProductCard({
           </div>
 
           {snapshot.cartonPrice !== null && (
-            <p className="mt-0.5 truncate text-[10.5px] leading-snug font-medium text-[var(--artman-ink-muted)] tabular-nums sm:mt-1 sm:text-[13px]">
+            <p className="mt-0.5 break-words text-[11px] leading-snug font-medium text-[var(--artman-ink-muted)] tabular-nums sm:mt-1 sm:text-[13px]">
               {snapshot.hasPriceVariance && selectedVariantIndex === null
                 ? "کارتن: از "
                 : "کارتن: "}
@@ -189,8 +189,8 @@ export default memo(function HomeProductCard({
           href={`/products/${product.id}`}
           className={`mt-2.5 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-2.5 py-2 text-center text-[12px] font-bold transition-colors duration-200 sm:mt-3.5 sm:text-[14px] ${
             snapshot.isOrderable
-              ? "bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)] hover:bg-[var(--artman-charcoal-soft)]"
-              : "border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] hover:bg-[var(--artman-sand)]"
+              ? "artman-btn-dark artman-product-cta bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)] hover:bg-[var(--artman-charcoal-soft)]"
+              : "artman-product-cta-muted border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] hover:bg-[var(--artman-sand)]"
           }`}
         >
           {snapshot.isOrderable ? "انتخاب کارتن" : "مشاهده موجودی"}

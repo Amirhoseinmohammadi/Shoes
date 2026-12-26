@@ -542,7 +542,13 @@ export function deriveCssVarsForPalette(
     inkMutedTarget,
   );
 
-  const primaryInk = pickReadableText(tokens.primary);
+  const primaryInkCandidate = pickReadableText(tokens.primary);
+  const primaryInk = ensureMinimumContrast(
+    primaryInkCandidate,
+    tokens.primary,
+    4.5,
+    primaryInkCandidate === "#1E1C1F" ? "#000000" : "#FFFFFF",
+  );
   const primaryHover = isDark
     ? mixHex(tokens.primary, "#FFFFFF", 0.14)
     : mixHex(tokens.primary, "#FFFFFF", 0.12);
@@ -554,6 +560,16 @@ export function deriveCssVarsForPalette(
       : isDark
         ? mixHex(tokens.button, "#FFFFFF", 0.12)
         : mixHex(tokens.button, "#000000", 0.13);
+  const readableButtonText = pickReadableText(tokens.button);
+  const buttonFg =
+    getContrastRatio(tokens.buttonText, tokens.button) >= 4.5
+      ? tokens.buttonText
+      : ensureMinimumContrast(
+          readableButtonText,
+          tokens.button,
+          4.5,
+          readableButtonText === "#1E1C1F" ? "#000000" : "#FFFFFF",
+        );
   const secondarySoft = isDark
     ? hexToRgba(tokens.secondary, 0.16)
     : mixHex(tokens.secondary, "#FFFFFF", 0.87);
@@ -699,7 +715,7 @@ export function deriveCssVarsForPalette(
     "--artman-gold-border": secondaryBorder,
     "--artman-gold-ink": secondaryInk,
     "--artman-btn-bg": tokens.button,
-    "--artman-btn-fg": tokens.buttonText,
+    "--artman-btn-fg": buttonFg,
     "--artman-btn-hover": buttonHover,
     "--artman-action-bg": tokens.primary,
     "--artman-action-fg": primaryInk,

@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   ArrowUpDown,
   Check,
+  ChevronDown,
   PackageOpen,
   RotateCcw,
   Search,
@@ -44,22 +45,19 @@ const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
   { value: "price-desc", label: "گران‌ترین" },
 ];
 
-const BRAND_SLUG_ALIASES: Record<string, string> = {
+const BRAND_NAME_SEARCH_ALIASES: Record<string, string> = {
   jordan: "جردن",
-  lacoste: "لاگوست",
   dokhat: "دو خط",
   "do-khat": "دو خط",
   do_khat: "دو خط",
 };
 
 function BrandQuerySync({
-  brandOptions,
   ready,
-  onApply,
+  onApplySearch,
 }: {
-  brandOptions: string[];
   ready: boolean;
-  onApply: (brand: string | null, search: string | null) => void;
+  onApplySearch: (search: string) => void;
 }) {
   const searchParams = useSearchParams();
   const rawBrand = searchParams.get("brand")?.trim() ?? "";
@@ -73,30 +71,11 @@ function BrandQuerySync({
     if (!ready || appliedRef.current === rawBrand) return;
     appliedRef.current = rawBrand;
 
-    const lower = rawBrand.toLowerCase();
-    const exactMatch = brandOptions.find(
-      (b) => b !== "همه" && b.toLowerCase() === lower,
-    );
-    if (exactMatch) {
-      onApply(exactMatch, null);
-      return;
-    }
-
-    const alias = BRAND_SLUG_ALIASES[lower];
+    const alias = BRAND_NAME_SEARCH_ALIASES[rawBrand.toLowerCase()];
     if (alias) {
-      const aliasBrandMatch = brandOptions.find(
-        (b) => b !== "همه" && b.includes(alias),
-      );
-      if (aliasBrandMatch) {
-        onApply(aliasBrandMatch, null);
-      } else {
-        onApply(null, alias);
-      }
-      return;
+      onApplySearch(alias);
     }
-
-    onApply(null, rawBrand);
-  }, [rawBrand, brandOptions, ready, onApply]);
+  }, [rawBrand, ready, onApplySearch]);
 
   return null;
 }
@@ -120,7 +99,6 @@ const Shoes = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("همه");
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>("همه");
-  const [selectedBrand, setSelectedBrand] = useState<string>("همه");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [filtersDrawerOpen, setFiltersDrawerOpen] = useState(false);
@@ -159,48 +137,26 @@ const Shoes = ({
     return ["همه", ...present];
   }, [activeProducts]);
 
-  const brandOptions = useMemo(() => {
-    const brands = activeProducts
-      .map((s) => (typeof s?.brand === "string" ? s.brand.trim() : ""))
-      .filter(Boolean);
-    return ["همه", ...Array.from(new Set(brands))];
-  }, [activeProducts]);
-
-  const handleApplyBrandQuery = useCallback(
-    (brand: string | null, search: string | null) => {
-      if (brand) {
-        setSelectedBrand(brand);
-        setSearchQuery("");
-      } else if (search) {
-        setSelectedBrand("همه");
-        setSearchQuery(search);
-      }
-    },
-    [],
-  );
+  const handleApplyBrandSearch = useCallback((search: string) => {
+    setSearchQuery(search);
+  }, []);
 
   const filteredShoes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const matched = activeProducts.filter((shoe) => {
-      const matchesName =
-        !q ||
-        shoe?.name?.toLowerCase().includes(q) ||
-        shoe?.brand?.toLowerCase().includes(q);
+      const matchesName = !q || shoe?.name?.toLowerCase().includes(q);
       const matchesCategory =
         selectedCategory === "همه" ||
         shoe?.category?.trim() === selectedCategory;
       const matchesSubCategory =
         selectedSubCategory === "همه" ||
         shoe?.subCategory?.trim() === selectedSubCategory;
-      const matchesBrand =
-        selectedBrand === "همه" || shoe?.brand?.trim() === selectedBrand;
       const matchesAvailability =
         !onlyAvailable || isHomeProductOrderable(shoe);
       return (
         matchesName &&
         matchesCategory &&
         matchesSubCategory &&
-        matchesBrand &&
         matchesAvailability
       );
     });
@@ -217,15 +173,12 @@ const Shoes = ({
     searchQuery,
     selectedCategory,
     selectedSubCategory,
-    selectedBrand,
     onlyAvailable,
     sortBy,
   ]);
 
   const activeDrawerFilterCount =
-    (selectedSubCategory !== "همه" ? 1 : 0) +
-    (selectedBrand !== "همه" ? 1 : 0) +
-    (onlyAvailable ? 1 : 0);
+    (selectedSubCategory !== "همه" ? 1 : 0) + (onlyAvailable ? 1 : 0);
 
   const activeFilterCount =
     (searchQuery.trim() ? 1 : 0) +
@@ -238,7 +191,6 @@ const Shoes = ({
     setSearchQuery("");
     setSelectedCategory("همه");
     setSelectedSubCategory("همه");
-    setSelectedBrand("همه");
     setOnlyAvailable(false);
     setSortBy("newest");
   };
@@ -262,7 +214,7 @@ const Shoes = ({
                 key={i}
                 className="flex flex-col rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-2.5 sm:rounded-[28px] sm:p-4"
               >
-                <div className="aspect-[1/0.9] w-full animate-pulse rounded-[18px] bg-[var(--artman-soft)] sm:aspect-[1/0.86] sm:rounded-[22px]" />
+                <div className="artman-product-media aspect-[1/0.9] min-h-[140px] w-full animate-pulse rounded-[18px] bg-[var(--artman-soft)] sm:aspect-[1/0.86] sm:min-h-[190px] sm:rounded-[22px]" />
                 <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-[var(--artman-sand)] sm:h-5" />
                 <div className="mt-2 h-3 w-4/5 animate-pulse rounded bg-[var(--artman-soft)]" />
                 <div className="mt-4 h-6 w-1/2 animate-pulse rounded bg-[var(--artman-sand)]" />
@@ -295,7 +247,7 @@ const Shoes = ({
             <button
               type="button"
               onClick={() => void mutate()}
-              className="mt-5 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-charcoal)] px-6 text-[14px] font-bold text-[var(--artman-primary-ink)] transition-colors duration-200 hover:bg-[var(--artman-charcoal-soft)]"
+              className="artman-btn-dark mt-5 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-charcoal)] px-6 text-[14px] font-bold text-[var(--artman-primary-ink)] transition-colors duration-200 hover:bg-[var(--artman-charcoal-soft)]"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>تلاش مجدد</span>
@@ -313,9 +265,8 @@ const Shoes = ({
     >
       <Suspense fallback={null}>
         <BrandQuerySync
-          brandOptions={brandOptions}
           ready={activeProducts.length > 0}
-          onApply={handleApplyBrandQuery}
+          onApplySearch={handleApplyBrandSearch}
         />
       </Suspense>
 
@@ -340,25 +291,26 @@ const Shoes = ({
         <div className="mb-5 space-y-3 sm:mb-6">
           {/* Search + Sort + Available + Filter Drawer */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <div className="relative min-w-0 flex-1 basis-[200px]">
+            <div className="relative min-w-0 flex-1 basis-[220px]">
               <Search
-                className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-[var(--artman-ink-muted)]"
+                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[var(--artman-ink-muted)]"
                 aria-hidden="true"
               />
               <input
                 type="search"
-                aria-label="جستجو بین محصولات و برندها"
-                placeholder="جستجوی مدل یا برند..."
+                aria-label="جستجو بین مدل‌های کاتالوگ"
+                placeholder="جستجوی نام مدل..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-h-[44px] w-full min-w-0 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] py-2.5 pr-11 pl-10 text-[14px] text-[var(--artman-ink)] transition-colors placeholder:text-[var(--artman-ink-muted)] focus:border-[var(--artman-focus-ring)] focus:outline-none"
+                style={{ paddingRight: "2.75rem", paddingLeft: "2.5rem" }}
+                className="min-h-[44px] w-full min-w-0 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] py-2.5 pr-11 pl-10 text-right text-[14px] text-[var(--artman-ink)] transition-colors placeholder:text-[var(--artman-ink-muted)] focus:border-[var(--artman-focus-ring)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button
                   type="button"
                   aria-label="پاک کردن جستجو"
                   onClick={() => setSearchQuery("")}
-                  className="absolute top-1/2 left-1.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--artman-ink-muted)] transition-colors hover:bg-[var(--artman-soft)] hover:text-[var(--artman-ink)]"
+                  className="absolute top-1/2 left-1 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--artman-ink-muted)] transition-colors hover:bg-[var(--artman-soft)] hover:text-[var(--artman-ink)]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -375,14 +327,23 @@ const Shoes = ({
                 aria-label="مرتب‌سازی محصولات"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="min-h-[44px] cursor-pointer appearance-none rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] py-2 pr-9 pl-7 text-[13px] font-bold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-soft)] focus:border-[var(--artman-focus-ring)] focus:outline-none"
+                style={{ paddingRight: "2.25rem", paddingLeft: "2rem" }}
+                className="min-h-[44px] cursor-pointer appearance-none rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] py-2 pr-9 pl-8 text-[13px] font-bold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-soft)] focus:border-[var(--artman-focus-ring)] focus:outline-none"
               >
                 {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+                  <option
+                    key={opt.value}
+                    value={opt.value}
+                    className="bg-[var(--artman-card)] text-[var(--artman-ink)]"
+                  >
                     {opt.label}
                   </option>
                 ))}
               </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--artman-ink-muted)]"
+                aria-hidden="true"
+              />
             </div>
 
             {/* Quick "فقط موجود" Pill (sm+) */}
@@ -392,7 +353,7 @@ const Shoes = ({
               aria-pressed={onlyAvailable}
               className={`hidden min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[13px] font-bold transition-colors duration-200 sm:inline-flex ${
                 onlyAvailable
-                  ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                  ? "artman-btn-dark border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
                   : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:bg-[var(--artman-soft)]"
               }`}
             >
@@ -417,7 +378,7 @@ const Shoes = ({
               aria-haspopup="dialog"
               className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-4 text-[13px] font-bold transition-colors duration-200 ${
                 filtersDrawerOpen || activeDrawerFilterCount > 0
-                  ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                  ? "artman-btn-dark border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
                   : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:bg-[var(--artman-soft)]"
               }`}
             >
@@ -449,7 +410,7 @@ const Shoes = ({
                     onClick={() => setSelectedCategory(cat)}
                     className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border px-5 text-[13px] font-bold transition-colors duration-200 sm:text-[14px] ${
                       active
-                        ? "border-[var(--artman-btn-bg)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                        ? "artman-btn-dark border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
                         : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:bg-[var(--artman-soft)]"
                     }`}
                   >
@@ -468,7 +429,7 @@ const Shoes = ({
               aria-pressed={onlyAvailable}
               className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[13px] font-bold transition-colors sm:hidden ${
                 onlyAvailable
-                  ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                  ? "artman-btn-dark border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
                   : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)]"
               }`}
             >
@@ -492,17 +453,6 @@ const Shoes = ({
                 className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 text-[12px] font-bold text-[var(--artman-ink)]"
               >
                 <span>زیرگروه: {selectedSubCategory}</span>
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-
-            {selectedBrand !== "همه" && (
-              <button
-                type="button"
-                onClick={() => setSelectedBrand("همه")}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 text-[12px] font-bold text-[var(--artman-ink)]"
-              >
-                <span>برند: {selectedBrand}</span>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
@@ -606,7 +556,7 @@ const Shoes = ({
                       aria-pressed={active}
                       className={`min-h-[44px] cursor-pointer rounded-full border px-4 py-1.5 text-[13px] font-bold transition-colors ${
                         active
-                          ? "border-[var(--artman-btn-bg)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                          ? "artman-btn-dark border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
                           : "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
                       }`}
                     >
@@ -634,7 +584,7 @@ const Shoes = ({
                       aria-pressed={active}
                       className={`min-h-[44px] cursor-pointer rounded-full border px-4 py-1.5 text-[13px] font-bold transition-colors ${
                         active
-                          ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                          ? "artman-btn-dark border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
                           : "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
                       }`}
                     >
@@ -643,29 +593,6 @@ const Shoes = ({
                   );
                 })}
               </div>
-            </div>
-          )}
-
-          {brandOptions.length > 2 && (
-            <div className="space-y-2">
-              <label
-                htmlFor="drawer-brand-filter"
-                className="block text-[14px] font-bold text-[var(--artman-ink)]"
-              >
-                برند
-              </label>
-              <select
-                id="drawer-brand-filter"
-                value={selectedBrand}
-                onChange={(e) => setSelectedBrand(e.target.value)}
-                className="min-h-[44px] w-full cursor-pointer rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-4 text-[14px] font-medium text-[var(--artman-ink)] focus:border-[var(--artman-focus-ring)] focus:outline-none"
-              >
-                {brandOptions.map((brand) => (
-                  <option key={brand} value={brand}>
-                    {brand === "همه" ? "همه برندها" : brand}
-                  </option>
-                ))}
-              </select>
             </div>
           )}
 
@@ -695,7 +622,7 @@ const Shoes = ({
             <button
               type="button"
               onClick={() => setFiltersDrawerOpen(false)}
-              className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-full bg-[var(--artman-charcoal)] px-6 text-[14px] font-bold text-[var(--artman-primary-ink)] transition-colors hover:bg-[var(--artman-charcoal-soft)]"
+              className="artman-btn-dark inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-full bg-[var(--artman-charcoal)] px-6 text-[14px] font-bold text-[var(--artman-primary-ink)] transition-colors hover:bg-[var(--artman-charcoal-soft)]"
             >
               نمایش {toFaDigits(filteredShoes.length)} مدل
             </button>

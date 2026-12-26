@@ -39,7 +39,7 @@ export default function BottomNavigation() {
 
   return (
     <nav
-      className="artman-floating-nav fixed right-4 bottom-[calc(12px+env(safe-area-inset-bottom))] left-4 z-40 mx-auto max-w-[460px] rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)]/95 p-1.5 backdrop-blur-md md:hidden"
+      className="artman-floating-nav fixed top-auto right-4 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] left-4 z-40 mx-auto max-w-[460px] rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)]/95 p-1.5 backdrop-blur-md md:hidden"
       role="navigation"
       aria-label="ناوبری موبایل"
     >

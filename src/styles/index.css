@@ -1,5 +1,12 @@
 @import "tailwindcss";
-@source "../";
+@source "../app";
+@source "../components";
+@source "../components/Home";
+@source "../components/Header";
+@source "../components/Products";
+@source "../components/Theme";
+@source "../contexts";
+@source "../lib";
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 

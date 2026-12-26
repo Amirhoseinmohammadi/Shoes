@@ -46,14 +46,76 @@
   }
 }
 
-/* Hero dark frame with diagonal yellow corner cuts */
-.artman-home-hero-frame {
-  position: relative;
-  background-color: var(--artman-hero-frame-bg, #1e1c1f);
-  overflow: hidden;
+/* Hero card, typography & dark frame with diagonal yellow corner cuts */
+.artman-hero-card {
+  background-color: var(--artman-card);
+  border: 1px solid var(--artman-border);
+  border-radius: 28px;
 }
 
-.artman-home-hero-frame::before {
+@media (min-width: 640px) {
+  .artman-hero-card {
+    border-radius: 32px;
+  }
+}
+
+.artman-hero-title {
+  font-size: 2.25rem;
+  line-height: 1.24;
+  font-weight: 900;
+  color: var(--artman-ink);
+}
+
+@media (min-width: 640px) {
+  .artman-hero-title {
+    font-size: 2.9rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .artman-hero-title {
+    font-size: 3.5rem;
+  }
+}
+
+.artman-hero-highlight {
+  display: inline-block;
+  background-color: var(--artman-btn-bg);
+  color: var(--artman-btn-fg);
+  border-radius: 10px;
+  padding: 2px 14px;
+  line-height: 1.2;
+}
+
+.artman-home-hero-frame,
+.artman-hero-frame {
+  position: relative;
+  background-color: var(--artman-hero-frame-bg, #1e1c1f);
+  border-radius: 28px;
+  overflow: hidden;
+  min-height: 270px;
+  padding: 20px;
+}
+
+@media (min-width: 640px) {
+  .artman-home-hero-frame,
+  .artman-hero-frame {
+    border-radius: 32px;
+    min-height: 370px;
+    padding: 28px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .artman-home-hero-frame,
+  .artman-hero-frame {
+    min-height: 430px;
+    padding: 32px;
+  }
+}
+
+.artman-home-hero-frame::before,
+.artman-hero-frame::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -76,6 +138,161 @@
       )
       bottom right / 62% 58% no-repeat;
   clip-path: inset(0);
+}
+
+.artman-hero-stage {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 230px;
+  border-radius: 22px;
+  overflow: hidden;
+  background-color: var(--artman-hero-stage-bg);
+}
+
+@media (min-width: 640px) {
+  .artman-hero-stage {
+    min-height: 310px;
+    border-radius: 26px;
+  }
+}
+
+.artman-marquee-band {
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--artman-btn-bg);
+  color: var(--artman-btn-fg);
+  padding-block: 12px;
+}
+
+@media (min-width: 640px) {
+  .artman-marquee-band {
+    padding-block: 14px;
+  }
+}
+
+.artman-btn-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 9999px;
+  background-color: var(--artman-btn-bg);
+  color: var(--artman-btn-fg);
+  font-weight: 800;
+  padding-inline: 24px;
+  transition: background-color 200ms ease;
+}
+
+.artman-btn-brand:hover {
+  background-color: var(--artman-btn-hover);
+}
+
+.artman-btn-outline-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 9999px;
+  border: 1px solid var(--artman-border);
+  background-color: var(--artman-card);
+  color: var(--artman-ink);
+  font-weight: 700;
+  padding-inline: 24px;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.artman-btn-outline-pill:hover {
+  background-color: var(--artman-soft);
+}
+
+.artman-product-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 0.9;
+  min-height: 140px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+@media (min-width: 640px) {
+  .artman-product-media {
+    aspect-ratio: 1 / 0.86;
+    min-height: 190px;
+    border-radius: 22px;
+  }
+}
+
+.artman-product-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 9999px;
+  background-color: var(--artman-charcoal);
+  color: var(--artman-primary-ink);
+  font-weight: 700;
+  padding: 8px 12px;
+  transition: background-color 200ms ease;
+}
+
+.artman-product-cta:hover {
+  background-color: var(--artman-charcoal-soft);
+}
+
+.artman-product-cta-muted {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 9999px;
+  background-color: var(--artman-soft);
+  color: var(--artman-ink);
+  border: 1px solid var(--artman-border);
+  font-weight: 700;
+  padding: 8px 12px;
+}
+
+.artman-theme-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--artman-border);
+  background-color: var(--artman-card);
+  color: var(--artman-ink);
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.artman-cart-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 9999px;
+  background-color: var(--artman-charcoal);
+  color: var(--artman-primary-ink);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 200ms ease;
+}
+
+.artman-cart-pill svg {
+  color: currentColor;
+  stroke: currentColor;
 }
 
 /* Pure CSS seamless marquee in RTL */
@@ -136,10 +353,59 @@ html.dark .artman-home-photo-blend,
 
 /* Floating Bottom Navigation — fully theme-aware across all routes including / */
 .artman-floating-nav {
-  background-color: var(--artman-card, #ffffff);
-  border-color: var(--artman-border, #e4e2dc);
-  box-shadow: var(--artman-shadow-card, 0 8px 30px rgba(30, 28, 31, 0.08));
+  position: fixed;
+  top: auto;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 16px;
+  right: 16px;
+  z-index: 40;
+  max-width: 460px;
+  margin-inline: auto;
+  border-radius: 28px;
+  border: 1px solid var(--artman-border);
+  background-color: var(--artman-card);
+  padding: 6px;
+  box-shadow: 0 8px 28px rgba(30, 28, 31, 0.12);
   font-family: "Vazirmatn", "Shabnam", system-ui, -apple-system, sans-serif;
+}
+
+@media (min-width: 768px) {
+  .artman-floating-nav {
+    display: none;
+  }
+}
+
+html.dark .artman-floating-nav,
+[data-theme="dark"] .artman-floating-nav {
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .artman-floating-nav {
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  }
+}
+
+.artman-sticky-purchase {
+  position: fixed;
+  top: auto;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  left: 16px;
+  right: 16px;
+  z-index: 35;
+  max-width: 460px;
+  margin-inline: auto;
+  border-radius: 24px;
+  border: 1px solid var(--artman-border);
+  background-color: var(--artman-card);
+  padding: 12px 14px;
+  box-shadow: var(--artman-shadow-card);
+}
+
+@media (min-width: 768px) {
+  .artman-sticky-purchase {
+    display: none;
+  }
 }
 
 .artman-floating-nav-item-idle {

@@ -29,7 +29,6 @@ async function getProductForSeo(rawId: string) {
       select: {
         id: true,
         name: true,
-        brand: true,
         price: true,
         discountType: true,
         discountValue: true,
@@ -60,7 +59,6 @@ async function getProductForSeo(rawId: string) {
 function buildDescription(product: NonNullable<Awaited<ReturnType<typeof getProductForSeo>>>) {
   const parts: string[] = [
     `خرید عمده ${product.name}`,
-    product.brand ? `برند ${product.brand}` : "",
     product.category ? `دستهٔ ${product.category}` : "",
   ].filter(Boolean);
 
@@ -97,9 +95,7 @@ export async function generateMetadata({
     };
   }
 
-  const title = product.brand
-    ? `${product.name} (${product.brand}) | خرید عمده کفش`
-    : `${product.name} | خرید عمده کفش`;
+  const title = `${product.name} | خرید عمده کفش`;
   const description = buildDescription(product);
   const firstVariantImage = product.variants.find((v) => v.images[0]?.url)
     ?.images[0]?.url;
@@ -227,14 +223,6 @@ export default async function ProductDetailLayout({
       name: product.name,
       description: buildDescription(product),
       ...(images.length > 0 ? { image: images } : {}),
-      ...(product.brand
-        ? {
-            brand: {
-              "@type": "Brand",
-              name: product.brand,
-            },
-          }
-        : {}),
       ...(product.category ? { category: product.category } : {}),
       ...(offers ? { offers } : {}),
     };

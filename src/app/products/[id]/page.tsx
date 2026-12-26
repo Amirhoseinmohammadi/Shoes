@@ -57,6 +57,16 @@ const getBadgeTone = (
   return "forest";
 };
 
+const getOverlayBadgeClass = (status: VariantAvailabilityStatus): string => {
+  if (status === "OUT_OF_STOCK") {
+    return "border-[var(--artman-status-danger-border)] bg-[var(--artman-card)] text-[var(--artman-status-danger-fg)]";
+  }
+  if (status === "IN_PRODUCTION" || status === "MADE_TO_ORDER") {
+    return "border-[var(--artman-status-pending-border)] bg-[var(--artman-card)] text-[var(--artman-status-pending-fg)]";
+  }
+  return "border-[var(--artman-status-delivered-border)] bg-[var(--artman-card)] text-[var(--artman-status-delivered-fg)]";
+};
+
 export default function ProductPage() {
   const { id } = useParams();
   const productId = id ? parseInt(id as string, 10) : undefined;
@@ -437,7 +447,7 @@ export default function ProductPage() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen overflow-x-clip bg-[var(--artman-bg)] py-4 pb-[calc(184px+env(safe-area-inset-bottom))] sm:py-6 md:pb-16"
+      className="min-h-screen overflow-x-clip bg-[var(--artman-bg)] py-4 pb-[calc(188px+env(safe-area-inset-bottom,0px))] sm:py-6 md:pb-16"
     >
       <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
         {/* Top bar */}
@@ -445,11 +455,6 @@ export default function ProductPage() {
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {p.category && <ArtmanBadge tone="sand" label={p.category} />}
             {p.subCategory && <ArtmanBadge tone="sand" label={p.subCategory} />}
-            {p.brand && (
-              <span className="px-1.5 text-xs font-medium text-[var(--artman-ink-muted)]">
-                {p.brand}
-              </span>
-            )}
           </div>
           <Link
             href="/products"
@@ -532,22 +537,22 @@ export default function ProductPage() {
                           ? `${product.name} — رنگ ${selectedColorName}`
                           : product.name
                       }
-                      aspectClass="aspect-[4/3] max-h-[260px] md:max-h-none"
+                      aspectClass="aspect-[4/3] min-h-[240px]"
                       fit="contain"
                       priority
-                      className="rounded-[20px] bg-[var(--artman-media-bg)] sm:rounded-[24px]"
+                      className="min-h-[240px] rounded-[20px] bg-[var(--artman-media-bg)] sm:rounded-[24px]"
                       imgClassName="artman-home-photo-blend p-2 sm:p-4"
                     />
                   </ColorCrossfade>
                 </div>
 
-                {/* Persistent studio status badge */}
+                {/* Persistent studio status badge — opaque surface readable over light photos in both themes */}
                 <div className="pointer-events-none absolute top-3 right-3 z-10">
-                  <ArtmanBadge
-                    tone={getBadgeTone(availStatus)}
-                    label={availLabel}
-                    className="shadow-sm"
-                  />
+                  <span
+                    className={`inline-flex items-center whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold shadow-sm ${getOverlayBadgeClass(availStatus)}`}
+                  >
+                    {availLabel}
+                  </span>
                 </div>
 
                 {/* Explicit zoom button for touch & keyboard accessibility */}
@@ -556,9 +561,13 @@ export default function ProductPage() {
                     type="button"
                     onClick={openLightbox}
                     aria-label="باز کردن بزرگ‌نمایی تصویر"
-                    className="absolute bottom-3 left-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)]/92 text-[var(--artman-ink)] shadow-[var(--artman-shadow-card)] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-card)] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))] motion-reduce:transition-none"
+                    className="absolute bottom-3 left-3 z-10 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] shadow-sm transition-[transform,background-color,border-color] duration-200 hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-soft)] active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))] motion-reduce:transition-none"
                   >
-                    <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                    <ZoomIn
+                      className="h-5 w-5 text-[var(--artman-ink)]"
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                    />
                   </button>
                 )}
 
@@ -566,7 +575,7 @@ export default function ProductPage() {
                 {images.length > 1 && (
                   <span
                     aria-hidden="true"
-                    className="artman-tabular pointer-events-none absolute right-3 bottom-3 z-10 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)]/92 px-3 py-1 text-[11px] font-bold text-[var(--artman-ink)] backdrop-blur-sm"
+                    className="artman-tabular pointer-events-none absolute right-3 bottom-3 z-10 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-3 py-1 text-[11px] font-bold text-[var(--artman-ink)] shadow-sm"
                   >
                     {formatFaNumber(safeImageIndex + 1)} /{" "}
                     {formatFaNumber(images.length)}
@@ -622,11 +631,6 @@ export default function ProductPage() {
               <div className="rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-4 shadow-[var(--artman-shadow-soft)] sm:rounded-[28px] sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    {p.brand && (
-                      <p className="mb-1 text-xs font-semibold text-[var(--artman-ink-muted)]">
-                        برند {p.brand}
-                      </p>
-                    )}
                     <h1 className="text-xl leading-snug font-black break-words text-[var(--artman-ink)] sm:text-2xl lg:text-[28px]">
                       {product.name}
                     </h1>
@@ -850,8 +854,8 @@ export default function ProductPage() {
                           >
                             <div className="mb-2.5 flex flex-wrap items-start justify-between gap-2">
                               <div className="min-w-0">
-                                <span className="block text-sm font-bold break-words text-[var(--artman-ink)]">
-                                  {s.size}
+                                <span className="block text-sm font-bold text-[var(--artman-ink)]">
+                                  کارتن {formatFaNumber(capacity)} جفتی
                                 </span>
                                 <span className="mt-0.5 block text-xs text-[var(--artman-ink-muted)]">
                                   {getCartonRangeText(s.pairSizes)}
@@ -999,10 +1003,10 @@ export default function ProductPage() {
                   type="button"
                   disabled={ctaDisabled}
                   onClick={handleAddToCart}
-                  className={`inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-6 py-3 text-sm font-extrabold shadow-[var(--artman-shadow-soft)] transition-[background-color,border-color,color,transform,box-shadow] duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-charcoal))] motion-reduce:transform-none disabled:cursor-not-allowed sm:text-base ${
+                  className={`inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-6 py-3 text-sm font-extrabold shadow-[var(--artman-shadow-soft)] transition-[background-color,border-color,color,transform,box-shadow] duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-charcoal))] motion-reduce:transform-none disabled:cursor-not-allowed sm:min-h-[52px] sm:text-base ${
                     ctaDisabled
                       ? "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink-muted)]"
-                      : "border-transparent bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
+                      : "artman-btn-brand border-transparent bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
                   }`}
                 >
                   <CartPulseBeacon
@@ -1091,7 +1095,7 @@ export default function ProductPage() {
       {/* Sticky Add to Cart Bar on Mobile — floats cleanly ABOVE Floating Bottom Navigation */}
       <div
         aria-hidden={!showStickyBar}
-        className={`fixed right-4 left-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 transition-[transform,opacity] duration-250 motion-reduce:transition-none md:hidden ${
+        className={`artman-sticky-purchase fixed right-4 left-4 bottom-[calc(88px+env(safe-area-inset-bottom,0px))] z-[35] transition-[transform,opacity] duration-250 motion-reduce:transition-none md:hidden ${
           showStickyBar
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-24 opacity-0"
@@ -1140,10 +1144,10 @@ export default function ProductPage() {
             type="button"
             disabled={ctaDisabled}
             onClick={handleAddToCart}
-            className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-xs font-extrabold whitespace-nowrap shadow-[var(--artman-shadow-soft)] transition-[transform,opacity,background-color] duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-charcoal))] motion-reduce:transform-none disabled:cursor-not-allowed ${
+            className={`inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-xs font-extrabold whitespace-nowrap shadow-[var(--artman-shadow-soft)] transition-[transform,opacity,background-color] duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-charcoal))] motion-reduce:transform-none disabled:cursor-not-allowed ${
               ctaDisabled
                 ? "border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink-muted)]"
-                : "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
+                : "artman-btn-brand bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
             }`}
           >
             <CartPulseBeacon

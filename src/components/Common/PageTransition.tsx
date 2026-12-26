@@ -23,8 +23,8 @@ export default function PageTransition({
   return (
     <motion.div
       key={pathname}
-      initial={skipAnimation ? false : { opacity: 0.86, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={skipAnimation ? false : { opacity: 0.92 }}
+      animate={{ opacity: 1 }}
       transition={
         skipAnimation
           ? { duration: 0 }

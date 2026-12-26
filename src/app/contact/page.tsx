@@ -112,7 +112,7 @@ export default async function ContactPage() {
                   href={contact.telHref}
                   dir="ltr"
                   aria-label={`تماس با شماره ${contact.phoneDisplayFa}`}
-                  className="artman-ltr inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--artman-btn-bg)] px-5 py-2 font-mono text-base font-extrabold text-[var(--artman-btn-fg)] tabular-nums transition-colors hover:bg-[var(--artman-btn-hover)]"
+                  className="artman-btn-brand artman-btn-primary artman-ltr inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--artman-btn-bg)] px-5 py-2 font-mono text-base font-extrabold text-[var(--artman-btn-fg)] tabular-nums transition-colors hover:bg-[var(--artman-btn-hover)]"
                 >
                   <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{contact.phoneDisplayFa}</span>
@@ -156,10 +156,9 @@ export default async function ContactPage() {
               <h2 className="mt-4 text-base font-bold text-[var(--artman-ink)]">
                 ساعات پاسخ‌گویی
               </h2>
-              <p className="mt-3 rounded-[18px] border border-dashed border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-xs leading-7 text-[var(--artman-ink-muted)]">
-                در حال تکمیل — ساعات دقیق پاسخ‌گویی تلفنی و حضوری پس از تأیید
-                مدیریت منتشر می‌شود. ثبت سفارش در سایت در تمام ساعات شبانه‌روز انجام
-                می‌شود و هماهنگی آن در زمان بررسی توسط تیم فروشگاه صورت می‌گیرد.
+              <p className="mt-3 rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-sm leading-7 text-[var(--artman-ink-muted)]">
+                ثبت سفارش در سامانه به‌صورت ۲۴ساعته فعال است و هماهنگی ارسال پس
+                از بررسی سفارش توسط تیم فروش انجام می‌شود.
               </p>
             </article>
           </section>

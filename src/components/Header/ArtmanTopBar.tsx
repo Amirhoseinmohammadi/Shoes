@@ -72,7 +72,7 @@ export default function ArtmanTopBar() {
 
   return (
     <header
-      className={`sticky top-0 z-30 w-full border-b bg-[var(--artman-bg)]/95 backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-200 ${
+      className={`sticky top-0 z-30 w-full border-b bg-[var(--artman-bg)] transition-[border-color,box-shadow,background-color] duration-200 ${
         scrolled
           ? "border-[var(--artman-border)] shadow-[var(--artman-shadow-soft)]"
           : "border-transparent"
@@ -151,8 +151,8 @@ export default function ArtmanTopBar() {
               aria-current={pathname.startsWith("/profile") ? "page" : undefined}
               className={
                 pathname.startsWith("/profile")
-                  ? "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--artman-charcoal)] bg-[var(--artman-soft)] px-2.5 text-[13px] font-semibold text-[var(--artman-ink)] transition-colors duration-200 sm:px-3.5"
-                  : "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-2.5 text-[13px] font-medium text-[var(--artman-ink)] transition-colors duration-200 hover:border-[var(--artman-gold)] sm:px-3.5"
+                  ? "inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--artman-charcoal)] bg-[var(--artman-soft)] p-0 text-[13px] font-semibold text-[var(--artman-ink)] transition-colors duration-200 sm:h-auto sm:w-auto sm:min-h-[44px] sm:min-w-[44px] sm:px-3.5"
+                  : "inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] p-0 text-[13px] font-medium text-[var(--artman-ink)] transition-colors duration-200 hover:border-[var(--artman-gold)] sm:h-auto sm:w-auto sm:min-h-[44px] sm:min-w-[44px] sm:px-3.5"
               }
             >
               <User className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -164,7 +164,7 @@ export default function ArtmanTopBar() {
             <Link
               href={`/login?next=${encodeURIComponent(pathname === "/login" ? "/" : pathname)}`}
               aria-label="ورود به حساب کاربری"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-2.5 text-[13px] font-medium text-[var(--artman-ink)] transition-colors duration-200 hover:border-[var(--artman-gold)] sm:px-3.5"
+              className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] p-0 text-[13px] font-medium text-[var(--artman-ink)] transition-colors duration-200 hover:border-[var(--artman-gold)] sm:h-auto sm:w-auto sm:min-h-[44px] sm:min-w-[44px] sm:px-3.5"
             >
               <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline md:hidden lg:inline">ورود</span>
@@ -175,17 +175,17 @@ export default function ArtmanTopBar() {
             href="/cart"
             aria-label={cartAriaLabel}
             aria-current={pathname.startsWith("/cart") ? "page" : undefined}
-            className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--artman-charcoal)] px-2.5 py-2 text-[13px] font-bold text-[var(--artman-primary-ink)] transition-opacity duration-200 hover:opacity-90 min-[380px]:px-4 sm:px-5 sm:text-[14px]"
+            className="artman-cart-pill relative inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--artman-charcoal)] p-0 text-[13px] font-bold text-[var(--artman-primary-ink)] transition-opacity duration-200 hover:opacity-90 min-[420px]:h-auto min-[420px]:w-auto min-[420px]:min-h-[44px] min-[420px]:min-w-[44px] min-[420px]:px-4 min-[420px]:py-2 sm:px-5 sm:text-[14px]"
           >
             <ShoppingBag
-              className="h-4 w-4 shrink-0 min-[380px]:hidden"
+              className="h-4 w-4 shrink-0 text-current min-[420px]:hidden"
               aria-hidden="true"
             />
-            <span className="hidden min-[380px]:inline">سبد خرید</span>
+            <span className="hidden min-[420px]:inline">سبد خرید</span>
             {totalItems > 0 && (
               <span
                 key={badgePopKey}
-                className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-1.5 text-[11px] leading-none font-black text-[var(--artman-btn-fg)] tabular-nums max-[379px]:absolute max-[379px]:-top-1 max-[379px]:-left-1"
+                className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-1.5 text-[11px] leading-none font-black text-[var(--artman-btn-fg)] tabular-nums max-[419px]:absolute max-[419px]:-top-1 max-[419px]:-left-1"
               >
                 {toFaDigits(totalItems)}
               </span>

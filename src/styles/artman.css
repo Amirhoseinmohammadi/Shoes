@@ -450,14 +450,14 @@ html.dark .artman-photo-blend,
 }
 
 .artman-btn-dark {
-  background-color: var(--artman-action-bg);
-  color: var(--artman-action-fg);
+  background-color: var(--artman-charcoal);
+  color: var(--artman-primary-ink);
   font-weight: 600;
   border: 1px solid transparent;
 }
 
 .artman-btn-dark:hover:not(:disabled) {
-  background-color: var(--artman-action-hover);
+  background-color: var(--artman-charcoal-soft);
 }
 
 .artman-btn-dark:active:not(:disabled) {

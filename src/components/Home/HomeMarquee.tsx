@@ -17,7 +17,7 @@ export default function HomeMarquee({ showCashAndCheckTerms }: HomeMarqueeProps)
   return (
     <div
       aria-label="ویژگی‌های سفارش عمده"
-      className="artman-home-marquee w-full overflow-hidden bg-[var(--artman-btn-bg)] py-3 text-[var(--artman-btn-fg)] sm:py-3.5"
+      className="artman-home-marquee artman-marquee-band w-full overflow-hidden bg-[var(--artman-btn-bg)] py-3 text-[var(--artman-btn-fg)] sm:py-3.5"
     >
       <div className="artman-home-marquee-track">
         {[0, 1].map((dupIndex) => (
