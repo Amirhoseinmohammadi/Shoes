@@ -1,15 +1,21 @@
 import { preload } from "react-dom";
-import Hero from "@/components/Hero";
-import ArtmanMarquee from "@/components/Home/ArtmanMarquee";
-import ArtmanGsapShowcase from "@/components/Home/ArtmanGsapShowcase";
-import WholesaleStory from "@/components/Home/WholesaleStory";
-import Products from "@/components/Products";
+import HomeHero from "@/components/Home/HomeHero";
+import HomeMarquee from "@/components/Home/HomeMarquee";
+import HomeCatalogSection from "@/components/Home/HomeCatalogSection";
+import HomePurchaseSteps from "@/components/Home/HomePurchaseSteps";
+import HomeDesignServices from "@/components/Home/HomeDesignServices";
 import { HomeWelcomeToast } from "@/components/Home/WelcomeToast";
+import {
+  formatTelHref,
+  pickHomeHeroProduct,
+  resolveHomeSupportPhone,
+  type HomeProduct,
+} from "@/lib/home-catalog";
 import { prisma } from "@/lib/prisma";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
-async function getInitialProducts() {
+async function getInitialProducts(): Promise<HomeProduct[]> {
   try {
     const products = await prisma.product.findMany({
       where: { isActive: true },
@@ -17,30 +23,64 @@ async function getInitialProducts() {
       include: { variants: { include: { images: true, sizes: true } } },
       orderBy: { id: "desc" },
     });
-    return JSON.parse(JSON.stringify(products));
+    return JSON.parse(JSON.stringify(products)) as HomeProduct[];
   } catch {
     return [];
   }
 }
 
-export default async function Home() {
-  preload("/images/products/jordan/jordan-kerem.webp", {
-    as: "image",
-    fetchPriority: "high",
-  });
+async function getHomeStoreSettings() {
+  try {
+    const setting = await prisma.storeSetting.findUnique({
+      where: { id: 1 },
+      select: {
+        supportPhone: true,
+        cashTermsEnabled: true,
+        checkTermsEnabled: true,
+      },
+    });
+    const phone = resolveHomeSupportPhone(setting?.supportPhone);
+    return {
+      telHref: formatTelHref(phone),
+      showCashAndCheckTerms: Boolean(
+        setting?.cashTermsEnabled && setting?.checkTermsEnabled,
+      ),
+    };
+  } catch {
+    const phone = resolveHomeSupportPhone(null);
+    return {
+      telHref: formatTelHref(phone),
+      showCashAndCheckTerms: false,
+    };
+  }
+}
 
-  const initialProducts = await getInitialProducts();
+export default async function Home() {
+  const [initialProducts, storeSettings] = await Promise.all([
+    getInitialProducts(),
+    getHomeStoreSettings(),
+  ]);
+
+  const featuredHero = pickHomeHeroProduct(initialProducts);
+  if (featuredHero?.snapshot.imageUrl) {
+    preload(featuredHero.snapshot.imageUrl, {
+      as: "image",
+      fetchPriority: "high",
+    });
+  }
 
   return (
-    <div className="min-h-screen w-full bg-[var(--artman-bg)] text-[var(--artman-ink)]">
-      <Hero />
-      <ArtmanMarquee />
-      <ArtmanGsapShowcase />
-      <WholesaleStory />
-      <div id="catalog">
-        <Products headingAs="h2" initialProducts={initialProducts} />
+    <>
+      <div className="w-full flex-1">
+        <HomeHero featured={featuredHero} telHref={storeSettings.telHref} />
+        <HomeMarquee
+          showCashAndCheckTerms={storeSettings.showCashAndCheckTerms}
+        />
+        <HomeCatalogSection initialProducts={initialProducts} />
+        <HomePurchaseSteps />
+        <HomeDesignServices />
       </div>
       <HomeWelcomeToast />
-    </div>
+    </>
   );
 }

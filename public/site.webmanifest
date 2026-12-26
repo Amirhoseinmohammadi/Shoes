@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#110F13",
-  "background_color": "#FFFFFF",
+  "theme_color": "#1E1C1F",
+  "background_color": "#F7F6F2",
   "icons": [
     {
       "src": "/favicon.svg",
@@ -40,18 +40,6 @@
       "purpose": "maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "/screenshot-1.png",
-      "sizes": "540x720",
-      "type": "image/png"
-    },
-    {
-      "src": "/screenshot-2.png",
-      "sizes": "540x720",
-      "type": "image/png"
-    }
-  ],
   "shortcuts": [
     {
       "name": "محصولات",
@@ -60,8 +48,8 @@
       "url": "/products",
       "icons": [
         {
-          "src": "/shortcut-products.png",
-          "sizes": "96x96",
+          "src": "/favicon-192.png",
+          "sizes": "192x192",
           "type": "image/png"
         }
       ]
@@ -72,7 +60,11 @@
       "description": "سبد خرید شما",
       "url": "/cart",
       "icons": [
-        { "src": "/shortcut-cart.png", "sizes": "96x96", "type": "image/png" }
+        {
+          "src": "/favicon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
       ]
     }
   ],

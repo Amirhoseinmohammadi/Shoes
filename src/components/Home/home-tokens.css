@@ -1,0 +1,157 @@
+/* Theme-aware layout & homepage utilities for Artman Shoes.
+ * All --home-* variables map directly to global --artman-* semantic tokens
+ * so light mode, dark mode, and admin-configured palettes work seamlessly.
+ */
+
+.artman-home-scope {
+  --home-bg: var(--artman-bg, #f7f6f2);
+  --home-card: var(--artman-card, #ffffff);
+  --home-soft: var(--artman-soft, #f0eee8);
+  --home-ink: var(--artman-ink, #1e1c1f);
+  --home-ink-muted: var(--artman-ink-muted, #4f5868);
+  --home-yellow: var(--artman-btn-bg, #f5c518);
+  --home-yellow-hover: var(--artman-btn-hover, #e4b60f);
+  --home-border: var(--artman-border, #e4e2dc);
+  --home-border-subtle: var(--artman-border, #e4e2dc);
+
+  background-color: var(--home-bg);
+  color: var(--home-ink);
+  font-family: "Vazirmatn", "Shabnam", system-ui, -apple-system, sans-serif;
+}
+
+.artman-home-scope :is(a, button, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--artman-focus-ring, #1e1c1f);
+  outline-offset: 2px;
+}
+
+.artman-home-container,
+.artman-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .artman-home-container,
+  .artman-container {
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .artman-home-container,
+  .artman-container {
+    padding-inline: 32px;
+  }
+}
+
+/* Hero dark frame with diagonal yellow corner cuts */
+.artman-home-hero-frame {
+  position: relative;
+  background-color: var(--artman-hero-frame-bg, #1e1c1f);
+  overflow: hidden;
+}
+
+.artman-home-hero-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    /* Top-left diagonal yellow wedge */
+    linear-gradient(
+        132deg,
+        var(--artman-btn-bg, #f5c518) 0%,
+        var(--artman-btn-bg, #f5c518) 46%,
+        transparent 46.3%
+      )
+      top left / 76% 72% no-repeat,
+    /* Bottom-right diagonal yellow wedge */
+    linear-gradient(
+        312deg,
+        var(--artman-btn-bg, #f5c518) 0%,
+        var(--artman-btn-bg, #f5c518) 40%,
+        transparent 40.3%
+      )
+      bottom right / 62% 58% no-repeat;
+  clip-path: inset(0);
+}
+
+/* Pure CSS seamless marquee in RTL */
+@keyframes artman-home-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(50%, 0, 0);
+  }
+}
+
+.artman-home-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: artman-home-marquee-scroll 28s linear infinite;
+}
+
+.artman-home-marquee:hover .artman-home-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artman-home-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .artman-home-marquee-duplicate {
+    display: none;
+  }
+}
+
+/* Soft cutout blending for near-white studio WebP photos on light tiles ONLY.
+ * In dark mode we preserve natural shoe colors (no invert/brightness filter)
+ * inside a soft neutral studio frame (--artman-media-bg). */
+.artman-photo-blend,
+.artman-home-photo-blend {
+  mix-blend-mode: multiply;
+}
+
+html.dark .artman-photo-blend,
+[data-theme="dark"] .artman-photo-blend,
+html.dark .artman-home-photo-blend,
+[data-theme="dark"] .artman-home-photo-blend {
+  mix-blend-mode: normal;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .artman-photo-blend,
+  html:not([data-theme="light"]) .artman-home-photo-blend {
+    mix-blend-mode: normal;
+  }
+}
+
+/* Floating Bottom Navigation — fully theme-aware across all routes including / */
+.artman-floating-nav {
+  background-color: var(--artman-card, #ffffff);
+  border-color: var(--artman-border, #e4e2dc);
+  box-shadow: var(--artman-shadow-card, 0 8px 30px rgba(30, 28, 31, 0.08));
+  font-family: "Vazirmatn", "Shabnam", system-ui, -apple-system, sans-serif;
+}
+
+.artman-floating-nav-item-idle {
+  color: var(--artman-ink-muted, #4f5868);
+}
+
+.artman-floating-nav-item-idle:hover {
+  color: var(--artman-ink, #1e1c1f);
+  background-color: var(--artman-soft, #f0eee8);
+}
+
+.artman-floating-nav-item-active {
+  background-color: var(--artman-btn-bg, #f5c518);
+  color: var(--artman-btn-fg, #1e1c1f);
+}

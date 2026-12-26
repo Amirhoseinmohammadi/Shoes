@@ -113,7 +113,7 @@ function normalizeApiCartItems(items: ApiCartItemRaw[]): CartItem[] {
         matchedVariant?.images?.[0]?.url ||
         product.variants?.[0]?.images?.[0]?.url ||
         product.image ||
-        "/images/default-shoe.png",
+        "",
       quantity: Number(item.quantity ?? 1),
       color: item.color ?? undefined,
       size: item.size?.label ?? item.size?.size ?? undefined,
@@ -341,7 +341,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           matchedVariant?.images?.[0]?.url ||
           product.variants?.[0]?.images?.[0]?.url ||
           product.image ||
-          "/images/default-shoe.png";
+          "";
 
         const current = readGuestCart();
         const existingIdx = current.findIndex(

@@ -71,24 +71,24 @@ export const THEME_PRESETS: readonly ThemePresetDefinition[] = [
     nameFa: "اصالت آرتمن شوز",
     descriptionFa: "سفید، مشکی و طلایی کارت ویزیت (پیش‌فرض)",
     light: {
-      primary: "#110F13",
-      secondary: "#C9AF0F",
-      bg: "#FFFFFF",
-      text: "#110F13",
-      card: "#F6F6F5",
-      button: "#C9AF0F",
-      buttonText: "#110F13",
-      border: "#E4E3DE",
+      primary: "#1E1C1F",
+      secondary: "#F5C518",
+      bg: "#F7F6F2",
+      text: "#1E1C1F",
+      card: "#FFFFFF",
+      button: "#F5C518",
+      buttonText: "#1E1C1F",
+      border: "#E4E2DC",
     },
     dark: {
-      primary: "#F5F3EE",
-      secondary: "#D4BA20",
-      bg: "#110F13",
-      text: "#F5F3EE",
-      card: "#1B1920",
-      button: "#D4BA20",
-      buttonText: "#110F13",
-      border: "#2E2B36",
+      primary: "#F7F6F2",
+      secondary: "#F5C518",
+      bg: "#121114",
+      text: "#F7F6F2",
+      card: "#1E1C21",
+      button: "#F5C518",
+      buttonText: "#1E1C1F",
+      border: "#39363F",
     },
   },
   {
@@ -407,9 +407,9 @@ export function getContrastRatio(hexA: string, hexB: string): number {
 }
 
 export function pickReadableText(bgHex: string): string {
-  const darkRatio = getContrastRatio("#110F13", bgHex);
+  const darkRatio = getContrastRatio("#1E1C1F", bgHex);
   const lightRatio = getContrastRatio("#FFFFFF", bgHex);
-  return darkRatio >= lightRatio ? "#110F13" : "#FFFFFF";
+  return darkRatio >= lightRatio ? "#1E1C1F" : "#FFFFFF";
 }
 
 function ensureMinimumContrast(
@@ -493,29 +493,67 @@ export function deriveCssVarsForPalette(
   mode: ResolvedTheme,
 ): Record<string, string> {
   const isDark = mode === "dark";
-  const softBg = isDark
-    ? mixHex(tokens.bg, tokens.text, 0.05)
-    : mixHex(tokens.bg, tokens.text, 0.035);
+  const isDefaultLight =
+    !isDark &&
+    tokens.bg.toUpperCase() === "#F7F6F2" &&
+    tokens.card.toUpperCase() === "#FFFFFF" &&
+    tokens.text.toUpperCase() === "#1E1C1F";
+  const isDefaultDark =
+    isDark &&
+    tokens.bg.toUpperCase() === "#121114" &&
+    tokens.card.toUpperCase() === "#1E1C21" &&
+    tokens.text.toUpperCase() === "#F7F6F2";
+
+  const softBg = isDefaultDark
+    ? "#242228"
+    : isDefaultLight
+      ? "#F0EEE8"
+      : isDark
+        ? mixHex(tokens.bg, tokens.text, 0.08)
+        : mixHex(tokens.bg, tokens.text, 0.035);
   const sandBg = isDark
     ? mixHex(tokens.bg, tokens.text, 0.09)
     : mixHex(tokens.bg, tokens.text, 0.075);
   const sandStrong = isDark
     ? mixHex(tokens.border, tokens.text, 0.14)
     : mixHex(tokens.border, tokens.text, 0.14);
-  const elevatedBg = isDark ? mixHex(tokens.card, tokens.text, 0.04) : tokens.card;
-  const mutedCandidate = mixHex(tokens.text, tokens.bg, isDark ? 0.3 : 0.34);
-  const inkMuted = ensureMinimumContrast(
+  const elevatedBg = isDefaultDark
+    ? "#28262C"
+    : isDark
+      ? mixHex(tokens.card, tokens.text, 0.045)
+      : tokens.card;
+
+  const mutedCandidate = isDefaultDark
+    ? "#B9B7C1"
+    : isDefaultLight
+      ? "#4F5868"
+      : mixHex(tokens.text, tokens.bg, isDark ? 0.28 : 0.34);
+  const inkMutedTarget = isDark ? "#E6E4DF" : "#2E2B33";
+  const inkMutedOnCard = ensureMinimumContrast(
     mutedCandidate,
     tokens.card,
     4.5,
-    isDark ? "#E6E4DF" : "#2E2B33",
+    inkMutedTarget,
   );
+  const inkMuted = ensureMinimumContrast(
+    inkMutedOnCard,
+    tokens.bg,
+    4.5,
+    inkMutedTarget,
+  );
+
+  const primaryInk = pickReadableText(tokens.primary);
   const primaryHover = isDark
     ? mixHex(tokens.primary, "#FFFFFF", 0.14)
     : mixHex(tokens.primary, "#FFFFFF", 0.12);
-  const buttonHover = isDark
-    ? mixHex(tokens.button, "#FFFFFF", 0.12)
-    : mixHex(tokens.button, "#000000", 0.13);
+  const buttonHover =
+    tokens.button.toUpperCase() === "#F5C518"
+      ? isDark
+        ? "#FFD43B"
+        : "#E4B60F"
+      : isDark
+        ? mixHex(tokens.button, "#FFFFFF", 0.12)
+        : mixHex(tokens.button, "#000000", 0.13);
   const secondarySoft = isDark
     ? hexToRgba(tokens.secondary, 0.16)
     : mixHex(tokens.secondary, "#FFFFFF", 0.87);
@@ -528,19 +566,48 @@ export function deriveCssVarsForPalette(
       : mixHex(tokens.secondary, "#000000", 0.42),
     tokens.bg,
     4.5,
-    isDark ? "#F7F3D0" : "#110F13",
+    isDark ? "#F7F3D0" : "#1E1C1F",
   );
 
-  // Dark contrast surface (e.g. membership card / accent banner) stays high contrast
-  const inverseSurface = isDark ? "#0D0C10" : tokens.primary;
-  const inverseInk = pickReadableText(inverseSurface);
+  // Dark contrast surface (e.g. membership card / hero accent) stays high contrast
+  const inverseSurface = isDefaultDark
+    ? "#1E1C21"
+    : isDefaultLight
+      ? "#1E1C1F"
+      : isDark
+        ? tokens.card
+        : tokens.primary;
+  const inverseInk = isDefaultDark
+    ? "#F7F6F2"
+    : isDefaultLight
+      ? "#FFFFFF"
+      : pickReadableText(inverseSurface);
+
+  // Decorative pastel category tokens (harmonious muted hues in dark mode)
+  const pastelVars: Record<string, string> = isDark
+    ? {
+        "--artman-pastel-peach": "#3B2D2A",
+        "--artman-pastel-lavender": "#322B3B",
+        "--artman-pastel-blue": "#26313E",
+        "--artman-pastel-sage": "#29342B",
+        "--artman-pastel-gray": "#2D2B31",
+        "--artman-pastel-cream": "#373028",
+      }
+    : {
+        "--artman-pastel-peach": "#F3DDD5",
+        "--artman-pastel-lavender": "#E8E2EC",
+        "--artman-pastel-blue": "#DCE5EF",
+        "--artman-pastel-sage": "#DDE6DA",
+        "--artman-pastel-gray": "#E4E3E0",
+        "--artman-pastel-cream": "#EFE4D6",
+      };
 
   // Preserve semantic status colors tuned for mode readability (never overridden by customizer)
   const statusVars: Record<string, string> = isDark
     ? {
-        "--artman-status-pending-bg": "rgba(212, 186, 32, 0.18)",
-        "--artman-status-pending-fg": "#F2DC68",
-        "--artman-status-pending-border": "rgba(212, 186, 32, 0.42)",
+        "--artman-status-pending-bg": "rgba(245, 197, 24, 0.18)",
+        "--artman-status-pending-fg": "#FFD859",
+        "--artman-status-pending-border": "rgba(245, 197, 24, 0.42)",
         "--artman-status-confirmed-bg": "rgba(59, 130, 246, 0.18)",
         "--artman-status-confirmed-fg": "#93C5FD",
         "--artman-status-confirmed-border": "rgba(59, 130, 246, 0.36)",
@@ -553,32 +620,44 @@ export function deriveCssVarsForPalette(
         "--artman-status-delivered-bg": "rgba(34, 197, 94, 0.18)",
         "--artman-status-delivered-fg": "#86EFAC",
         "--artman-status-delivered-border": "rgba(34, 197, 94, 0.36)",
+        "--artman-status-success-bg": "rgba(34, 197, 94, 0.18)",
+        "--artman-status-success-fg": "#86EFAC",
+        "--artman-status-success-border": "rgba(34, 197, 94, 0.36)",
         "--artman-status-danger-bg": "rgba(239, 68, 68, 0.18)",
         "--artman-status-danger-fg": "#FCA5A5",
         "--artman-status-danger-border": "rgba(239, 68, 68, 0.38)",
+        "--artman-status-error-bg": "rgba(239, 68, 68, 0.18)",
+        "--artman-status-error-fg": "#FCA5A5",
+        "--artman-status-error-border": "rgba(239, 68, 68, 0.38)",
         "--artman-status-warning-bg": "rgba(245, 158, 11, 0.18)",
         "--artman-status-warning-fg": "#FCD34D",
         "--artman-status-warning-border": "rgba(245, 158, 11, 0.38)",
       }
     : {
-        "--artman-status-pending-bg": "#FBF7DF",
-        "--artman-status-pending-fg": "#725E00",
-        "--artman-status-pending-border": "#E3D47E",
+        "--artman-status-pending-bg": "#FEF7D6",
+        "--artman-status-pending-fg": "#6E5700",
+        "--artman-status-pending-border": "#E8D270",
         "--artman-status-confirmed-bg": "#EDF2F7",
         "--artman-status-confirmed-fg": "#1E3A5F",
         "--artman-status-confirmed-border": "#CBD5E1",
-        "--artman-status-processing-bg": "#F1F0EC",
+        "--artman-status-processing-bg": "#F0EEE8",
         "--artman-status-processing-fg": "#2B282E",
-        "--artman-status-processing-border": "#D0CFC8",
+        "--artman-status-processing-border": "#D5D2CA",
         "--artman-status-shipped-bg": "#E6F2EC",
         "--artman-status-shipped-fg": "#184735",
         "--artman-status-shipped-border": "#B7D4C6",
         "--artman-status-delivered-bg": "#E7F3E8",
         "--artman-status-delivered-fg": "#1D4B23",
         "--artman-status-delivered-border": "#B7D4BA",
+        "--artman-status-success-bg": "#E7F3E8",
+        "--artman-status-success-fg": "#1D4B23",
+        "--artman-status-success-border": "#B7D4BA",
         "--artman-status-danger-bg": "#FBE9E7",
         "--artman-status-danger-fg": "#8B1E16",
         "--artman-status-danger-border": "#E6B8B3",
+        "--artman-status-error-bg": "#FBE9E7",
+        "--artman-status-error-fg": "#8B1E16",
+        "--artman-status-error-border": "#E6B8B3",
         "--artman-status-warning-bg": "#FEF3C7",
         "--artman-status-warning-fg": "#78350F",
         "--artman-status-warning-border": "#F5D08A",
@@ -612,7 +691,7 @@ export function deriveCssVarsForPalette(
     "--artman-ink-muted": inkMuted,
     "--artman-charcoal": tokens.primary,
     "--artman-charcoal-soft": primaryHover,
-    "--artman-primary-ink": pickReadableText(tokens.primary),
+    "--artman-primary-ink": primaryInk,
     "--artman-gold": tokens.secondary,
     "--artman-gold-median": tokens.secondary,
     "--artman-gold-hover": buttonHover,
@@ -622,6 +701,15 @@ export function deriveCssVarsForPalette(
     "--artman-btn-bg": tokens.button,
     "--artman-btn-fg": tokens.buttonText,
     "--artman-btn-hover": buttonHover,
+    "--artman-action-bg": tokens.primary,
+    "--artman-action-fg": primaryInk,
+    "--artman-action-hover": primaryHover,
+    "--artman-focus-ring": isDark ? tokens.button : tokens.primary,
+    "--artman-disabled-bg": isDark ? "#2D2B31" : "#E4E2DC",
+    "--artman-disabled-fg": isDark ? "#878491" : "#6F6C74",
+    "--artman-selected-bg": secondarySoft,
+    "--artman-selected-fg": tokens.text,
+    "--artman-selected-border": tokens.secondary,
     "--artman-forest": tokens.primary,
     "--artman-forest-hover": primaryHover,
     "--artman-forest-soft": secondarySoft,
@@ -630,16 +718,20 @@ export function deriveCssVarsForPalette(
     "--artman-inverse-fg": inverseInk,
     "--artman-header-bg": hexToRgba(tokens.bg, 0.94),
     "--artman-bottom-nav-bg": hexToRgba(tokens.bg, 0.95),
-    "--artman-media-bg": isDark ? mixHex(tokens.card, tokens.text, 0.06) : "#F5F5F3",
+    /* Soft neutral studio frame for opaque near-white product WebPs (no invert/blinding white) */
+    "--artman-media-bg": isDark ? "#E2DFD8" : "#F4F2EC",
+    "--artman-hero-frame-bg": isDark ? elevatedBg : tokens.primary,
+    "--artman-hero-stage-bg": isDark ? "#E2DFD8" : "#FFFFFF",
     "--artman-shadow-soft": isDark
-      ? "0 2px 14px rgba(0, 0, 0, 0.32)"
-      : "0 2px 12px rgba(17, 15, 19, 0.045)",
+      ? "0 2px 14px rgba(0, 0, 0, 0.34)"
+      : "0 2px 12px rgba(30, 28, 31, 0.045)",
     "--artman-shadow-card": isDark
-      ? "0 12px 32px rgba(0, 0, 0, 0.45)"
-      : "0 12px 30px rgba(17, 15, 19, 0.075)",
+      ? "0 12px 32px rgba(0, 0, 0, 0.46)"
+      : "0 12px 30px rgba(30, 28, 31, 0.075)",
     "--artman-shadow-elevated": isDark
-      ? "0 18px 44px rgba(0, 0, 0, 0.56)"
-      : "0 18px 44px rgba(17, 15, 19, 0.12)",
+      ? "0 18px 44px rgba(0, 0, 0, 0.58)"
+      : "0 18px 44px rgba(30, 28, 31, 0.12)",
+    ...pastelVars,
     ...statusVars,
   };
 }
@@ -669,4 +761,4 @@ export function buildThemeCssString(config: ThemeConfig): string {
  * Tiny synchronous FOUC-prevention script injected in `<head>`.
  * Resolves `light` / `dark` / `system` BEFORE first paint with zero dependencies.
  */
-export const THEME_INIT_SCRIPT = `(function(){try{var k="${THEME_STORAGE_KEY}";var m=localStorage.getItem(k);if(m!=="light"&&m!=="dark"&&m!=="system"){m="system";}var r=m==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;var d=document.documentElement;d.setAttribute("data-theme",r);d.setAttribute("data-theme-mode",m);d.classList.toggle("dark",r==="dark");d.style.colorScheme=r;var meta=document.querySelector('meta[name="color-scheme"]');if(meta){meta.setAttribute("content",m==="system"?"light dark":r);}}catch(e){}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var k="${THEME_STORAGE_KEY}";var m=localStorage.getItem(k);if(m!=="light"&&m!=="dark"&&m!=="system"){m="system";}var r=m==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;var d=document.documentElement;d.setAttribute("data-theme",r);d.setAttribute("data-theme-mode",m);d.classList.toggle("dark",r==="dark");d.style.colorScheme=r;var meta=document.querySelector('meta[name="color-scheme"]');if(meta){meta.setAttribute("content",m==="system"?"light dark":r);}if(m!=="system"){var c=r==="dark"?"${DEFAULT_THEME_CONFIG.dark.bg}":"${DEFAULT_THEME_CONFIG.light.bg}";var tms=document.querySelectorAll('meta[name="theme-color"]:not([data-dynamic="true"])');for(var i=0;i<tms.length;i++){var t=tms[i];if(!t.hasAttribute("data-orig-media")&&t.hasAttribute("media")){t.setAttribute("data-orig-media",t.getAttribute("media"));}t.removeAttribute("media");t.setAttribute("content",c);}}}catch(e){}})();`;

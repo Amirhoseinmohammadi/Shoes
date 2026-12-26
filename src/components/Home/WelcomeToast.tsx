@@ -13,13 +13,13 @@ export default function WelcomeToast({ show, userName }: WelcomeToastProps) {
 
   return (
     <div
-      className="animate-fade-in fixed bottom-24 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 transform rounded-[16px] border border-[var(--artman-gold,#C9AF0F)] bg-[var(--artman-charcoal,#110F13)] px-4 py-3 text-white shadow-xl"
+      className="animate-fade-in fixed bottom-24 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 transform rounded-[16px] border border-[var(--artman-gold)] bg-[var(--artman-inverse-bg)] px-4 py-3 text-[var(--artman-inverse-fg)] shadow-xl"
       role="status"
       aria-live="polite"
     >
       <div className="flex items-center gap-2.5">
         <span
-          className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--artman-gold,#C9AF0F)]"
+          className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--artman-gold)]"
           aria-hidden="true"
         />
         <p className="truncate text-xs font-semibold sm:text-sm">

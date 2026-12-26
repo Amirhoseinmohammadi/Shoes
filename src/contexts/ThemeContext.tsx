@@ -74,6 +74,55 @@ function applyThemeAttributes(
   }
 }
 
+function syncThemeColorMeta(
+  config: ThemeConfig,
+  mode: ThemeMode,
+  resolved: ResolvedTheme,
+) {
+  if (typeof document === "undefined") return;
+  const activeBg = resolved === "dark" ? config.dark.bg : config.light.bg;
+
+  // Update static viewport theme-color metas so browser chrome honors explicit user overrides
+  const staticMetas = document.querySelectorAll(
+    'meta[name="theme-color"]:not([data-dynamic="true"])',
+  );
+  staticMetas.forEach((meta) => {
+    if (!meta.hasAttribute("data-orig-media") && meta.hasAttribute("media")) {
+      meta.setAttribute("data-orig-media", meta.getAttribute("media") || "");
+    }
+    const origMedia = meta.getAttribute("data-orig-media") || "";
+
+    if (mode === "system") {
+      if (origMedia) {
+        meta.setAttribute("media", origMedia);
+      }
+      if (origMedia.includes("dark")) {
+        meta.setAttribute("content", config.dark.bg);
+      } else if (origMedia.includes("light")) {
+        meta.setAttribute("content", config.light.bg);
+      } else {
+        meta.setAttribute("content", activeBg);
+      }
+    } else {
+      // Remove stale prefers-color-scheme media query while user overrides OS theme
+      meta.removeAttribute("media");
+      meta.setAttribute("content", activeBg);
+    }
+  });
+
+  // Always keep dynamic theme-color meta synced with active resolved background
+  let themeColorMeta = document.querySelector(
+    'meta[name="theme-color"][data-dynamic="true"]',
+  );
+  if (!themeColorMeta) {
+    themeColorMeta = document.createElement("meta");
+    themeColorMeta.setAttribute("name", "theme-color");
+    themeColorMeta.setAttribute("data-dynamic", "true");
+    document.head.appendChild(themeColorMeta);
+  }
+  themeColorMeta.setAttribute("content", activeBg);
+}
+
 function injectThemeStyle(config: ThemeConfig) {
   if (typeof document === "undefined") return;
   const id = "artman-theme-vars";
@@ -88,21 +137,15 @@ function injectThemeStyle(config: ThemeConfig) {
     styleEl.textContent = cssText;
   }
 
-  // Keep theme-color meta synced with active background
-  const bg =
-    document.documentElement.getAttribute("data-theme") === "dark"
-      ? config.dark.bg
-      : config.light.bg;
-  let themeColorMeta = document.querySelector(
-    'meta[name="theme-color"][data-dynamic="true"]',
-  );
-  if (!themeColorMeta) {
-    themeColorMeta = document.createElement("meta");
-    themeColorMeta.setAttribute("name", "theme-color");
-    themeColorMeta.setAttribute("data-dynamic", "true");
-    document.head.appendChild(themeColorMeta);
-  }
-  themeColorMeta.setAttribute("content", bg);
+  const root = document.documentElement;
+  const rawMode = root.getAttribute("data-theme-mode");
+  const mode: ThemeMode =
+    rawMode === "light" || rawMode === "dark" || rawMode === "system"
+      ? rawMode
+      : "system";
+  const resolved: ResolvedTheme =
+    root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  syncThemeColorMeta(config, mode, resolved);
 }
 
 export function ArtmanThemeProvider({

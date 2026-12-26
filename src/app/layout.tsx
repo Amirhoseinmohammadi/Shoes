@@ -4,6 +4,7 @@ import "@/styles/index.css";
 import "@/styles/artman.css";
 import FontLoader from "@/components/FontLoader.client";
 import { prisma } from "@/lib/prisma";
+import { resolveHomeSupportPhone } from "@/lib/home-catalog";
 import {
   DEFAULT_THEME_CONFIG,
   THEME_INIT_SCRIPT,
@@ -115,29 +116,36 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#110F13" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F6F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#121114" },
   ],
 };
 
-export async function generateStaticParams() {
-  return [{ locale: "fa" }];
-}
-
+const VAZIRMATN_FONT_CSS_URL =
+  "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;800;900&display=swap";
 const SHABNAM_FONT_CSS_URL =
   "https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@v5.0.1/dist/font-face.css";
 
-async function loadInitialThemeConfig(): Promise<ThemeConfig> {
+async function loadInitialStoreData(): Promise<{
+  themeConfig: ThemeConfig;
+  supportPhone: string;
+}> {
   try {
     const setting = await prisma.storeSetting.findUnique({
       where: { id: 1 },
-      select: { publishedPalette: true },
+      select: { publishedPalette: true, supportPhone: true },
     });
     const sanitized = sanitizeThemeConfig(setting?.publishedPalette);
-    return sanitized ?? DEFAULT_THEME_CONFIG;
+    return {
+      themeConfig: sanitized ?? DEFAULT_THEME_CONFIG,
+      supportPhone: resolveHomeSupportPhone(setting?.supportPhone),
+    };
   } catch (error) {
-    console.warn("layout: DB unavailable for publishedPalette", error);
-    return DEFAULT_THEME_CONFIG;
+    console.warn("layout: DB unavailable for store settings", error);
+    return {
+      themeConfig: DEFAULT_THEME_CONFIG,
+      supportPhone: resolveHomeSupportPhone(null),
+    };
   }
 }
 
@@ -146,7 +154,10 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const initialThemeConfig = await loadInitialThemeConfig();
+  const {
+    themeConfig: initialThemeConfig,
+    supportPhone: initialSupportPhone,
+  } = await loadInitialStoreData();
   const themeCssString = buildThemeCssString(initialThemeConfig);
 
   return (
@@ -169,6 +180,13 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: themeCssString }}
         />
 
+        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
         <link
           rel="preload"
           href="https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@v5.0.1/dist/Shabnam.woff2"
@@ -186,6 +204,7 @@ export default async function RootLayout({
         <FontLoader />
 
         <noscript>
+          <link href={VAZIRMATN_FONT_CSS_URL} rel="stylesheet" />
           <link href={SHABNAM_FONT_CSS_URL} rel="stylesheet" />
         </noscript>
 
@@ -196,11 +215,14 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="font-shabnam artman-surface bg-[var(--artman-bg)] text-[var(--artman-ink)] antialiased">
+      <body className="artman-surface bg-[var(--artman-bg)] text-[var(--artman-ink)] antialiased">
         <a href="#main-content" className="sr-only focus:not-sr-only">
           رفتن به محتوای اصلی
         </a>
-        <RootLayoutClient initialThemeConfig={initialThemeConfig}>
+        <RootLayoutClient
+          initialThemeConfig={initialThemeConfig}
+          initialSupportPhone={initialSupportPhone}
+        >
           {children}
         </RootLayoutClient>
       </body>

@@ -1,138 +1,121 @@
 "use client";
-import Link from "next/link";
-import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
 
-const Footer = () => {
+import Link from "next/link";
+import {
+  formatTelHref,
+  HOME_CONTACT_FALLBACK_PHONE,
+  HOME_INSTAGRAM_HANDLE,
+  HOME_INSTAGRAM_URL,
+  HOME_STORE_ADDRESS,
+  toFaDigits,
+} from "@/lib/home-catalog";
+
+interface FooterProps {
+  telHref?: string;
+  phoneDisplayFa?: string;
+}
+
+const Footer = ({
+  telHref = formatTelHref(HOME_CONTACT_FALLBACK_PHONE),
+  phoneDisplayFa = toFaDigits(HOME_CONTACT_FALLBACK_PHONE),
+}: FooterProps) => {
   return (
     <footer
+      id="contact-footer"
       dir="rtl"
-      className="relative overflow-x-clip border-t border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
       role="contentinfo"
+      className="mt-8 w-full scroll-mt-20 rounded-t-[28px] border-t border-[var(--artman-border)] bg-[var(--artman-inverse-bg)] text-[var(--artman-inverse-fg)] sm:mt-12 sm:rounded-t-[36px]"
     >
-      <div className="artman-gold-bar" aria-hidden="true" />
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
-        <div className="mb-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-3">
-            <ArtmanLogo variant="full" className="h-9 w-auto" />
-            <p className="max-w-sm text-sm leading-7 text-[var(--artman-ink-muted)]">
-              پخش عمدهٔ کفش کارتنی؛ هر کارتن یک رنگ، با سایزبندی متنوع و قیمت
-              شفاف. ثبت و پیگیری سفارش در سامانه انجام می‌شود و تسویه خارج از
-              سایت است.
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-9 pb-[calc(108px+env(safe-area-inset-bottom))] sm:px-6 sm:pt-12 md:pb-12 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <div className="space-y-2">
+            <h2 className="text-[26px] leading-tight font-black text-[var(--artman-inverse-fg)] sm:text-[32px]">
+              سفارش عمده دارید؟
+            </h2>
+            <p className="text-[14px] leading-7 text-[var(--artman-inverse-fg)]/80 sm:text-[15px]">
+              {HOME_STORE_ADDRESS}
+            </p>
+            <p className="text-[14px] leading-7 text-[var(--artman-inverse-fg)]/80 sm:text-[15px]">
+              اینستاگرام:{" "}
+              <a
+                href={HOME_INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                className="inline-block font-medium text-[var(--artman-inverse-fg)] underline-offset-4 transition-colors duration-200 hover:text-[var(--artman-btn-bg)] hover:underline"
+              >
+                {HOME_INSTAGRAM_HANDLE}
+              </a>
             </p>
           </div>
 
-          <nav aria-label="دسترسی سریع">
-            <h3 className="mb-3 text-sm font-bold text-[var(--artman-ink)]">
-              دسترسی سریع
-            </h3>
-            <ul className="space-y-2 text-sm text-[var(--artman-ink-muted)]">
-              <li>
-                <Link
-                  href="/"
-                  className="transition-colors hover:text-[var(--artman-forest)]"
-                >
-                  صفحهٔ اصلی
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/products"
-                  className="transition-colors hover:text-[var(--artman-forest)]"
-                >
-                  کاتالوگ مدل‌ها
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/cart"
-                  className="transition-colors hover:text-[var(--artman-forest)]"
-                >
-                  سبد خرید
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/orders"
-                  className="transition-colors hover:text-[var(--artman-forest)]"
-                >
-                  پیگیری سفارش‌ها
-                </Link>
-              </li>
-            </ul>
-          </nav>
-
-          <nav aria-label="راهنما و قوانین">
-            <h3 className="mb-3 text-sm font-bold text-[var(--artman-ink)]">
-              راهنما و قوانین
-            </h3>
-            <ul className="space-y-2 text-sm text-[var(--artman-ink-muted)]">
-              <li>
-                <Link
-                  href="/about"
-                  className="transition-colors hover:text-[var(--artman-forest)]"
-                >
-                  درباره ما
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/terms"
-                  className="transition-colors hover:text-[var(--artman-forest)]"
-                >
-                  شرایط فروش
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/shipping"
-                  className="transition-colors hover:text-[var(--artman-forest)]"
-                >
-                  ارسال و پیگیری
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/faq"
-                  className="transition-colors hover:text-[var(--artman-forest)]"
-                >
-                  سوالات متداول
-                </Link>
-              </li>
-            </ul>
-          </nav>
-
-          <div>
-            <h3 className="mb-3 text-sm font-bold text-[var(--artman-ink)]">
-              تماس با ما
-            </h3>
-            <address className="not-italic">
-              <ul className="space-y-2.5 text-sm text-[var(--artman-ink-muted)]">
-                <li>زنجان، شهر هیدج، شهرک صنعتی</li>
-                <li>
-                  <Link
-                    href="/contact"
-                    className="transition-colors hover:text-[var(--artman-forest)]"
-                  >
-                    صفحهٔ تماس با ما
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="tel:+989190605862"
-                    className="artman-ltr artman-tabular inline-block font-medium text-[var(--artman-forest)] hover:underline"
-                  >
-                    09190605862
-                  </Link>
-                </li>
-              </ul>
-            </address>
-          </div>
+          <a
+            href={telHref}
+            dir="ltr"
+            aria-label={`تماس با شماره ${phoneDisplayFa}`}
+            className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-7 py-2.5 text-[16px] font-black text-[var(--artman-btn-fg)] tabular-nums transition-colors duration-200 hover:bg-[var(--artman-btn-hover)] sm:text-[17px]"
+          >
+            {phoneDisplayFa}
+          </a>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-2 border-t border-[var(--artman-border)] pt-5 text-xs text-[var(--artman-ink-muted)] sm:flex-row sm:items-center">
-          <p>© ۱۴۰۵ آرتمن شوز — همهٔ حقوق محفوظ است.</p>
-          <p className="font-medium text-[var(--artman-gold-ink)]">
-            تسویه نقدی و چکی خارج از سایت انجام می‌شود.
+        <div className="mt-8 flex flex-col gap-3 border-t border-[var(--artman-inverse-fg)]/15 pt-5 text-[12px] text-[var(--artman-inverse-fg)]/75 sm:flex-row sm:items-center sm:justify-between sm:text-[13px]">
+          <nav
+            aria-label="لینک‌های ضروری"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2"
+          >
+            <Link
+              href="/"
+              className="inline-flex min-h-[36px] items-center transition-colors duration-200 hover:text-[var(--artman-inverse-fg)]"
+            >
+              خانه
+            </Link>
+            <Link
+              href="/products"
+              className="inline-flex min-h-[36px] items-center transition-colors duration-200 hover:text-[var(--artman-inverse-fg)]"
+            >
+              کاتالوگ کامل
+            </Link>
+            <Link
+              href="/orders"
+              className="inline-flex min-h-[36px] items-center transition-colors duration-200 hover:text-[var(--artman-inverse-fg)]"
+            >
+              پیگیری سفارش‌ها
+            </Link>
+            <Link
+              href="/about"
+              className="inline-flex min-h-[36px] items-center transition-colors duration-200 hover:text-[var(--artman-inverse-fg)]"
+            >
+              درباره ما
+            </Link>
+            <Link
+              href="/terms"
+              className="inline-flex min-h-[36px] items-center transition-colors duration-200 hover:text-[var(--artman-inverse-fg)]"
+            >
+              شرایط فروش
+            </Link>
+            <Link
+              href="/shipping"
+              className="inline-flex min-h-[36px] items-center transition-colors duration-200 hover:text-[var(--artman-inverse-fg)]"
+            >
+              ارسال و پیگیری
+            </Link>
+            <Link
+              href="/faq"
+              className="inline-flex min-h-[36px] items-center transition-colors duration-200 hover:text-[var(--artman-inverse-fg)]"
+            >
+              سوالات متداول
+            </Link>
+            <Link
+              href="/contact"
+              className="inline-flex min-h-[36px] items-center transition-colors duration-200 hover:text-[var(--artman-inverse-fg)]"
+            >
+              تماس با ما
+            </Link>
+          </nav>
+
+          <p className="shrink-0 text-[var(--artman-inverse-fg)]/65">
+            © ۱۴۰۵ آرتمن شوز
           </p>
         </div>
       </div>

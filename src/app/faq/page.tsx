@@ -69,7 +69,7 @@ const FAQ_JSON_LD = {
 
 export default function FaqPage() {
   return (
-    <main
+    <div
       dir="rtl"
       className="min-h-screen overflow-x-clip bg-[var(--artman-bg)] text-[var(--artman-ink)]"
     >
@@ -80,82 +80,87 @@ export default function FaqPage() {
         }}
       />
 
-      <div
-        aria-hidden="true"
-        className="h-[3px] w-full"
-        style={{
-          backgroundImage:
-            "linear-gradient(120deg, var(--artman-inverse-bg) 0%, var(--artman-inverse-bg) 58%, var(--artman-gold) 58%, var(--artman-gold) 84%, var(--artman-gold-border) 84%, var(--artman-inverse-bg) 86%, var(--artman-inverse-bg) 100%)",
-        }}
-      />
-
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-        <nav aria-label="مسیر صفحه" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[var(--artman-ink-muted)]">
-          <Link href="/" className="font-medium hover:text-[var(--artman-ink)]">
-            صفحهٔ اصلی
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="font-semibold text-[var(--artman-ink)]">سوالات متداول</span>
-        </nav>
-
-        <header className="rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-6 sm:p-8">
-          <span className="inline-flex items-center rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-3 py-1 text-xs font-bold text-[var(--artman-gold-ink)]">
-            راهنمای خرید عمده
-          </span>
-          <h1 className="mt-4 text-2xl font-extrabold leading-snug text-[var(--artman-ink)] sm:text-3xl">
-            سوالات متداول
-          </h1>
-          <p className="mt-3 text-sm leading-8 text-[var(--artman-ink-muted)] sm:text-base">
-            پاسخ به پرتکرارترین پرسش‌های مغازه‌داران و همکاران دربارهٔ سفارش
-            کارتنی، ترکیب سایز، تسویهٔ خارج از سایت و پیگیری ارسال.
-          </p>
-        </header>
-
-        <section className="mt-8 space-y-3" aria-label="فهرست سوالات متداول">
-          {FAQ_ITEMS.map((item) => (
-            <details
-              key={item.question}
-              className="group rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-card)] open:border-[var(--artman-gold)] open:bg-[var(--artman-gold-soft)]"
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <div className="mx-auto max-w-4xl">
+          <nav
+            aria-label="مسیر صفحه"
+            className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[var(--artman-ink-muted)]"
+          >
+            <Link
+              href="/"
+              className="rounded-full px-1.5 py-1 font-medium transition-colors hover:text-[var(--artman-ink)]"
             >
-              <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-sm font-bold text-[var(--artman-ink)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--artman-gold)] sm:text-base [&::-webkit-details-marker]:hidden">
-                <span>{item.question}</span>
-                <ChevronDown
-                  className="h-5 w-5 shrink-0 text-[var(--artman-gold-ink)] transition-transform duration-200 group-open:rotate-180"
-                  aria-hidden="true"
-                />
-              </summary>
-              <div className="border-t border-[var(--artman-border)] px-5 pt-3 pb-4 text-sm leading-8 text-[var(--artman-ink-muted)]">
-                {item.answer}
-              </div>
-            </details>
-          ))}
-        </section>
+              صفحهٔ اصلی
+            </Link>
+            <span aria-hidden="true" className="text-[var(--artman-ink-muted)]">
+              /
+            </span>
+            <span className="font-semibold text-[var(--artman-ink)]">
+              سوالات متداول
+            </span>
+          </nav>
 
-        <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-5 sm:p-6">
-          <div>
-            <h2 className="text-base font-bold text-[var(--artman-ink)]">
-              پرسش دیگری دارید؟
-            </h2>
-            <p className="mt-1 text-xs leading-6 text-[var(--artman-ink-muted)]">
-              می‌توانید شرایط فروش عمده، ارسال و راه‌های ارتباطی را بررسی کنید.
+          <header className="rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-6 sm:p-8 lg:p-10">
+            <span className="inline-flex items-center rounded-full bg-[var(--artman-btn-bg)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--artman-btn-fg)]">
+              راهنمای خرید عمده
+            </span>
+            <h1 className="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-[var(--artman-ink)] sm:text-3xl lg:text-4xl">
+              سوالات متداول
+            </h1>
+            <p className="mt-4 text-sm leading-8 text-[var(--artman-ink-muted)] sm:text-base">
+              پاسخ به پرتکرارترین پرسش‌های مغازه‌داران و همکاران دربارهٔ سفارش
+              کارتنی، ترکیب سایز، تسویهٔ خارج از سایت و پیگیری ارسال.
             </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link
-              href="/contact"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[var(--artman-charcoal)] px-5 text-xs font-bold text-[var(--artman-primary-ink)] transition-opacity hover:opacity-90"
-            >
-              تماس با ما
-            </Link>
-            <Link
-              href="/products"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] bg-[var(--artman-btn-bg)] px-5 text-xs font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
-            >
-              مشاهدهٔ محصولات
-            </Link>
-          </div>
-        </section>
+          </header>
+
+          <section className="mt-8 space-y-3" aria-label="فهرست سوالات متداول">
+            {FAQ_ITEMS.map((item) => (
+              <details
+                key={item.question}
+                className="group overflow-hidden rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-card)] transition-colors duration-200 open:border-[var(--artman-btn-bg)]"
+              >
+                <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-bold leading-7 text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-soft)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--artman-btn-bg)] sm:px-6 sm:text-base [&::-webkit-details-marker]:hidden">
+                  <span>{item.question}</span>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-colors duration-200 group-open:border-[var(--artman-btn-bg)] group-open:bg-[var(--artman-btn-bg)] group-open:text-[var(--artman-btn-fg)]"
+                  >
+                    <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+                  </span>
+                </summary>
+                <div className="border-t border-[var(--artman-border)] bg-[var(--artman-soft)] px-5 py-4 text-sm leading-8 text-[var(--artman-ink-muted)] sm:px-6">
+                  {item.answer}
+                </div>
+              </details>
+            ))}
+          </section>
+
+          <section className="mt-8 flex flex-col items-start justify-between gap-4 rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-5 sm:flex-row sm:items-center sm:p-6">
+            <div>
+              <h2 className="text-base font-bold text-[var(--artman-ink)]">
+                پرسش دیگری دارید؟
+              </h2>
+              <p className="mt-1 text-xs leading-7 text-[var(--artman-ink-muted)] sm:text-sm">
+                می‌توانید شرایط فروش عمده، ارسال و راه‌های ارتباطی را بررسی کنید.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                href="/contact"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--artman-charcoal)] px-5 text-xs font-bold text-[var(--artman-primary-ink)] transition-opacity hover:opacity-90"
+              >
+                تماس با ما
+              </Link>
+              <Link
+                href="/products"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-5 text-xs font-extrabold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
+              >
+                مشاهدهٔ محصولات
+              </Link>
+            </div>
+          </section>
+        </div>
       </div>
-    </main>
+    </div>
   );
 }

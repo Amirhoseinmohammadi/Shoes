@@ -1,0 +1,85 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ImageOff } from "lucide-react";
+import type { HomeProduct, HomeVariantSnapshot } from "@/lib/home-catalog";
+
+interface HomeHeroProps {
+  featured: { product: HomeProduct; snapshot: HomeVariantSnapshot } | null;
+  telHref: string;
+}
+
+export default function HomeHero({ featured, telHref }: HomeHeroProps) {
+  const heroImage = featured?.snapshot.imageUrl ?? null;
+  const heroAlt = featured
+    ? `${featured.product.name}${featured.snapshot.color ? ` - رنگ ${featured.snapshot.color}` : ""} | آرتمن شوز`
+    : "محصول منتخب آرتمن شوز";
+
+  return (
+    <section aria-label="معرفی آرتمن شوز" className="w-full pt-2 pb-6 sm:pt-3 sm:pb-8">
+      <div className="artman-home-container">
+        <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-5 md:grid-cols-12 md:gap-6">
+          {/* Right column (RTL start): Surface editorial hero card */}
+          <div className="flex flex-col justify-center rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-6 sm:rounded-[32px] sm:p-9 md:col-span-6 lg:p-12">
+            <span className="w-fit rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--artman-ink)] sm:text-[13px]">
+              فروش عمده • تولیدی هیدج
+            </span>
+
+            <h1 className="mt-5 text-[2.25rem] leading-[1.26] font-black tracking-[-0.02em] text-[var(--artman-ink)] sm:mt-6 sm:text-[2.9rem] lg:text-[3.5rem]">
+              <span className="block">قدم‌های کوچک،</span>
+              <span className="mt-1.5 inline-block rounded-[10px] bg-[var(--artman-btn-bg)] px-3 py-0.5 leading-[1.2] text-[var(--artman-btn-fg)] sm:px-3.5">
+                فروش بزرگ.
+              </span>
+            </h1>
+
+            <p className="mt-5 max-w-[430px] text-[15px] leading-8 font-normal text-[var(--artman-ink-muted)] sm:mt-6 sm:text-[17px]">
+              کفش بچگانه کارتنی، مستقیم از تولیدی. هر کارتن یک رنگ، ۱۰ یا ۱۲ جفت.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7">
+              <a
+                href="#catalog"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-6 py-2.5 text-[14px] font-extrabold text-[var(--artman-btn-fg)] transition-colors duration-200 hover:bg-[var(--artman-btn-hover)] sm:px-7 sm:text-[15px]"
+              >
+                دیدن قیمت‌ها
+              </a>
+              <a
+                href={telHref}
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-6 py-2.5 text-[14px] font-bold text-[var(--artman-ink)] transition-colors duration-200 hover:bg-[var(--artman-soft)] sm:px-7 sm:text-[15px]"
+              >
+                تماس با فروش
+              </a>
+            </div>
+          </div>
+
+          {/* Left column (RTL end): Dark frame with yellow diagonal cuts */}
+          <div className="artman-home-hero-frame flex min-h-[270px] items-center justify-center rounded-[28px] border border-[var(--artman-border)] p-5 sm:min-h-[370px] sm:rounded-[32px] sm:p-7 md:col-span-6 lg:min-h-[430px] lg:p-8">
+            {featured && heroImage ? (
+              <Link
+                href={`/products/${featured.product.id}`}
+                aria-label={`مشاهده جزئیات ${featured.product.name}`}
+                className="relative z-10 flex h-full min-h-[230px] w-full items-center justify-center overflow-hidden rounded-[22px] bg-[var(--artman-hero-stage-bg)] p-4 transition-transform duration-200 hover:scale-[1.01] sm:min-h-[310px] sm:rounded-[26px] sm:p-6"
+              >
+                <Image
+                  src={heroImage}
+                  alt={heroAlt}
+                  fill
+                  priority
+                  fetchPriority="high"
+                  sizes="(max-width: 767px) 84vw, (max-width: 1200px) 44vw, 480px"
+                  className="artman-home-photo-blend object-contain p-3 sm:p-5"
+                />
+              </Link>
+            ) : (
+              <div className="relative z-10 flex h-full min-h-[230px] w-full flex-col items-center justify-center gap-2 rounded-[22px] bg-[var(--artman-hero-stage-bg)] p-6 text-center text-[var(--artman-ink-muted)] sm:min-h-[310px] sm:rounded-[26px]">
+                <ImageOff className="h-9 w-9 opacity-60" aria-hidden="true" />
+                <span className="text-sm font-medium">
+                  تصویر محصول منتخب پس از ثبت کالا نمایش داده می‌شود.
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

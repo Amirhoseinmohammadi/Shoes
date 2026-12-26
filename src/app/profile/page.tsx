@@ -374,9 +374,9 @@ const ProfilePage = () => {
 
   if (loading) {
     return (
-      <div className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-soft)]">
+      <div className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-bg)]">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[var(--artman-charcoal)]" />
+          <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-4 border-[var(--artman-gold)] border-t-[var(--artman-charcoal)]" />
           <p className="text-sm text-[var(--artman-ink-muted)]">
             در حال بارگذاری...
           </p>
@@ -389,31 +389,31 @@ const ProfilePage = () => {
     return (
       <div
         dir="rtl"
-        className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-soft)] px-4"
+        className="artman-surface flex min-h-screen items-center justify-center bg-[var(--artman-bg)] px-4 py-10"
       >
-        <div className="w-full max-w-md overflow-hidden rounded-[22px] border border-[var(--artman-border)] bg-[var(--artman-white)] text-center shadow-[var(--artman-shadow-card)]">
+        <div className="w-full max-w-[460px] overflow-hidden rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)] text-center shadow-[var(--artman-shadow-card)]">
           <div className="artman-gold-bar" aria-hidden="true" />
           <div className="p-6 sm:p-8">
             <div className="mx-auto mb-4 flex w-fit items-center justify-center">
               <ArtmanLogo variant="full" animateDraw className="h-14 w-auto max-w-[220px]" />
             </div>
-            <h2 className="mb-2 text-lg font-bold text-[var(--artman-charcoal)]">
+            <h2 className="mb-2 text-lg font-bold text-[var(--artman-ink)]">
               حساب کاربری
             </h2>
-            <p className="mb-5 text-xs leading-relaxed text-[var(--artman-ink-muted)]">
+            <p className="mb-6 text-xs leading-relaxed text-[var(--artman-ink-muted)]">
               برای مشاهدهٔ اطلاعات حساب، امتیاز و جوایز و سابقهٔ سفارش‌ها، لطفاً
               وارد حساب خود شوید.
             </p>
-            <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
               <Link
                 href="/login?next=/profile"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[var(--artman-btn-bg)] px-6 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] transition hover:bg-[var(--artman-btn-hover)]"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-6 py-2.5 text-sm font-bold text-[var(--artman-btn-fg)] transition hover:bg-[var(--artman-btn-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))]"
               >
                 ورود / ثبت‌نام
               </Link>
               <Link
                 href="/"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-6 py-2.5 text-sm font-semibold text-[var(--artman-charcoal)] transition hover:bg-[var(--artman-soft)]"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] px-6 py-2.5 text-sm font-semibold text-[var(--artman-ink)] transition hover:bg-[var(--artman-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))]"
               >
                 بازگشت به صفحهٔ اصلی
               </Link>
@@ -492,17 +492,17 @@ const ProfilePage = () => {
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <code
               dir="ltr"
-              className="artman-ltr rounded-[10px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-2.5 py-1.5 font-mono text-sm font-bold tracking-wider break-all text-[var(--artman-charcoal)]"
+              className="artman-ltr rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] px-3 py-1.5 font-mono text-sm font-bold tracking-wider break-all text-[var(--artman-ink)]"
             >
               {coupon.code}
             </code>
             <button
               type="button"
               onClick={() => handleCopyCoupon(coupon.id, coupon.code)}
-              className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-charcoal)] ${
+              className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))] ${
                 inUnbox && !feedback?.ok
                   ? "border border-[var(--artman-gold-border)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
-                  : "border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-charcoal)] hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-soft)]"
+                  : "border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] text-[var(--artman-ink)] hover:border-[var(--artman-gold-border)] hover:bg-[var(--artman-soft)]"
               }`}
             >
               {feedback?.ok ? (
@@ -538,7 +538,7 @@ const ProfilePage = () => {
             <span
               className={`rounded-full border px-2.5 py-0.5 font-semibold ${
                 coupon.isUsed
-                  ? "border-[var(--artman-sand-strong)] bg-[var(--artman-sand)] text-[var(--artman-ink-muted)]"
+                  ? "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink-muted)]"
                   : "border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]"
               }`}
             >
@@ -548,7 +548,7 @@ const ProfilePage = () => {
         </div>
 
         {coupon.label?.trim() && (
-          <p className="mt-2 text-xs font-semibold break-words text-[var(--artman-charcoal)]">
+          <p className="mt-2 text-xs font-semibold break-words text-[var(--artman-ink)]">
             {coupon.label.trim()}
           </p>
         )}
@@ -566,12 +566,12 @@ const ProfilePage = () => {
         </div>
 
         {coupon.isUsed && coupon.usedOrder && (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--artman-border)] bg-[var(--artman-white)] px-2.5 py-1.5 text-[11px] text-[var(--artman-ink-muted)]">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] px-3 py-2 text-[11px] text-[var(--artman-ink-muted)]">
             <span className="min-w-0 break-words">
               کد پیگیری سفارش:{" "}
               <strong
                 dir="ltr"
-                className="artman-ltr font-mono text-[var(--artman-charcoal)]"
+                className="artman-ltr font-mono text-[var(--artman-ink)]"
               >
                 {coupon.usedOrder.trackingCode || `#${coupon.usedOrder.id}`}
               </strong>
@@ -590,16 +590,16 @@ const ProfilePage = () => {
   return (
     <div
       dir="rtl"
-      className="artman-surface safe-area-bottom min-h-screen overflow-x-hidden bg-[var(--artman-soft)] pb-28"
+      className="artman-surface safe-area-bottom min-h-screen overflow-x-hidden bg-[var(--artman-bg)] pb-28"
     >
       <div className="artman-gold-bar" aria-hidden="true" />
 
-      <div className="mx-auto max-w-2xl px-3 pt-4 sm:px-4">
-        <div className="mb-5 flex items-center justify-between gap-2">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-5 sm:px-6 lg:px-8">
+        <div className="mb-5 flex items-center justify-between gap-3">
           <Link
             href="/"
             aria-label="بازگشت به خانه"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-white)] text-[var(--artman-charcoal)] transition hover:bg-[var(--artman-sand)]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] shadow-[var(--artman-shadow-soft)] transition hover:border-[var(--artman-gold-border)] hover:bg-[var(--artman-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))]"
           >
             <svg
               className="h-5 w-5"
@@ -616,10 +616,10 @@ const ProfilePage = () => {
               />
             </svg>
           </Link>
-          <h1 className="min-w-0 truncate text-lg font-bold text-[var(--artman-charcoal)] sm:text-xl">
+          <h1 className="min-w-0 truncate text-lg font-bold text-[var(--artman-ink)] sm:text-2xl">
             حساب کاربری، امتیاز و جوایز
           </h1>
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-white)]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] shadow-[var(--artman-shadow-soft)]">
             <ArtmanLogo variant="mark" className="h-7 w-7" />
           </div>
         </div>
@@ -630,7 +630,7 @@ const ProfilePage = () => {
           initial={prefersReduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.36, ease: ARTMAN_EASE }}
-          className="relative overflow-hidden rounded-[22px] border border-[var(--artman-gold)]/45 bg-[var(--artman-inverse-bg)] text-[var(--artman-inverse-fg)] shadow-[var(--artman-shadow-elevated)]"
+          className="relative overflow-hidden rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-inverse-bg)] text-[var(--artman-inverse-fg)] shadow-[var(--artman-shadow-elevated)]"
         >
           {/* Business-card diagonal gold hairline top strip */}
           <div
@@ -696,7 +696,7 @@ const ProfilePage = () => {
                         setNameFeedback(null);
                         setEditingName((prev) => !prev);
                       }}
-                      className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[9px] border border-[var(--artman-inverse-fg)]/20 bg-[var(--artman-inverse-fg)]/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--artman-inverse-fg)] transition hover:border-[var(--artman-gold)] hover:bg-[var(--artman-inverse-fg)]/15"
+                      className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--artman-inverse-fg)]/20 bg-[var(--artman-inverse-fg)]/10 px-3 py-1 text-[11px] font-semibold text-[var(--artman-inverse-fg)] transition hover:border-[var(--artman-gold)] hover:bg-[var(--artman-inverse-fg)]/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))]"
                     >
                       <FiEdit2 size={11} aria-hidden="true" className="text-[var(--artman-gold)]" />
                       ویرایش نام
@@ -823,14 +823,14 @@ const ProfilePage = () => {
 
         {/* Inline Edit Name Panel */}
         {(editingName || nameFeedback) && (
-          <div className="mt-3 rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-white)] p-4 shadow-[var(--artman-shadow-soft)]">
+          <div className="mt-4 rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-4 shadow-[var(--artman-shadow-soft)] sm:p-5">
             {editingName && (
               <form onSubmit={handleSaveName} className="space-y-3">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="profile-first-name"
-                      className="mb-1 block text-xs font-semibold text-[var(--artman-charcoal)]"
+                      className="mb-1.5 block text-xs font-semibold text-[var(--artman-ink)]"
                     >
                       نام
                     </label>
@@ -841,13 +841,13 @@ const ProfilePage = () => {
                       disabled={savingName}
                       onChange={(e) => setFirstNameDraft(e.target.value)}
                       placeholder="نام"
-                      className="box-border min-h-[44px] w-full rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-3 py-2 text-xs text-[var(--artman-charcoal)] outline-none focus:border-[var(--artman-charcoal)] focus-visible:ring-2 focus-visible:ring-[var(--artman-gold)]/50"
+                      className="box-border min-h-[44px] w-full rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] px-3.5 py-2 text-xs text-[var(--artman-ink)] outline-none focus:border-[var(--artman-charcoal)] focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))]/50"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="profile-last-name"
-                      className="mb-1 block text-xs font-semibold text-[var(--artman-charcoal)]"
+                      className="mb-1.5 block text-xs font-semibold text-[var(--artman-ink)]"
                     >
                       نام خانوادگی
                     </label>
@@ -858,7 +858,7 @@ const ProfilePage = () => {
                       disabled={savingName}
                       onChange={(e) => setLastNameDraft(e.target.value)}
                       placeholder="نام خانوادگی"
-                      className="box-border min-h-[44px] w-full rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-3 py-2 text-xs text-[var(--artman-charcoal)] outline-none focus:border-[var(--artman-charcoal)] focus-visible:ring-2 focus-visible:ring-[var(--artman-gold)]/50"
+                      className="box-border min-h-[44px] w-full rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] px-3.5 py-2 text-xs text-[var(--artman-ink)] outline-none focus:border-[var(--artman-charcoal)] focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring,var(--artman-gold))]/50"
                     />
                   </div>
                 </div>
@@ -866,7 +866,7 @@ const ProfilePage = () => {
                   <button
                     type="submit"
                     disabled={savingName}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center rounded-[12px] bg-[var(--artman-btn-bg)] px-4 py-1.5 text-xs font-bold text-[var(--artman-btn-fg)] transition hover:bg-[var(--artman-btn-hover)] disabled:opacity-50"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full bg-[var(--artman-btn-bg)] px-5 py-2 text-xs font-bold text-[var(--artman-btn-fg)] transition hover:bg-[var(--artman-btn-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))] disabled:opacity-50"
                   >
                     {savingName ? "در حال ذخیره..." : "ذخیره تغییرات"}
                   </button>
@@ -874,7 +874,7 @@ const ProfilePage = () => {
                     type="button"
                     disabled={savingName}
                     onClick={() => setEditingName(false)}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--artman-charcoal)]"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] px-4 py-2 text-xs font-semibold text-[var(--artman-ink)] transition hover:bg-[var(--artman-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))]"
                   >
                     انصراف
                   </button>
@@ -885,7 +885,7 @@ const ProfilePage = () => {
             {nameFeedback && (
               <p
                 role={nameFeedback.ok ? "status" : "alert"}
-                className={`${editingName ? "mt-3" : ""} rounded-[12px] border px-3 py-2 text-xs font-medium ${
+                className={`${editingName ? "mt-3" : ""} rounded-[14px] border px-3.5 py-2.5 text-xs font-medium ${
                   nameFeedback.ok
                     ? "border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]"
                     : "border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]"
@@ -897,604 +897,614 @@ const ProfilePage = () => {
           </div>
         )}
 
-        {/* Section 1: Loyalty Points & Rewards («امتیاز و جوایز») */}
-        <section
-          aria-labelledby="loyalty-section-title"
-          className="mt-4 min-w-0 rounded-[20px] border border-[var(--artman-gold-border)] bg-[var(--artman-white)] p-5 shadow-[var(--artman-shadow-soft)]"
-        >
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
-              >
-                <FiGift size={20} />
-              </span>
-              <div className="min-w-0">
-                <h3
-                  id="loyalty-section-title"
-                  className="text-base font-bold break-words text-[var(--artman-charcoal)]"
-                >
-                  امتیاز و جوایز
-                </h3>
-                <p className="text-[11px] text-[var(--artman-ink-muted)]">
-                  پاداش سفارش‌های تحویل‌شده
-                </p>
+        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+          {/* Primary Column: Loyalty Points & Rewards + Historical Credit Ledger */}
+          <div className="min-w-0 space-y-5 lg:col-span-7">
+            {/* Section 1: Loyalty Points & Rewards («امتیاز و جوایز») */}
+            <section
+              aria-labelledby="loyalty-section-title"
+              className="min-w-0 rounded-[24px] border border-[var(--artman-gold-border)] bg-[var(--artman-card)] p-5 shadow-[var(--artman-shadow-soft)] sm:rounded-[28px] sm:p-6"
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                  >
+                    <FiGift size={20} />
+                  </span>
+                  <div className="min-w-0">
+                    <h3
+                      id="loyalty-section-title"
+                      className="text-base font-bold break-words text-[var(--artman-ink)]"
+                    >
+                      امتیاز و جوایز
+                    </h3>
+                    <p className="text-[11px] text-[var(--artman-ink-muted)]">
+                      پاداش سفارش‌های تحویل‌شده
+                    </p>
+                  </div>
+                </div>
+                {usableCoupons.length > 0 && (
+                  <span className="artman-tabular shrink-0 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-btn-bg)] px-3 py-1 text-xs font-bold text-[var(--artman-btn-fg)]">
+                    {formatFa(usableCoupons.length)} جایزه آمادهٔ استفاده
+                  </span>
+                )}
               </div>
-            </div>
-            {usableCoupons.length > 0 && (
-              <span className="artman-tabular shrink-0 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-btn-bg)] px-2.5 py-1 text-xs font-bold text-[var(--artman-btn-fg)]">
-                {formatFa(usableCoupons.length)} جایزه آمادهٔ استفاده
-              </span>
+
+              {profileLoading ? (
+                <p className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-xs text-[var(--artman-ink-muted)]">
+                  در حال دریافت اطلاعات امتیاز و جوایز...
+                </p>
+              ) : profileError ? (
+                <div className="flex items-start gap-2 rounded-[14px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] p-3.5 text-xs text-[var(--artman-status-danger-fg)]">
+                  <FiAlertCircle className="mt-0.5 shrink-0" size={16} />
+                  <span>دریافت اطلاعات امتیاز و جوایز با خطا مواجه شد.</span>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* Quick Loyalty Summary (non-duplicate with membership card) */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-[18px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] p-3.5">
+                      <div className="text-xs font-medium text-[var(--artman-gold-ink)]">
+                        جوایز قابل استفاده
+                      </div>
+                      <div className="artman-tabular mt-1 text-xl font-bold text-[var(--artman-ink)] sm:text-2xl">
+                        {formatFa(usableCoupons.length)}{" "}
+                        <span className="text-sm font-semibold">کد</span>
+                      </div>
+                    </div>
+
+                    <div className="rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5">
+                      <div className="text-xs font-medium text-[var(--artman-ink-muted)]">
+                        سفارش‌های تحویل‌شده
+                      </div>
+                      <div className="artman-tabular mt-1 text-xl font-bold text-[var(--artman-ink)] sm:text-2xl">
+                        {formatFa(successfulOrders)}{" "}
+                        <span className="text-sm font-semibold">سفارش</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 py-2.5 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
+                    توجه: ثبت سفارش به‌تنهایی امتیازی ایجاد نمی‌کند؛ امتیاز هر سفارش
+                    پس از تغییر وضعیت به «تحویل‌شده» به حساب شما اضافه می‌شود.
+                  </p>
+
+                  {/* Progress to Next Reward Threshold (Detailed) */}
+                  {loyaltyPoints && !loyaltyPoints.hasActiveRules ? (
+                    <div className="rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
+                      {coupons.length === 0
+                        ? "در حال حاضر پلهٔ جایزهٔ امتیازی فعالی در دسترس نیست."
+                        : "در حال حاضر پلهٔ جایزهٔ جدیدی فعال نیست؛ کدهای قبلی شما در ادامه قابل مشاهده هستند."}
+                    </div>
+                  ) : loyaltyPoints?.reachedHighestTier ? (
+                    <div className="rounded-[16px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] p-3.5">
+                      <p className="text-sm font-bold break-words text-[var(--artman-ink)]">
+                        تبریک! به بالاترین پلهٔ جوایز امتیازی رسیده‌اید.
+                      </p>
+                      {loyaltyPoints.activeRules.length > 0 && (
+                        <p className="artman-tabular mt-1 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
+                          بالاترین پله:{" "}
+                          {formatRewardValue(
+                            loyaltyPoints.activeRules[
+                              loyaltyPoints.activeRules.length - 1
+                            ].rewardType,
+                            loyaltyPoints.activeRules[
+                              loyaltyPoints.activeRules.length - 1
+                            ].discountPercent,
+                            loyaltyPoints.activeRules[
+                              loyaltyPoints.activeRules.length - 1
+                            ].discountAmount,
+                          )}{" "}
+                          تخفیف در{" "}
+                          {formatFa(
+                            loyaltyPoints.activeRules[
+                              loyaltyPoints.activeRules.length - 1
+                            ].minPoints,
+                          )}{" "}
+                          امتیاز
+                        </p>
+                      )}
+                    </div>
+                  ) : nextRule ? (
+                    <div className="rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="min-w-0 text-sm font-bold break-words text-[var(--artman-ink)]">
+                          فاصله تا جایزهٔ بعدی: {formatFa(pointsRemaining)} امتیاز
+                        </p>
+                        <span className="artman-tabular shrink-0 text-xs font-semibold text-[var(--artman-ink-muted)]">
+                          {formatFa(currentPoints)} از {formatFa(nextRule.minPoints)}{" "}
+                          امتیاز
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-[var(--artman-gold-ink)]">
+                        جایزهٔ بعدی:{" "}
+                        <strong>
+                          {formatRewardValue(
+                            nextRule.rewardType,
+                            nextRule.discountPercent,
+                            nextRule.discountAmount,
+                          )}{" "}
+                          تخفیف
+                        </strong>
+                        {nextRule.label?.trim() ? ` (${nextRule.label.trim()})` : ""}
+                      </p>
+                      <div
+                        className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[var(--artman-ivory-elevated)]"
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={nextRule.minPoints}
+                        aria-valuenow={Math.min(currentPoints, nextRule.minPoints)}
+                        aria-label="پیشرفت تا جایزهٔ بعدی"
+                      >
+                        <motion.div
+                          initial={prefersReduced ? false : { width: "0%" }}
+                          animate={{ width: `${progressPercent}%` }}
+                          transition={{ duration: 0.7, ease: ARTMAN_EASE }}
+                          className="h-full rounded-full bg-[var(--artman-btn-bg)]"
+                        />
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {/* Active Reward Tier Pills */}
+                  {loyaltyPoints?.hasActiveRules &&
+                    loyaltyPoints.activeRules.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <span className="font-medium text-[var(--artman-ink-muted)]">
+                          پله‌های فعال:
+                        </span>
+                        {loyaltyPoints.activeRules.map((rule) => {
+                          const reached = currentPoints >= rule.minPoints;
+                          return (
+                            <span
+                              key={rule.id}
+                              className={`artman-tabular rounded-full border px-2.5 py-0.5 font-semibold ${
+                                reached
+                                  ? "border-[var(--artman-gold-border)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                                  : "border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] text-[var(--artman-ink-muted)]"
+                              }`}
+                            >
+                              {reached ? "✓ " : ""}
+                              {formatFa(rule.minPoints)} امتیاز:{" "}
+                              {formatRewardValue(
+                                rule.rewardType,
+                                rule.discountPercent,
+                                rule.discountAmount,
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                  {/* Usable Personal Reward Codes — Upgraded with RewardUnboxCard */}
+                  <div>
+                    <h4 className="mb-2.5 text-xs font-bold text-[var(--artman-ink)]">
+                      جوایز قابل استفاده ({formatFa(usableCoupons.length)})
+                    </h4>
+
+                    {usableCoupons.length === 0 ? (
+                      <p className="rounded-[16px] border border-dashed border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
+                        در حال حاضر کد جایزهٔ آمادهٔ استفاده‌ای ندارید. پس از تحویل
+                        سفارش‌ها و رسیدن به آستانهٔ امتیاز، کد تخفیف شخصی شما به‌صورت
+                        خودکار اینجا نمایش داده می‌شود.
+                      </p>
+                    ) : (
+                      <ul className="space-y-3">
+                        {usableCoupons.map((coupon) => {
+                          const rewardValue = formatRewardValue(
+                            coupon.rewardType,
+                            coupon.percent,
+                            coupon.discountAmount,
+                          );
+                          return (
+                            <li key={coupon.id} className="min-w-0">
+                              <RewardUnboxCard
+                                autoOpenOnMount
+                                badgeText="پاداش آماده"
+                                title={
+                                  coupon.label?.trim() || `${rewardValue} تخفیف ویژه`
+                                }
+                                subtitle="برای مشاهده و کپی کد ضربه بزنید"
+                              >
+                                {renderCouponInner(coupon, true)}
+                              </RewardUnboxCard>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+
+                  {/* Used / Historical Reward Codes */}
+                  {usedCoupons.length > 0 && (
+                    <div className="border-t border-[var(--artman-border)] pt-3.5">
+                      <h4 className="mb-2.5 text-xs font-bold text-[var(--artman-ink-muted)]">
+                        کدهای استفاده‌شده ({formatFa(usedCoupons.length)})
+                      </h4>
+                      <ul className="space-y-2">
+                        {usedCoupons.map((coupon) => (
+                          <li
+                            key={coupon.id}
+                            className="min-w-0 rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5"
+                          >
+                            {renderCouponInner(coupon, false)}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Points Ledger History */}
+                  <div className="border-t border-[var(--artman-border)] pt-3.5">
+                    <h4 className="mb-2.5 text-xs font-bold text-[var(--artman-ink)]">
+                      سابقهٔ دریافت امتیاز ({formatFa(pointLedger.length)})
+                    </h4>
+
+                    {pointLedger.length === 0 ? (
+                      <p className="rounded-[14px] border border-dashed border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-xs text-[var(--artman-ink-muted)]">
+                        هنوز تراکنش امتیازی ثبت نشده است.
+                      </p>
+                    ) : (
+                      <ul className="space-y-2 text-xs">
+                        {pointLedger.map((entry) => {
+                          const isPositive = entry.points >= 0;
+                          return (
+                            <li
+                              key={entry.id}
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3"
+                            >
+                              <div className="min-w-0 flex-1 break-words">
+                                <p className="font-semibold text-[var(--artman-ink)]">
+                                  {entry.reason}
+                                </p>
+                                <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--artman-ink-muted)]">
+                                  <span className="rounded-full border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] px-2.5 py-0.5 font-medium text-[var(--artman-ink)]">
+                                    {entry.type === "ORDER_DELIVERED"
+                                      ? "تحویل سفارش"
+                                      : "تنظیم دستی"}
+                                  </span>
+                                  <span className="artman-tabular">
+                                    {new Date(entry.createdAt).toLocaleString(
+                                      "fa-IR",
+                                    )}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="artman-tabular shrink-0 text-left">
+                                <div
+                                  className={`font-bold ${
+                                    isPositive
+                                      ? "text-[var(--artman-status-delivered-fg)]"
+                                      : "text-[var(--artman-status-danger-fg)]"
+                                  }`}
+                                >
+                                  {isPositive ? "+" : ""}
+                                  {formatFa(entry.points)} امتیاز
+                                </div>
+                                <div className="text-[11px] text-[var(--artman-ink-muted)]">
+                                  مانده: {formatFa(entry.balanceAfter)}
+                                </div>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* Preserved Historical Credit Ledger (only if account has prior entries) */}
+            {ledger.length > 0 && (
+              <div className="rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-5 shadow-[var(--artman-shadow-soft)] sm:rounded-[28px]">
+                <h3 className="mb-3 text-sm font-bold text-[var(--artman-ink)]">
+                  سابقهٔ گردش اعتبار قبلی
+                </h3>
+                <ul className="space-y-2 text-xs">
+                  {ledger.map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3"
+                    >
+                      <div className="min-w-0 flex-1 break-words text-[var(--artman-ink-muted)]">
+                        <p className="font-semibold text-[var(--artman-ink)]">
+                          {entry.reason}
+                        </p>
+                        <p className="artman-tabular mt-0.5 text-[11px]">
+                          {new Date(entry.createdAt).toLocaleString("fa-IR")}
+                        </p>
+                      </div>
+                      <div className="artman-tabular shrink-0 text-left">
+                        <div
+                          className={`font-bold ${
+                            entry.amount >= 0
+                              ? "text-[var(--artman-status-delivered-fg)]"
+                              : "text-[var(--artman-gold-ink)]"
+                          }`}
+                        >
+                          {entry.amount >= 0 ? "+" : ""}
+                          {entry.amount.toLocaleString("fa-IR")} ت
+                        </div>
+                        <div className="text-[11px] text-[var(--artman-ink-muted)]">
+                          مانده: {entry.balanceAfter.toLocaleString("fa-IR")} ت
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
 
-          {profileLoading ? (
-            <p className="rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3 text-xs text-[var(--artman-ink-muted)]">
-              در حال دریافت اطلاعات امتیاز و جوایز...
-            </p>
-          ) : profileError ? (
-            <div className="flex items-start gap-2 rounded-[12px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] p-3 text-xs text-[var(--artman-status-danger-fg)]">
-              <FiAlertCircle className="mt-0.5 shrink-0" size={16} />
-              <span>دریافت اطلاعات امتیاز و جوایز با خطا مواجه شد.</span>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {/* Quick Loyalty Summary (non-duplicate with membership card) */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-[14px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] p-3.5">
-                  <div className="text-xs font-medium text-[var(--artman-gold-ink)]">
-                    جوایز قابل استفاده
-                  </div>
-                  <div className="artman-tabular mt-1 text-xl font-bold text-[var(--artman-charcoal)] sm:text-2xl">
-                    {formatFa(usableCoupons.length)}{" "}
-                    <span className="text-sm font-semibold">کد</span>
-                  </div>
-                </div>
-
-                <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5">
-                  <div className="text-xs font-medium text-[var(--artman-ink-muted)]">
-                    سفارش‌های تحویل‌شده
-                  </div>
-                  <div className="artman-tabular mt-1 text-xl font-bold text-[var(--artman-charcoal)] sm:text-2xl">
-                    {formatFa(successfulOrders)}{" "}
-                    <span className="text-sm font-semibold">سفارش</span>
-                  </div>
-                </div>
-              </div>
-
-              <p className="rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3 py-2 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
-                توجه: ثبت سفارش به‌تنهایی امتیازی ایجاد نمی‌کند؛ امتیاز هر سفارش
-                پس از تغییر وضعیت به «تحویل‌شده» به حساب شما اضافه می‌شود.
-              </p>
-
-              {/* Progress to Next Reward Threshold (Detailed) */}
-              {loyaltyPoints && !loyaltyPoints.hasActiveRules ? (
-                <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
-                  {coupons.length === 0
-                    ? "در حال حاضر پلهٔ جایزهٔ امتیازی فعالی در دسترس نیست."
-                    : "در حال حاضر پلهٔ جایزهٔ جدیدی فعال نیست؛ کدهای قبلی شما در ادامه قابل مشاهده هستند."}
-                </div>
-              ) : loyaltyPoints?.reachedHighestTier ? (
-                <div className="rounded-[14px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] p-3.5">
-                  <p className="text-sm font-bold break-words text-[var(--artman-charcoal)]">
-                    تبریک! به بالاترین پلهٔ جوایز امتیازی رسیده‌اید.
-                  </p>
-                  {loyaltyPoints.activeRules.length > 0 && (
-                    <p className="artman-tabular mt-1 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
-                      بالاترین پله:{" "}
-                      {formatRewardValue(
-                        loyaltyPoints.activeRules[
-                          loyaltyPoints.activeRules.length - 1
-                        ].rewardType,
-                        loyaltyPoints.activeRules[
-                          loyaltyPoints.activeRules.length - 1
-                        ].discountPercent,
-                        loyaltyPoints.activeRules[
-                          loyaltyPoints.activeRules.length - 1
-                        ].discountAmount,
-                      )}{" "}
-                      تخفیف در{" "}
-                      {formatFa(
-                        loyaltyPoints.activeRules[
-                          loyaltyPoints.activeRules.length - 1
-                        ].minPoints,
-                      )}{" "}
-                      امتیاز
-                    </p>
-                  )}
-                </div>
-              ) : nextRule ? (
-                <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="min-w-0 text-sm font-bold break-words text-[var(--artman-charcoal)]">
-                      فاصله تا جایزهٔ بعدی: {formatFa(pointsRemaining)} امتیاز
-                    </p>
-                    <span className="artman-tabular shrink-0 text-xs font-semibold text-[var(--artman-ink-muted)]">
-                      {formatFa(currentPoints)} از {formatFa(nextRule.minPoints)}{" "}
-                      امتیاز
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[var(--artman-gold-ink)]">
-                    جایزهٔ بعدی:{" "}
-                    <strong>
-                      {formatRewardValue(
-                        nextRule.rewardType,
-                        nextRule.discountPercent,
-                        nextRule.discountAmount,
-                      )}{" "}
-                      تخفیف
-                    </strong>
-                    {nextRule.label?.trim() ? ` (${nextRule.label.trim()})` : ""}
-                  </p>
-                  <div
-                    className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[var(--artman-sand)]"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={nextRule.minPoints}
-                    aria-valuenow={Math.min(currentPoints, nextRule.minPoints)}
-                    aria-label="پیشرفت تا جایزهٔ بعدی"
+          {/* Secondary Column: Verification, Settlement Summary, Recovery & Quick Menu */}
+          <div className="min-w-0 space-y-5 lg:col-span-5">
+            {/* Section 2: Login Contact Verification (Phone / Email) */}
+            <section
+              aria-labelledby="login-contact-title"
+              className="min-w-0 space-y-3 rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-5 shadow-[var(--artman-shadow-soft)]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--artman-soft)] text-[var(--artman-ink)]"
                   >
-                    <motion.div
-                      initial={prefersReduced ? false : { width: "0%" }}
-                      animate={{ width: `${progressPercent}%` }}
-                      transition={{ duration: 0.7, ease: ARTMAN_EASE }}
-                      className="h-full rounded-full bg-[var(--artman-gold)]"
-                    />
+                    <FiShield size={18} />
+                  </span>
+                  <div className="min-w-0">
+                    <h3
+                      id="login-contact-title"
+                      className="text-sm font-bold text-[var(--artman-ink)]"
+                    >
+                      راه‌های تماس ورود (تأیید موبایل و ایمیل)
+                    </h3>
+                    <p className="text-[11px] text-[var(--artman-ink-muted)]">
+                      برای ورود امن و بازیابی حساب کاربری.
+                    </p>
                   </div>
                 </div>
-              ) : null}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLinkSuccess("");
+                    setLinkChannel(account?.phoneVerified ? "EMAIL" : "PHONE");
+                    setShowLinkForm((prev) => !prev);
+                  }}
+                  className="min-h-[40px] shrink-0 cursor-pointer rounded-full border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] px-3.5 py-1.5 text-xs font-bold text-[var(--artman-ink)] transition hover:border-[var(--artman-gold-border)] hover:bg-[var(--artman-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))]"
+                >
+                  {showLinkForm ? "بستن" : "اتصال / تأیید جدید"}
+                </button>
+              </div>
 
-              {/* Active Reward Tier Pills */}
-              {loyaltyPoints?.hasActiveRules &&
-                loyaltyPoints.activeRules.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="font-medium text-[var(--artman-ink-muted)]">
-                      پله‌های فعال:
-                    </span>
-                    {loyaltyPoints.activeRules.map((rule) => {
-                      const reached = currentPoints >= rule.minPoints;
-                      return (
-                        <span
-                          key={rule.id}
-                          className={`artman-tabular rounded-full border px-2.5 py-0.5 font-semibold ${
-                            reached
-                              ? "border-[var(--artman-gold-border)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
-                              : "border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-ink-muted)]"
-                          }`}
-                        >
-                          {reached ? "✓ " : ""}
-                          {formatFa(rule.minPoints)} امتیاز:{" "}
-                          {formatRewardValue(
-                            rule.rewardType,
-                            rule.discountPercent,
-                            rule.discountAmount,
-                          )}
-                        </span>
-                      );
-                    })}
+              {account?.isLegacyAccount &&
+                !account.phoneVerified &&
+                !account.emailVerified && (
+                  <div className="rounded-[14px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] p-3 text-xs leading-relaxed text-[var(--artman-ink)]">
+                    حساب شما یک حساب قدیمی است و هنوز شماره موبایل یا ایمیل
+                    تأیید‌شده‌ای به آن متصل نشده. لطفاً برای دسترسی دائمی یک شماره
+                    موبایل یا ایمیل به حساب خود متصل کنید.
                   </div>
                 )}
 
-              {/* Usable Personal Reward Codes — Upgraded with RewardUnboxCard */}
-              <div>
-                <h4 className="mb-2.5 text-xs font-bold text-[var(--artman-charcoal)]">
-                  جوایز قابل استفاده ({formatFa(usableCoupons.length)})
-                </h4>
-
-                {usableCoupons.length === 0 ? (
-                  <p className="rounded-[12px] border border-dashed border-[var(--artman-sand-strong)] p-3 text-xs leading-relaxed break-words text-[var(--artman-ink-muted)]">
-                    در حال حاضر کد جایزهٔ آمادهٔ استفاده‌ای ندارید. پس از تحویل
-                    سفارش‌ها و رسیدن به آستانهٔ امتیاز، کد تخفیف شخصی شما به‌صورت
-                    خودکار اینجا نمایش داده می‌شود.
-                  </p>
-                ) : (
-                  <ul className="space-y-3">
-                    {usableCoupons.map((coupon) => {
-                      const rewardValue = formatRewardValue(
-                        coupon.rewardType,
-                        coupon.percent,
-                        coupon.discountAmount,
-                      );
-                      return (
-                        <li key={coupon.id} className="min-w-0">
-                          <RewardUnboxCard
-                            autoOpenOnMount
-                            badgeText="پاداش آماده"
-                            title={
-                              coupon.label?.trim() || `${rewardValue} تخفیف ویژه`
-                            }
-                            subtitle="برای مشاهده و کپی کد ضربه بزنید"
-                          >
-                            {renderCouponInner(coupon, true)}
-                          </RewardUnboxCard>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-
-              {/* Used / Historical Reward Codes */}
-              {usedCoupons.length > 0 && (
-                <div className="border-t border-[var(--artman-border)] pt-3">
-                  <h4 className="mb-2.5 text-xs font-bold text-[var(--artman-ink-muted)]">
-                    کدهای استفاده‌شده ({formatFa(usedCoupons.length)})
-                  </h4>
-                  <ul className="space-y-2">
-                    {usedCoupons.map((coupon) => (
-                      <li
-                        key={coupon.id}
-                        className="min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)]/80 p-3.5"
-                      >
-                        {renderCouponInner(coupon, false)}
-                      </li>
-                    ))}
-                  </ul>
+              {linkSuccess && (
+                <div
+                  role="status"
+                  className="rounded-[14px] border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] p-3 text-xs font-medium text-[var(--artman-status-delivered-fg)]"
+                >
+                  {linkSuccess}
                 </div>
               )}
 
-              {/* Points Ledger History */}
-              <div className="border-t border-[var(--artman-border)] pt-3">
-                <h4 className="mb-2.5 text-xs font-bold text-[var(--artman-charcoal)]">
-                  سابقهٔ دریافت امتیاز ({formatFa(pointLedger.length)})
-                </h4>
-
-                {pointLedger.length === 0 ? (
-                  <p className="rounded-[12px] border border-dashed border-[var(--artman-sand-strong)] p-3 text-xs text-[var(--artman-ink-muted)]">
-                    هنوز تراکنش امتیازی ثبت نشده است.
-                  </p>
-                ) : (
-                  <ul className="space-y-2 text-xs">
-                    {pointLedger.map((entry) => {
-                      const isPositive = entry.points >= 0;
-                      return (
-                        <li
-                          key={entry.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3"
-                        >
-                          <div className="min-w-0 flex-1 break-words">
-                            <p className="font-semibold text-[var(--artman-charcoal)]">
-                              {entry.reason}
-                            </p>
-                            <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--artman-ink-muted)]">
-                              <span className="rounded-full border border-[var(--artman-border)] bg-[var(--artman-white)] px-2 py-0.5 font-medium text-[var(--artman-charcoal)]">
-                                {entry.type === "ORDER_DELIVERED"
-                                  ? "تحویل سفارش"
-                                  : "تنظیم دستی"}
-                              </span>
-                              <span className="artman-tabular">
-                                {new Date(entry.createdAt).toLocaleString(
-                                  "fa-IR",
-                                )}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="artman-tabular shrink-0 text-left">
-                            <div
-                              className={`font-bold ${
-                                isPositive
-                                  ? "text-[var(--artman-status-delivered-fg)]"
-                                  : "text-[var(--artman-status-danger-fg)]"
-                              }`}
-                            >
-                              {isPositive ? "+" : ""}
-                              {formatFa(entry.points)} امتیاز
-                            </div>
-                            <div className="text-[11px] text-[var(--artman-ink-muted)]">
-                              مانده: {formatFa(entry.balanceAfter)}
-                            </div>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Section 2: Login Contact Verification (Phone / Email) */}
-        <section
-          aria-labelledby="login-contact-title"
-          className="mt-4 min-w-0 space-y-3 rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-white)] p-5 shadow-[var(--artman-shadow-soft)]"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--artman-soft)] text-[var(--artman-charcoal)]"
-              >
-                <FiShield size={18} />
-              </span>
-              <div className="min-w-0">
-                <h3
-                  id="login-contact-title"
-                  className="text-sm font-bold text-[var(--artman-charcoal)]"
-                >
-                  راه‌های تماس ورود (تأیید موبایل و ایمیل)
-                </h3>
-                <p className="text-[11px] text-[var(--artman-ink-muted)]">
-                  برای ورود امن و بازیابی حساب کاربری.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setLinkSuccess("");
-                setLinkChannel(account?.phoneVerified ? "EMAIL" : "PHONE");
-                setShowLinkForm((prev) => !prev);
-              }}
-              className="min-h-[38px] shrink-0 cursor-pointer rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] px-3 py-1.5 text-xs font-bold text-[var(--artman-charcoal)] transition hover:bg-[var(--artman-sand)]"
-            >
-              {showLinkForm ? "بستن" : "اتصال / تأیید جدید"}
-            </button>
-          </div>
-
-          {account?.isLegacyAccount &&
-            !account.phoneVerified &&
-            !account.emailVerified && (
-              <div className="rounded-[12px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] p-3 text-xs leading-relaxed text-[var(--artman-charcoal)]">
-                حساب شما یک حساب قدیمی است و هنوز شماره موبایل یا ایمیل
-                تأیید‌شده‌ای به آن متصل نشده. لطفاً برای دسترسی دائمی یک شماره
-                موبایل یا ایمیل به حساب خود متصل کنید.
-              </div>
-            )}
-
-          {linkSuccess && (
-            <div
-              role="status"
-              className="rounded-[12px] border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] p-3 text-xs font-medium text-[var(--artman-status-delivered-fg)]"
-            >
-              {linkSuccess}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[var(--artman-ink-muted)]">
-                  شماره موبایل ورود
-                </span>
-                <span
-                  className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                    account?.phoneVerified
-                      ? "border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]"
-                      : "border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-ink-muted)]"
-                  }`}
-                >
-                  {account?.phoneVerified ? "تأییدشده" : account?.authPhone ? "تأییدنشده" : "ثبت‌نشده"}
-                </span>
-              </div>
-              <p
-                dir="ltr"
-                className="artman-ltr mt-1.5 truncate text-right font-mono text-xs font-bold text-[var(--artman-charcoal)]"
-              >
-                {account?.authPhone || "—"}
-              </p>
-            </div>
-
-            <div className="rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[var(--artman-ink-muted)]">
-                  ایمیل ورود
-                </span>
-                <span
-                  className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                    account?.emailVerified
-                      ? "border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]"
-                      : "border-[var(--artman-sand-strong)] bg-[var(--artman-white)] text-[var(--artman-ink-muted)]"
-                  }`}
-                >
-                  {account?.emailVerified ? "تأییدشده" : "ثبت‌نشده"}
-                </span>
-              </div>
-              <p
-                dir="ltr"
-                className="artman-ltr mt-1.5 truncate text-right font-mono text-xs font-bold text-[var(--artman-charcoal)]"
-              >
-                {account?.authEmail || "—"}
-              </p>
-            </div>
-          </div>
-
-          {showLinkForm && (
-            <div className="border-t border-[var(--artman-border)] pt-3">
-              <OtpAuthForm
-                purpose="LINK"
-                defaultChannel={linkChannel}
-                smsEnabled={authConfig.smsEnabled}
-                emailEnabled={authConfig.emailEnabled}
-                onSuccess={handleLinkSuccess}
-                onConflict={handleLinkConflict}
-              />
-            </div>
-          )}
-        </section>
-
-        {/* Section 3: Order Summary & Offline Settlement Note */}
-        <section
-          aria-labelledby="account-summary-title"
-          className="mt-4 min-w-0 rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-white)] p-5 shadow-[var(--artman-shadow-soft)]"
-        >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3
-              id="account-summary-title"
-              className="text-sm font-bold text-[var(--artman-charcoal)]"
-            >
-              خلاصهٔ خرید و وضعیت تسویه
-            </h3>
-            <span className="artman-tabular rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--artman-charcoal)]">
-              {formatFa(successfulOrders)} سفارش موفق
-            </span>
-          </div>
-          <p className="rounded-[12px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)]/70 p-3 text-xs leading-relaxed break-words text-[var(--artman-charcoal)]">
-            تسویه و هماهنگی چک خارج از سایت و پس از تأیید فروشگاه انجام می‌شود.
-          </p>
-        </section>
-
-        {/* Section 4: Recovery Requests */}
-        <section
-          aria-labelledby="recovery-section-title"
-          className="mt-4 min-w-0 space-y-3 rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-white)] p-5 shadow-[var(--artman-shadow-soft)]"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0">
-              <h3
-                id="recovery-section-title"
-                className="text-sm font-bold text-[var(--artman-charcoal)]"
-              >
-                درخواست‌های بازیابی و انتقال حساب
-              </h3>
-              <p className="text-[11px] text-[var(--artman-ink-muted)]">
-                در صورت تداخل شماره/ایمیل یا داشتن حساب قدیمی می‌توانید درخواست
-                بررسی دستی ثبت کنید.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowRecoveryForm((prev) => !prev)}
-              className="min-h-[38px] shrink-0 cursor-pointer rounded-[12px] border border-[var(--artman-sand-strong)] bg-[var(--artman-soft)] px-3 py-1.5 text-xs font-bold text-[var(--artman-charcoal)] transition hover:bg-[var(--artman-sand)]"
-            >
-              {showRecoveryForm ? "بستن فرم" : "ثبت درخواست جدید"}
-            </button>
-          </div>
-
-          {showRecoveryForm && (
-            <RecoveryRequestForm
-              key={recoverySeed.key}
-              defaultChannel={recoverySeed.channel}
-              defaultIdentifier={recoverySeed.identifier}
-              onSubmitted={() => {
-                void fetchRecoveryRequests();
-              }}
-            />
-          )}
-
-          {recoveryRequests.length > 0 ? (
-            <ul className="space-y-2 text-xs">
-              {recoveryRequests.map((req) => {
-                const statusMeta =
-                  RECOVERY_STATUS_META[req.status] ??
-                  RECOVERY_STATUS_META.PENDING;
-                return (
-                  <li
-                    key={req.id}
-                    className="space-y-1.5 rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        dir="ltr"
-                        className="artman-ltr font-mono font-bold text-[var(--artman-charcoal)]"
-                      >
-                        {req.identifier}
-                      </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${statusMeta.className}`}
-                      >
-                        {statusMeta.label}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--artman-ink-muted)]">
-                      <span>
-                        کانال: {req.channel === "PHONE" ? "موبایل" : "ایمیل"}
-                      </span>
-                      {req.conflictType && <span>نوع: {req.conflictType}</span>}
-                      <span className="artman-tabular">
-                        {new Date(req.createdAt).toLocaleDateString("fa-IR")}
-                      </span>
-                    </div>
-                    {req.resolutionNote && (
-                      <p className="rounded-[10px] border border-[var(--artman-border)] bg-[var(--artman-white)] px-2.5 py-1.5 text-[11px] text-[var(--artman-charcoal)]">
-                        پاسخ مدیریت: {req.resolutionNote}
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            !showRecoveryForm && (
-              <p className="rounded-[12px] border border-dashed border-[var(--artman-sand-strong)] p-3 text-xs text-[var(--artman-ink-muted)]">
-                هنوز درخواست بازیابی ثبت نشده است.
-              </p>
-            )
-          )}
-        </section>
-
-        {/* Menu Links */}
-        <div className="mt-5 space-y-2.5">
-          {menuItems
-            .filter((item) => !item.adminOnly || isAdmin)
-            .map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  if (item.action) item.action();
-                  else if (item.href) router.push(item.href);
-                }}
-                className="group flex min-h-[56px] w-full cursor-pointer items-center justify-between rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-white)] p-3.5 shadow-[var(--artman-shadow-soft)] transition hover:border-[var(--artman-sand-strong)]"
-              >
-                <div className="flex min-w-0 items-center gap-3.5">
-                  <div
-                    className={`${item.color} flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]`}
-                  >
-                    {item.icon}
-                  </div>
-                  <span className="min-w-0 truncate text-sm font-semibold text-[var(--artman-charcoal)]">
-                    {item.label}
-                  </span>
-                </div>
-                <span className="text-xl text-[var(--artman-ink-muted)] transition-transform group-hover:-translate-x-1">
-                  ‹
-                </span>
-              </button>
-            ))}
-        </div>
-
-        {/* Preserved Historical Credit Ledger (only if account has prior entries) */}
-        {ledger.length > 0 && (
-          <div className="mt-5 rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-white)] p-5 shadow-[var(--artman-shadow-soft)]">
-            <h3 className="mb-3 text-sm font-bold text-[var(--artman-charcoal)]">
-              سابقهٔ گردش اعتبار قبلی
-            </h3>
-            <ul className="space-y-2 text-xs">
-              {ledger.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-2.5"
-                >
-                  <div className="min-w-0 flex-1 break-words text-[var(--artman-ink-muted)]">
-                    <p className="font-semibold text-[var(--artman-charcoal)]">
-                      {entry.reason}
-                    </p>
-                    <p className="artman-tabular mt-0.5 text-[11px]">
-                      {new Date(entry.createdAt).toLocaleString("fa-IR")}
-                    </p>
-                  </div>
-                  <div className="artman-tabular shrink-0 text-left">
-                    <div
-                      className={`font-bold ${
-                        entry.amount >= 0
-                          ? "text-[var(--artman-status-delivered-fg)]"
-                          : "text-[var(--artman-gold-ink)]"
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                <div className="rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-[var(--artman-ink-muted)]">
+                      شماره موبایل ورود
+                    </span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                        account?.phoneVerified
+                          ? "border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]"
+                          : "border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] text-[var(--artman-ink-muted)]"
                       }`}
                     >
-                      {entry.amount >= 0 ? "+" : ""}
-                      {entry.amount.toLocaleString("fa-IR")} ت
-                    </div>
-                    <div className="text-[11px] text-[var(--artman-ink-muted)]">
-                      مانده: {entry.balanceAfter.toLocaleString("fa-IR")} ت
-                    </div>
+                      {account?.phoneVerified ? "تأییدشده" : account?.authPhone ? "تأییدنشده" : "ثبت‌نشده"}
+                    </span>
                   </div>
-                </li>
-              ))}
-            </ul>
+                  <p
+                    dir="ltr"
+                    className="artman-ltr mt-1.5 truncate text-right font-mono text-xs font-bold text-[var(--artman-ink)]"
+                  >
+                    {account?.authPhone || "—"}
+                  </p>
+                </div>
+
+                <div className="rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-[var(--artman-ink-muted)]">
+                      ایمیل ورود
+                    </span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                        account?.emailVerified
+                          ? "border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] text-[var(--artman-status-delivered-fg)]"
+                          : "border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] text-[var(--artman-ink-muted)]"
+                      }`}
+                    >
+                      {account?.emailVerified ? "تأییدشده" : "ثبت‌نشده"}
+                    </span>
+                  </div>
+                  <p
+                    dir="ltr"
+                    className="artman-ltr mt-1.5 truncate text-right font-mono text-xs font-bold text-[var(--artman-ink)]"
+                  >
+                    {account?.authEmail || "—"}
+                  </p>
+                </div>
+              </div>
+
+              {showLinkForm && (
+                <div className="rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5">
+                  <OtpAuthForm
+                    purpose="LINK"
+                    defaultChannel={linkChannel}
+                    smsEnabled={authConfig.smsEnabled}
+                    emailEnabled={authConfig.emailEnabled}
+                    onSuccess={handleLinkSuccess}
+                    onConflict={handleLinkConflict}
+                  />
+                </div>
+              )}
+            </section>
+
+            {/* Section 3: Order Summary & Offline Settlement Note */}
+            <section
+              aria-labelledby="account-summary-title"
+              className="min-w-0 rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-5 shadow-[var(--artman-shadow-soft)]"
+            >
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3
+                  id="account-summary-title"
+                  className="text-sm font-bold text-[var(--artman-ink)]"
+                >
+                  خلاصهٔ خرید و وضعیت تسویه
+                </h3>
+                <span className="artman-tabular rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3 py-0.5 text-[11px] font-bold text-[var(--artman-ink)]">
+                  {formatFa(successfulOrders)} سفارش موفق
+                </span>
+              </div>
+              <p className="rounded-[14px] border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] p-3 text-xs leading-relaxed break-words text-[var(--artman-ink)]">
+                تسویه و هماهنگی چک خارج از سایت و پس از تأیید فروشگاه انجام می‌شود.
+              </p>
+            </section>
+
+            {/* Section 4: Recovery Requests */}
+            <section
+              aria-labelledby="recovery-section-title"
+              className="min-w-0 space-y-3 rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-5 shadow-[var(--artman-shadow-soft)]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h3
+                    id="recovery-section-title"
+                    className="text-sm font-bold text-[var(--artman-ink)]"
+                  >
+                    درخواست‌های بازیابی و انتقال حساب
+                  </h3>
+                  <p className="text-[11px] text-[var(--artman-ink-muted)]">
+                    در صورت تداخل شماره/ایمیل یا داشتن حساب قدیمی می‌توانید درخواست
+                    بررسی دستی ثبت کنید.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowRecoveryForm((prev) => !prev)}
+                  className="min-h-[40px] shrink-0 cursor-pointer rounded-full border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] px-3.5 py-1.5 text-xs font-bold text-[var(--artman-ink)] transition hover:border-[var(--artman-gold-border)] hover:bg-[var(--artman-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))]"
+                >
+                  {showRecoveryForm ? "بستن فرم" : "ثبت درخواست جدید"}
+                </button>
+              </div>
+
+              {showRecoveryForm && (
+                <div className="rounded-[18px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5">
+                  <RecoveryRequestForm
+                    key={recoverySeed.key}
+                    defaultChannel={recoverySeed.channel}
+                    defaultIdentifier={recoverySeed.identifier}
+                    onSubmitted={() => {
+                      void fetchRecoveryRequests();
+                    }}
+                  />
+                </div>
+              )}
+
+              {recoveryRequests.length > 0 ? (
+                <ul className="space-y-2 text-xs">
+                  {recoveryRequests.map((req) => {
+                    const statusMeta =
+                      RECOVERY_STATUS_META[req.status] ??
+                      RECOVERY_STATUS_META.PENDING;
+                    return (
+                      <li
+                        key={req.id}
+                        className="space-y-1.5 rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            dir="ltr"
+                            className="artman-ltr font-mono font-bold text-[var(--artman-ink)]"
+                          >
+                            {req.identifier}
+                          </span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${statusMeta.className}`}
+                          >
+                            {statusMeta.label}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--artman-ink-muted)]">
+                          <span>
+                            کانال: {req.channel === "PHONE" ? "موبایل" : "ایمیل"}
+                          </span>
+                          {req.conflictType && <span>نوع: {req.conflictType}</span>}
+                          <span className="artman-tabular">
+                            {new Date(req.createdAt).toLocaleDateString("fa-IR")}
+                          </span>
+                        </div>
+                        {req.resolutionNote && (
+                          <p className="rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-ivory-elevated)] px-3 py-2 text-[11px] text-[var(--artman-ink)]">
+                            پاسخ مدیریت: {req.resolutionNote}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                !showRecoveryForm && (
+                  <p className="rounded-[14px] border border-dashed border-[var(--artman-border)] bg-[var(--artman-soft)] p-3.5 text-xs text-[var(--artman-ink-muted)]">
+                    هنوز درخواست بازیابی ثبت نشده است.
+                  </p>
+                )
+              )}
+            </section>
+
+            {/* Menu Links */}
+            <div className="space-y-2.5">
+              {menuItems
+                .filter((item) => !item.adminOnly || isAdmin)
+                .map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      if (item.action) item.action();
+                      else if (item.href) router.push(item.href);
+                    }}
+                    className="group flex min-h-[60px] w-full cursor-pointer items-center justify-between rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-3.5 shadow-[var(--artman-shadow-soft)] transition hover:border-[var(--artman-gold-border)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))]"
+                  >
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <div
+                        className={`${item.color} flex h-11 w-11 shrink-0 items-center justify-center rounded-full`}
+                      >
+                        {item.icon}
+                      </div>
+                      <span className="min-w-0 truncate text-sm font-semibold text-[var(--artman-ink)]">
+                        {item.label}
+                      </span>
+                    </div>
+                    <span className="text-xl text-[var(--artman-ink-muted)] transition-transform group-hover:-translate-x-1">
+                      ‹
+                    </span>
+                  </button>
+                ))}
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

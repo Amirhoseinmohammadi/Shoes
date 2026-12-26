@@ -9,55 +9,40 @@ import {
   useState,
 } from "react";
 import { useSearchParams } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
-import { loadGsapFlip, prefersReducedMotion } from "@/lib/gsap-motion";
 import {
+  AlertTriangle,
+  ArrowUpDown,
+  Check,
+  PackageOpen,
+  RotateCcw,
   Search,
   SlidersHorizontal,
   X,
-  RotateCcw,
-  AlertTriangle,
-  PackageOpen,
-  Check,
 } from "lucide-react";
-import SingleShoe from "./SingleShoe";
+import HomeProductCard from "@/components/Home/HomeProductCard";
+import { SlideSheetMotion } from "@/components/artman/ArtmanMotion";
 import { useApi } from "@/hooks/useApi";
 import {
-  SRS_CATEGORIES,
-  SRS_SUBCATEGORIES,
-  canPurchaseVariantCarton,
-} from "@/lib/pricing";
-import { validMix } from "@/lib/cartons";
-import {
-  ARTMAN_EASE,
-  SlideSheetMotion,
-} from "@/components/artman/ArtmanMotion";
-import {
-  ArtmanButton,
-  ArtmanCard,
-  ArtmanEmptyState,
-  ArtmanSelect,
-  formatFaNumber,
-} from "@/components/artman/ui";
+  getHomeVariantSnapshot,
+  isHomeProductOrderable,
+  normalizeProductListPayload,
+  toFaDigits,
+  type HomeProduct,
+} from "@/lib/home-catalog";
 
 interface ShoesProps {
-  telegramUser?: any;
-  initialProducts?: any[];
+  telegramUser?: unknown;
+  initialProducts?: HomeProduct[];
   headingAs?: "h1" | "h2";
 }
 
-const isProductOrderable = (shoe: any): boolean => {
-  const variants: any[] = Array.isArray(shoe?.variants) ? shoe.variants : [];
-  if (variants.length === 0) return false;
-  return variants.some((v) => {
-    const sizes: any[] = Array.isArray(v?.sizes) ? v.sizes : [];
-    const validSizes = sizes.filter((s) => validMix(s?.pairSizes));
-    if (validSizes.length === 0) return v?.availabilityStatus === "AVAILABLE";
-    return validSizes.some(
-      (s) => canPurchaseVariantCarton(v, Number(s?.stock) || 0, 1).allowed,
-    );
-  });
-};
+type SortOption = "newest" | "price-asc" | "price-desc";
+
+const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
+  { value: "newest", label: "جدیدترین" },
+  { value: "price-asc", label: "ارزان‌ترین" },
+  { value: "price-desc", label: "گران‌ترین" },
+];
 
 const BRAND_SLUG_ALIASES: Record<string, string> = {
   jordan: "جردن",
@@ -117,12 +102,11 @@ function BrandQuerySync({
 }
 
 const Shoes = ({
-  telegramUser,
   initialProducts,
   headingAs = "h1",
 }: ShoesProps) => {
   const hasInitial = Array.isArray(initialProducts) && initialProducts.length > 0;
-  const { data: shoes, error, isLoading } = useApi.useProducts(
+  const { data: shoes, error, isLoading, mutate } = useApi.useProducts(
     undefined,
     hasInitial
       ? {
@@ -132,64 +116,47 @@ const Shoes = ({
         }
       : undefined,
   );
+
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("همه");
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>("همه");
   const [selectedBrand, setSelectedBrand] = useState<string>("همه");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [filtersDrawerOpen, setFiltersDrawerOpen] = useState(false);
-  const [useIoReveal, setUseIoReveal] = useState(false);
-  const [hasUserFiltered, setHasUserFiltered] = useState(false);
-  const reducedMotion = useReducedMotion() ?? false;
-  const gridRef = useRef<HTMLDivElement>(null);
-  const flipStateRef = useRef<any>(null);
-  const flipLibRef = useRef<Awaited<ReturnType<typeof loadGsapFlip>> | null>(
-    null,
-  );
 
-  const captureFlipState = useCallback(() => {
-    setHasUserFiltered(true);
-    if (prefersReducedMotion() || !gridRef.current) return;
-    const cards = gridRef.current.querySelectorAll("[data-flip-id]");
-    if (cards.length === 0) return;
-    if (flipLibRef.current) {
-      flipStateRef.current = flipLibRef.current.Flip.getState(cards);
-    } else {
-      void loadGsapFlip().then((lib) => {
-        flipLibRef.current = lib;
-      });
-    }
-  }, []);
-
-  const productList: any[] = useMemo(() => {
-    const fetched = Array.isArray(shoes)
-      ? shoes
-      : Array.isArray((shoes as any)?.data)
-        ? (shoes as any).data
-        : Array.isArray((shoes as any)?.products)
-          ? (shoes as any).products
-          : [];
+  const productList: HomeProduct[] = useMemo(() => {
+    const fetched = normalizeProductListPayload(shoes);
     if (fetched.length > 0) return fetched;
     return hasInitial ? initialProducts! : [];
   }, [shoes, hasInitial, initialProducts]);
 
   const activeProducts = useMemo(
-    () => productList.filter((shoe) => shoe?.isActive !== false),
+    () => productList.filter((shoe) => shoe && shoe.isActive !== false),
     [productList],
   );
 
+  // Build category and subcategory tabs strictly from non-empty real active products
   const categoryTabs = useMemo(() => {
-    const extras = activeProducts
-      .map((s) => s?.category)
-      .filter((c): c is string => Boolean(c && !SRS_CATEGORIES.includes(c)));
-    return ["همه", ...SRS_CATEGORIES, ...Array.from(new Set(extras))];
+    const present = Array.from(
+      new Set(
+        activeProducts
+          .map((s) => s?.category?.trim())
+          .filter((c): c is string => Boolean(c)),
+      ),
+    );
+    return ["همه", ...present];
   }, [activeProducts]);
 
   const subCategoryTabs = useMemo(() => {
-    const extras = activeProducts
-      .map((s) => s?.subCategory)
-      .filter((c): c is string => Boolean(c && !SRS_SUBCATEGORIES.includes(c)));
-    return ["همه", ...SRS_SUBCATEGORIES, ...Array.from(new Set(extras))];
+    const present = Array.from(
+      new Set(
+        activeProducts
+          .map((s) => s?.subCategory?.trim())
+          .filter((c): c is string => Boolean(c)),
+      ),
+    );
+    return ["همه", ...present];
   }, [activeProducts]);
 
   const brandOptions = useMemo(() => {
@@ -214,19 +181,21 @@ const Shoes = ({
 
   const filteredShoes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return activeProducts.filter((shoe: any) => {
+    const matched = activeProducts.filter((shoe) => {
       const matchesName =
         !q ||
         shoe?.name?.toLowerCase().includes(q) ||
         shoe?.brand?.toLowerCase().includes(q);
       const matchesCategory =
-        selectedCategory === "همه" || shoe?.category === selectedCategory;
+        selectedCategory === "همه" ||
+        shoe?.category?.trim() === selectedCategory;
       const matchesSubCategory =
         selectedSubCategory === "همه" ||
-        shoe?.subCategory === selectedSubCategory;
+        shoe?.subCategory?.trim() === selectedSubCategory;
       const matchesBrand =
         selectedBrand === "همه" || shoe?.brand?.trim() === selectedBrand;
-      const matchesAvailability = !onlyAvailable || isProductOrderable(shoe);
+      const matchesAvailability =
+        !onlyAvailable || isHomeProductOrderable(shoe);
       return (
         matchesName &&
         matchesCategory &&
@@ -235,6 +204,14 @@ const Shoes = ({
         matchesAvailability
       );
     });
+
+    if (sortBy === "newest") return matched;
+
+    return [...matched].sort((a, b) => {
+      const priceA = getHomeVariantSnapshot(a).effectivePairPrice;
+      const priceB = getHomeVariantSnapshot(b).effectivePairPrice;
+      return sortBy === "price-asc" ? priceA - priceB : priceB - priceA;
+    });
   }, [
     activeProducts,
     searchQuery,
@@ -242,6 +219,7 @@ const Shoes = ({
     selectedSubCategory,
     selectedBrand,
     onlyAvailable,
+    sortBy,
   ]);
 
   const activeDrawerFilterCount =
@@ -257,81 +235,13 @@ const Shoes = ({
   const hasActiveFilters = activeFilterCount > 0;
 
   const clearFilters = () => {
-    captureFlipState();
     setSearchQuery("");
     setSelectedCategory("همه");
     setSelectedSubCategory("همه");
     setSelectedBrand("همه");
     setOnlyAvailable(false);
+    setSortBy("newest");
   };
-
-  const filterKey = `${selectedCategory}|${selectedSubCategory}|${selectedBrand}|${onlyAvailable ? 1 : 0}|${searchQuery.trim()}|${filteredShoes.length}`;
-
-  // Play smooth GSAP Flip transition when filtering products
-  useEffect(() => {
-    const state = flipStateRef.current;
-    const flipLib = flipLibRef.current;
-    if (!state || !flipLib || !gridRef.current) return;
-    flipStateRef.current = null;
-    if (prefersReducedMotion()) return;
-
-    flipLib.Flip.from(state, {
-      duration: 0.42,
-      ease: "power3.out",
-      scale: true,
-      stagger: 0.02,
-      onEnter: (els) =>
-        flipLib.gsap.fromTo(
-          els,
-          { opacity: 0, scale: 0.94, y: 12 },
-          {
-            opacity: 1,
-            scale: 1,
-            y: 0,
-            duration: 0.34,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-          },
-        ),
-    });
-  }, [filterKey]);
-
-  // Progressive card reveal: native CSS view() on modern browsers,
-  // lightweight IntersectionObserver fallback elsewhere. Never hides content on reduced motion.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const supportsNative =
-      typeof CSS !== "undefined" &&
-      CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
-
-    if (supportsNative) return;
-    setUseIoReveal(true);
-
-    const grid = gridRef.current;
-    if (!grid) return;
-
-    const cards = Array.from(
-      grid.querySelectorAll<HTMLElement>("[data-product-card]"),
-    );
-    if (cards.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-revealed");
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { rootMargin: "60px 0px", threshold: 0.02 },
-    );
-
-    cards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
-  }, [isLoading, error, filterKey]);
 
   const showLoading = isLoading && !hasInitial;
   const showError = Boolean(error) && !hasInitial;
@@ -341,20 +251,22 @@ const Shoes = ({
     return (
       <section
         dir="rtl"
-        className="min-h-screen bg-[var(--artman-bg)] px-3 py-6 sm:px-6 sm:py-8"
+        className="min-h-screen w-full bg-[var(--artman-bg)] py-6 sm:py-8"
       >
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-6 h-12 w-full animate-pulse rounded-[16px] bg-[var(--artman-soft)]" />
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-            {[...Array(8)].map((_, i) => (
+        <div className="artman-home-container">
+          <div className="mb-6 h-24 w-full animate-pulse rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)]" />
+          <div className="mb-5 h-12 w-full animate-pulse rounded-full bg-[var(--artman-soft)]" />
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 md:gap-5">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className="overflow-hidden rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-2 sm:p-2.5"
+                className="flex flex-col rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-2.5 sm:rounded-[28px] sm:p-4"
               >
-                <div className="aspect-[4/3] w-full animate-pulse rounded-[14px] bg-[var(--artman-media-bg)]" />
-                <div className="mt-3 h-3.5 w-3/4 animate-pulse rounded bg-[var(--artman-sand)]" />
-                <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-[var(--artman-soft)]" />
-                <div className="mt-4 h-11 w-full animate-pulse rounded-[14px] bg-[var(--artman-sand)]" />
+                <div className="aspect-[1/0.9] w-full animate-pulse rounded-[18px] bg-[var(--artman-soft)] sm:aspect-[1/0.86] sm:rounded-[22px]" />
+                <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-[var(--artman-sand)] sm:h-5" />
+                <div className="mt-2 h-3 w-4/5 animate-pulse rounded bg-[var(--artman-soft)]" />
+                <div className="mt-4 h-6 w-1/2 animate-pulse rounded bg-[var(--artman-sand)]" />
+                <div className="mt-3.5 h-11 w-full animate-pulse rounded-full bg-[var(--artman-soft)]" />
               </div>
             ))}
           </div>
@@ -367,26 +279,29 @@ const Shoes = ({
     return (
       <section
         dir="rtl"
-        className="flex min-h-[70vh] items-center justify-center bg-[var(--artman-bg)] px-4 py-10"
+        className="flex min-h-[70vh] w-full items-center justify-center bg-[var(--artman-bg)] py-10"
       >
-        <ArtmanCard className="w-full max-w-md text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]">
-            <AlertTriangle className="h-7 w-7" aria-hidden="true" />
+        <div className="artman-home-container flex justify-center">
+          <div className="flex w-full max-w-md flex-col items-center rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)] px-6 py-12 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]">
+              <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h2 className="mt-4 text-[18px] font-black text-[var(--artman-ink)]">
+              خطا در بارگذاری محصولات
+            </h2>
+            <p className="mt-1.5 text-[14px] leading-7 text-[var(--artman-ink-muted)]">
+              مشکلی در دریافت فهرست محصولات پیش آمد. لطفاً دوباره تلاش کنید.
+            </p>
+            <button
+              type="button"
+              onClick={() => void mutate()}
+              className="mt-5 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-charcoal)] px-6 text-[14px] font-bold text-[var(--artman-primary-ink)] transition-colors duration-200 hover:bg-[var(--artman-charcoal-soft)]"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>تلاش مجدد</span>
+            </button>
           </div>
-          <h2 className="mb-2 text-lg font-bold text-[var(--artman-ink)]">
-            خطا در بارگذاری محصولات
-          </h2>
-          <p className="mb-6 text-sm text-[var(--artman-ink-muted)]">
-            مشکلی در دریافت فهرست محصولات پیش آمد. لطفاً دوباره تلاش کنید.
-          </p>
-          <ArtmanButton
-            fullWidth
-            onClick={() => window.location.reload()}
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            تلاش مجدد
-          </ArtmanButton>
-        </ArtmanCard>
+        </div>
       </section>
     );
   }
@@ -394,7 +309,7 @@ const Shoes = ({
   return (
     <section
       dir="rtl"
-      className="min-h-screen overflow-x-clip bg-[var(--artman-bg)] px-3 py-6 sm:px-6 sm:py-8"
+      className="min-h-screen w-full bg-[var(--artman-bg)] py-5 sm:py-8"
     >
       <Suspense fallback={null}>
         <BrandQuerySync
@@ -403,29 +318,31 @@ const Shoes = ({
           onApply={handleApplyBrandQuery}
         />
       </Suspense>
-      <div className="mx-auto max-w-7xl">
-        {/* Heading Row */}
-        <header className="mb-5 flex flex-wrap items-end justify-between gap-2.5">
+
+      <div className="artman-home-container">
+        {/* Catalog Header Card */}
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] px-5 py-5 sm:mb-6 sm:rounded-[28px] sm:px-7 sm:py-6">
           <div className="min-w-0">
-            <HeadingTag className="text-xl font-extrabold text-[var(--artman-ink)] sm:text-2xl">
+            <HeadingTag className="text-[22px] leading-tight font-black text-[var(--artman-ink)] sm:text-[30px]">
               کاتالوگ عمدهٔ آرتمن شوز
             </HeadingTag>
-            <p className="mt-1 text-xs text-[var(--artman-ink-muted)] sm:text-sm">
-              انتخاب رنگ، سایزبندی متنوع و کارتن ۱۰ یا ۱۲ جفتی
+            <p className="mt-1.5 text-[13px] leading-6 text-[var(--artman-ink-muted)] sm:text-[15px]">
+              هر کارتن یک رنگ، با سایزبندی متنوع — ۱۰ یا ۱۲ جفتی
             </p>
           </div>
-          <p className="artman-tabular rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--artman-ink)]">
-            {formatFaNumber(filteredShoes.length)} مدل
-          </p>
+
+          <span className="inline-flex min-h-[36px] shrink-0 items-center rounded-full bg-[var(--artman-btn-bg)] px-4 text-[13px] font-extrabold text-[var(--artman-btn-fg)] tabular-nums">
+            {toFaDigits(filteredShoes.length)} مدل
+          </span>
         </header>
 
-        {/* Clean Studio Filter Bar */}
+        {/* Controls Panel */}
         <div className="mb-5 space-y-3 sm:mb-6">
-          {/* Search + Quick Available Toggle + Filter Drawer Trigger */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <div className="relative min-w-0 flex-1 sm:max-w-md">
+          {/* Search + Sort + Available + Filter Drawer */}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <div className="relative min-w-0 flex-1 basis-[200px]">
               <Search
-                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[var(--artman-ink-muted)]"
+                className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-[var(--artman-ink-muted)]"
                 aria-hidden="true"
               />
               <input
@@ -434,76 +351,92 @@ const Shoes = ({
                 placeholder="جستجوی مدل یا برند..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="min-h-[44px] w-full min-w-0 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] py-2.5 pr-10 pl-9 text-sm text-[var(--artman-ink)] transition-colors placeholder:text-[var(--artman-ink-muted)]/75 focus:border-[var(--artman-charcoal)] focus:bg-[var(--artman-card)] focus:outline-none"
+                className="min-h-[44px] w-full min-w-0 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] py-2.5 pr-11 pl-10 text-[14px] text-[var(--artman-ink)] transition-colors placeholder:text-[var(--artman-ink-muted)] focus:border-[var(--artman-focus-ring)] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   aria-label="پاک کردن جستجو"
                   onClick={() => setSearchQuery("")}
-                  className="absolute top-1/2 left-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[var(--artman-ink-muted)] hover:bg-[var(--artman-border)]/60"
+                  className="absolute top-1/2 left-1.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--artman-ink-muted)] transition-colors hover:bg-[var(--artman-soft)] hover:text-[var(--artman-ink)]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </div>
 
-            {/* Quick "فقط موجود" pill visible on sm+ inline */}
+            {/* Client-side Sort Select */}
+            <div className="relative min-w-0 shrink-0">
+              <ArrowUpDown
+                className="pointer-events-none absolute top-1/2 right-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--artman-ink-muted)]"
+                aria-hidden="true"
+              />
+              <select
+                aria-label="مرتب‌سازی محصولات"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                className="min-h-[44px] cursor-pointer appearance-none rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] py-2 pr-9 pl-7 text-[13px] font-bold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-soft)] focus:border-[var(--artman-focus-ring)] focus:outline-none"
+              >
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Quick "فقط موجود" Pill (sm+) */}
             <button
               type="button"
-              onClick={() => {
-                captureFlipState();
-                setOnlyAvailable((prev) => !prev);
-              }}
+              onClick={() => setOnlyAvailable((prev) => !prev)}
               aria-pressed={onlyAvailable}
-              className={`hidden min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-[14px] border px-3.5 py-2 text-xs font-semibold transition-colors sm:inline-flex sm:text-sm ${
+              className={`hidden min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[13px] font-bold transition-colors duration-200 sm:inline-flex ${
                 onlyAvailable
                   ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
-                  : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)]"
+                  : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:bg-[var(--artman-soft)]"
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`flex h-4 w-4 items-center justify-center rounded-full border ${
+                className={`flex h-4 w-4 items-center justify-center rounded-full ${
                   onlyAvailable
-                    ? "border-[var(--artman-gold)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
-                    : "border-[var(--artman-sand-strong)] bg-[var(--artman-soft)]"
+                    ? "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                    : "border border-[var(--artman-ink-muted)] opacity-60"
                 }`}
               >
                 {onlyAvailable && <Check className="h-3 w-3 stroke-[3]" />}
               </span>
-              فقط موجود
+              <span>فقط موجود</span>
             </button>
 
             {/* Filter Drawer Trigger */}
-            <ArtmanButton
-              variant={
-                filtersDrawerOpen || activeDrawerFilterCount > 0
-                  ? "dark"
-                  : "outline"
-              }
-              size="md"
+            <button
+              type="button"
               onClick={() => setFiltersDrawerOpen(true)}
               aria-expanded={filtersDrawerOpen}
               aria-haspopup="dialog"
-              className="shrink-0 gap-1.5 rounded-[14px] px-3 sm:ms-auto sm:px-4"
+              className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-4 text-[13px] font-bold transition-colors duration-200 ${
+                filtersDrawerOpen || activeDrawerFilterCount > 0
+                  ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                  : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:bg-[var(--artman-soft)]"
+              }`}
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              <span className="text-xs font-semibold sm:text-sm">فیلتر</span>
+              <span>فیلتر</span>
               {activeDrawerFilterCount > 0 && (
-                <span className="artman-tabular inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-1 text-[11px] font-bold text-[var(--artman-btn-fg)]">
-                  {formatFaNumber(activeDrawerFilterCount)}
+                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-1 text-[11px] font-black text-[var(--artman-btn-fg)] tabular-nums">
+                  {toFaDigits(activeDrawerFilterCount)}
                 </span>
               )}
-            </ArtmanButton>
+            </button>
           </div>
 
-          {/* Horizontal Scrollable RTL Category Tabs with Gold Active Underline */}
-          <div className="artman-scroll-x border-b border-[var(--artman-border)]">
+          {/* Horizontal Scrollable Category Pills (real non-empty categories only) */}
+          {categoryTabs.length > 1 && (
             <div
               role="tablist"
               aria-label="دسته‌بندی محصولات"
-              className="flex items-center gap-1 sm:gap-2"
+              className="artman-scroll-x flex items-center gap-2 pb-1"
             >
               {categoryTabs.map((cat) => {
                 const active = selectedCategory === cat;
@@ -513,69 +446,50 @@ const Shoes = ({
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => {
-                      captureFlipState();
-                      setSelectedCategory(cat);
-                    }}
-                    className={`relative min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap px-3 pb-2.5 pt-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border px-5 text-[13px] font-bold transition-colors duration-200 sm:text-[14px] ${
                       active
-                        ? "text-[var(--artman-ink)]"
-                        : "text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
+                        ? "border-[var(--artman-btn-bg)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                        : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:bg-[var(--artman-soft)]"
                     }`}
                   >
-                    <span>{cat}</span>
-                    {active && (
-                      <motion.span
-                        layoutId={
-                          reducedMotion ? undefined : "artman-cat-gold-line"
-                        }
-                        aria-hidden="true"
-                        transition={
-                          reducedMotion
-                            ? { duration: 0 }
-                            : { duration: 0.28, ease: ARTMAN_EASE }
-                        }
-                        className="absolute right-1.5 bottom-0 left-1.5 h-[3px] rounded-full bg-[var(--artman-gold)]"
-                      />
-                    )}
+                    {cat}
                   </button>
                 );
               })}
             </div>
-          </div>
+          )}
 
           {/* Mobile Quick "فقط موجود" + Active Filter Chips */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                captureFlipState();
-                setOnlyAvailable((prev) => !prev);
-              }}
+              onClick={() => setOnlyAvailable((prev) => !prev)}
               aria-pressed={onlyAvailable}
-              className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors sm:hidden ${
+              className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-[13px] font-bold transition-colors sm:hidden ${
                 onlyAvailable
                   ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
-                  : "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
+                  : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)]"
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`h-2 w-2 rounded-full ${
-                  onlyAvailable ? "bg-[var(--artman-gold)]" : "bg-[var(--artman-sand-strong)]"
+                className={`flex h-4 w-4 items-center justify-center rounded-full ${
+                  onlyAvailable
+                    ? "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                    : "border border-[var(--artman-ink-muted)] opacity-60"
                 }`}
-              />
-              فقط موجود
+              >
+                {onlyAvailable && <Check className="h-3 w-3 stroke-[3]" />}
+              </span>
+              <span>فقط موجود</span>
             </button>
 
             {selectedSubCategory !== "همه" && (
               <button
                 type="button"
-                onClick={() => {
-                  captureFlipState();
-                  setSelectedSubCategory("همه");
-                }}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-2.5 py-1 text-xs font-medium text-[var(--artman-gold-ink)]"
+                onClick={() => setSelectedSubCategory("همه")}
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 text-[12px] font-bold text-[var(--artman-ink)]"
               >
                 <span>زیرگروه: {selectedSubCategory}</span>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -585,11 +499,8 @@ const Shoes = ({
             {selectedBrand !== "همه" && (
               <button
                 type="button"
-                onClick={() => {
-                  captureFlipState();
-                  setSelectedBrand("همه");
-                }}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-2.5 py-1 text-xs font-medium text-[var(--artman-gold-ink)]"
+                onClick={() => setSelectedBrand("همه")}
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] px-3.5 text-[12px] font-bold text-[var(--artman-ink)]"
               >
                 <span>برند: {selectedBrand}</span>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -600,57 +511,52 @@ const Shoes = ({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-[var(--artman-gold-ink)] transition-colors hover:bg-[var(--artman-gold-soft)]"
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-3.5 text-[12px] font-bold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-soft)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                پاک کردن همه
+                <span>پاک کردن همه</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Full-Width Responsive Product Grid: 2-col mobile, 3-col tablet, 4-col wide desktop */}
+        {/* Product Grid: 2-col mobile (even at 360px), 3-col desktop — unified HomeProductCard */}
         <div className="min-w-0">
           {filteredShoes.length > 0 ? (
-            <div
-              ref={gridRef}
-              className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4"
-            >
-              {filteredShoes.map((shoe) => (
-                <div
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 md:gap-5">
+              {filteredShoes.map((shoe, index) => (
+                <HomeProductCard
                   key={shoe.id}
-                  data-product-card
-                  data-flip-id={`shoe-${shoe.id}`}
-                  className={`min-w-0 ${
-                    hasUserFiltered || reducedMotion
-                      ? ""
-                      : useIoReveal
-                        ? "artman-scroll-reveal-io"
-                        : "artman-scroll-reveal"
-                  }`}
-                >
-                  <SingleShoe shoe={shoe} telegramUser={telegramUser} />
-                </div>
+                  product={shoe}
+                  index={index}
+                  showColorSwatches
+                />
               ))}
             </div>
           ) : (
-            <ArtmanEmptyState
-              icon={<PackageOpen className="h-6 w-6" aria-hidden="true" />}
-              title="محصولی یافت نشد"
-              description={
-                hasActiveFilters
+            <div className="flex flex-col items-center justify-center rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)] px-6 py-12 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--artman-soft)] text-[var(--artman-ink-muted)]">
+                <PackageOpen className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-[18px] font-black text-[var(--artman-ink)]">
+                محصولی یافت نشد
+              </h3>
+              <p className="mt-1.5 max-w-md text-[14px] leading-7 text-[var(--artman-ink-muted)]">
+                {hasActiveFilters
                   ? "هیچ محصولی با فیلترهای انتخاب‌شده پیدا نشد. می‌توانید فیلترها را پاک کنید."
-                  : "هنوز هیچ محصولی در کاتالوگ ثبت نشده است."
-              }
-              action={
-                hasActiveFilters ? (
-                  <ArtmanButton onClick={clearFilters}>
-                    <X className="h-4 w-4" aria-hidden="true" />
-                    پاک کردن فیلترها
-                  </ArtmanButton>
-                ) : undefined
-              }
-            />
+                  : "در حال حاضر محصولی در کاتالوگ ثبت نشده است."}
+              </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-btn-bg)] px-6 text-[14px] font-extrabold text-[var(--artman-btn-fg)] transition-colors duration-200 hover:bg-[var(--artman-btn-hover)]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  <span>پاک کردن فیلترها</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -670,7 +576,7 @@ const Shoes = ({
                 className="h-4 w-4 text-[var(--artman-ink)]"
                 aria-hidden="true"
               />
-              <h2 className="text-base font-bold text-[var(--artman-ink)]">
+              <h2 className="text-[16px] font-black text-[var(--artman-ink)]">
                 فیلترهای پیشرفته
               </h2>
             </div>
@@ -678,120 +584,121 @@ const Shoes = ({
               type="button"
               onClick={() => setFiltersDrawerOpen(false)}
               aria-label="بستن فیلترها"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-charcoal)] hover:text-[var(--artman-primary-ink)]"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-charcoal)] hover:text-[var(--artman-primary-ink)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="space-y-2">
-            <span className="block text-sm font-semibold text-[var(--artman-ink)]">
-              گروه
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {categoryTabs.map((cat) => {
-                const active = selectedCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => {
-                      captureFlipState();
-                      setSelectedCategory(cat);
-                    }}
-                    aria-pressed={active}
-                    className={`min-h-[40px] cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                      active
-                        ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
-                        : "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
+          {categoryTabs.length > 1 && (
+            <div className="space-y-2">
+              <span className="block text-[14px] font-bold text-[var(--artman-ink)]">
+                گروه
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {categoryTabs.map((cat) => {
+                  const active = selectedCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      aria-pressed={active}
+                      className={`min-h-[44px] cursor-pointer rounded-full border px-4 py-1.5 text-[13px] font-bold transition-colors ${
+                        active
+                          ? "border-[var(--artman-btn-bg)] bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                          : "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <span className="block text-sm font-semibold text-[var(--artman-ink)]">
-              زیرگروه
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {subCategoryTabs.map((sub) => {
-                const active = selectedSubCategory === sub;
-                return (
-                  <button
-                    key={sub}
-                    type="button"
-                    onClick={() => {
-                      captureFlipState();
-                      setSelectedSubCategory(sub);
-                    }}
-                    aria-pressed={active}
-                    className={`min-h-[40px] cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                      active
-                        ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
-                        : "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
-                    }`}
-                  >
-                    {sub}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {brandOptions.length > 2 && (
-            <ArtmanSelect
-              id="drawer-brand-filter"
-              label="برند"
-              value={selectedBrand}
-              onChange={(e) => {
-                captureFlipState();
-                setSelectedBrand(e.target.value);
-              }}
-            >
-              {brandOptions.map((brand) => (
-                <option key={brand} value={brand}>
-                  {brand === "همه" ? "همه برندها" : brand}
-                </option>
-              ))}
-            </ArtmanSelect>
           )}
 
-          <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-3 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-4 py-2.5">
-            <span className="text-sm font-semibold text-[var(--artman-ink)]">
+          {subCategoryTabs.length > 1 && (
+            <div className="space-y-2">
+              <span className="block text-[14px] font-bold text-[var(--artman-ink)]">
+                زیرگروه
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {subCategoryTabs.map((sub) => {
+                  const active = selectedSubCategory === sub;
+                  return (
+                    <button
+                      key={sub}
+                      type="button"
+                      onClick={() => setSelectedSubCategory(sub)}
+                      aria-pressed={active}
+                      className={`min-h-[44px] cursor-pointer rounded-full border px-4 py-1.5 text-[13px] font-bold transition-colors ${
+                        active
+                          ? "border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
+                          : "border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)]"
+                      }`}
+                    >
+                      {sub}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {brandOptions.length > 2 && (
+            <div className="space-y-2">
+              <label
+                htmlFor="drawer-brand-filter"
+                className="block text-[14px] font-bold text-[var(--artman-ink)]"
+              >
+                برند
+              </label>
+              <select
+                id="drawer-brand-filter"
+                value={selectedBrand}
+                onChange={(e) => setSelectedBrand(e.target.value)}
+                className="min-h-[44px] w-full cursor-pointer rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-4 text-[14px] font-medium text-[var(--artman-ink)] focus:border-[var(--artman-focus-ring)] focus:outline-none"
+              >
+                {brandOptions.map((brand) => (
+                  <option key={brand} value={brand}>
+                    {brand === "همه" ? "همه برندها" : brand}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-3 rounded-[16px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-4 py-2.5">
+            <span className="text-[14px] font-bold text-[var(--artman-ink)]">
               فقط مدل‌های قابل سفارش (موجود)
             </span>
             <input
               type="checkbox"
               checked={onlyAvailable}
-              onChange={(e) => {
-                captureFlipState();
-                setOnlyAvailable(e.target.checked);
-              }}
+              onChange={(e) => setOnlyAvailable(e.target.checked)}
               className="h-5 w-5 rounded accent-[var(--artman-charcoal)]"
             />
           </label>
 
           <div className="flex items-center gap-2.5 border-t border-[var(--artman-border)] pt-4">
             {hasActiveFilters && (
-              <ArtmanButton
-                variant="outline"
+              <button
+                type="button"
                 onClick={clearFilters}
-                className="shrink-0 px-4"
+                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-5 text-[13px] font-bold text-[var(--artman-ink)] transition-colors hover:bg-[var(--artman-soft)]"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                پاک کردن
-              </ArtmanButton>
+                <span>پاک کردن</span>
+              </button>
             )}
-            <ArtmanButton
-              fullWidth
+            <button
+              type="button"
               onClick={() => setFiltersDrawerOpen(false)}
+              className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-full bg-[var(--artman-charcoal)] px-6 text-[14px] font-bold text-[var(--artman-primary-ink)] transition-colors hover:bg-[var(--artman-charcoal-soft)]"
             >
-              نمایش {formatFaNumber(filteredShoes.length)} مدل
-            </ArtmanButton>
+              نمایش {toFaDigits(filteredShoes.length)} مدل
+            </button>
           </div>
         </div>
       </SlideSheetMotion>

@@ -1,5 +1,6 @@
-/* Artman Shoes — Official Business-Card Design System
- * White (#FFFFFF), Charcoal (#110F13), Golden Yellow (#C9AF0F).
+/* Artman Shoes — Official Design System
+ * Warm Cream (#F7F6F2), Charcoal (#1E1C1F), Brand Yellow (#F5C518).
+ * Full Light & Dark semantic token parity with theme-system.ts.
  */
 
 @layer base {
@@ -8,67 +9,88 @@
   .artman-surface[data-admin-theme="light"] {
     color-scheme: light;
 
-    /* Official business-card palette (Artman Shoes) */
-    --brand-primary: #110f13;
-    --brand-secondary: #c9af0f;
-    --brand-bg: #ffffff;
-    --brand-text: #110f13;
-    --brand-card: #f6f6f5;
-    --brand-button: #c9af0f;
-    --brand-button-text: #110f13;
-    --brand-border: #e4e3de;
-    --brand-accent: #c9af0f;
-    --brand-line: #e4e3de;
+    /* Core brand palette (Artman Shoes) */
+    --brand-primary: #1e1c1f;
+    --brand-secondary: #f5c518;
+    --brand-bg: #f7f6f2;
+    --brand-text: #1e1c1f;
+    --brand-card: #ffffff;
+    --brand-button: #f5c518;
+    --brand-button-text: #1e1c1f;
+    --brand-border: #e4e2dc;
+    --brand-accent: #f5c518;
+    --brand-line: #e4e2dc;
 
-    --artman-bg: #ffffff;
-    --artman-surface: #ffffff;
-    --artman-card: #f6f6f5;
-    --artman-white: #f6f6f5;
-    --artman-soft: #f5f5f3;
-    --artman-border: #e4e3de;
-    --artman-charcoal: #110f13;
-    --artman-charcoal-soft: #242129;
+    --artman-bg: #f7f6f2;
+    --artman-surface: #f7f6f2;
+    --artman-card: #ffffff;
+    --artman-white: #ffffff;
+    --artman-soft: #f0eee8;
+    --artman-border: #e4e2dc;
+    --artman-charcoal: #1e1c1f;
+    --artman-charcoal-soft: #39373a;
     --artman-primary-ink: #ffffff;
-    --artman-gold: #c9af0f;
-    --artman-gold-median: #c9af0f;
-    --artman-gold-hover: #a68e0c;
-    --artman-gold-soft: #fbf7df;
-    --artman-gold-border: #e3d47e;
-    --artman-gold-ink: #725e00;
-    --artman-btn-bg: #c9af0f;
-    --artman-btn-fg: #110f13;
-    --artman-btn-hover: #a68e0c;
+    --artman-gold: #f5c518;
+    --artman-gold-median: #f5c518;
+    --artman-gold-hover: #e4b60f;
+    --artman-gold-soft: #fef7e1;
+    --artman-gold-border: #fae391;
+    --artman-gold-ink: #796210;
+    --artman-btn-bg: #f5c518;
+    --artman-btn-fg: #1e1c1f;
+    --artman-btn-hover: #e4b60f;
+
+    /* Action, focus, disabled & selected state tokens */
+    --artman-action-bg: #1e1c1f;
+    --artman-action-fg: #ffffff;
+    --artman-action-hover: #39373a;
+    --artman-focus-ring: #1e1c1f;
+    --artman-disabled-bg: #e4e2dc;
+    --artman-disabled-fg: #6f6c74;
+    --artman-selected-bg: #fef7e1;
+    --artman-selected-fg: #1e1c1f;
+    --artman-selected-border: #f5c518;
+
+    /* Decorative pastel category tokens */
+    --artman-pastel-peach: #f3ddd5;
+    --artman-pastel-lavender: #e8e2ec;
+    --artman-pastel-blue: #dce5ef;
+    --artman-pastel-sage: #dde6da;
+    --artman-pastel-gray: #e4e3e0;
+    --artman-pastel-cream: #efe4d6;
 
     /* Semantic aliases */
-    --artman-ivory: #ffffff;
-    --artman-ivory-elevated: #f6f6f5;
-    --artman-sand: #ecebe5;
-    --artman-sand-soft: #f5f5f3;
-    --artman-sand-strong: #d0cfc8;
-    --artman-ink: #110f13;
-    --artman-ink-muted: #4b494e;
-    --artman-forest: #110f13;
-    --artman-forest-hover: #242129;
-    --artman-forest-soft: #fbf7df;
-    --artman-forest-border: #e3d47e;
-    --artman-inverse-bg: #110f13;
+    --artman-ivory: #f7f6f2;
+    --artman-ivory-elevated: #ffffff;
+    --artman-sand: #e7e6e2;
+    --artman-sand-soft: #f0eee8;
+    --artman-sand-strong: #c8c6c2;
+    --artman-ink: #1e1c1f;
+    --artman-ink-muted: #4f5868;
+    --artman-forest: #1e1c1f;
+    --artman-forest-hover: #39373a;
+    --artman-forest-soft: #fef7e1;
+    --artman-forest-border: #fae391;
+    --artman-inverse-bg: #1e1c1f;
     --artman-inverse-fg: #ffffff;
-    --artman-header-bg: rgba(255, 255, 255, 0.94);
-    --artman-bottom-nav-bg: rgba(255, 255, 255, 0.95);
-    --artman-media-bg: #f5f5f3;
+    --artman-header-bg: rgba(247, 246, 242, 0.94);
+    --artman-bottom-nav-bg: rgba(247, 246, 242, 0.95);
+    --artman-media-bg: #f4f2ec;
+    --artman-hero-frame-bg: #1e1c1f;
+    --artman-hero-stage-bg: #ffffff;
 
     /* Status tokens (high contrast >= 4.5:1) */
-    --artman-status-pending-bg: #fbf7df;
-    --artman-status-pending-fg: #725e00;
-    --artman-status-pending-border: #e3d47e;
+    --artman-status-pending-bg: #fef7d6;
+    --artman-status-pending-fg: #6e5700;
+    --artman-status-pending-border: #e8d270;
 
     --artman-status-confirmed-bg: #edf2f7;
     --artman-status-confirmed-fg: #1e3a5f;
     --artman-status-confirmed-border: #cbd5e1;
 
-    --artman-status-processing-bg: #f1f0ec;
+    --artman-status-processing-bg: #f0eee8;
     --artman-status-processing-fg: #2b282e;
-    --artman-status-processing-border: #d0cfc8;
+    --artman-status-processing-border: #d5d2ca;
 
     --artman-status-shipped-bg: #e6f2ec;
     --artman-status-shipped-fg: #184735;
@@ -78,9 +100,17 @@
     --artman-status-delivered-fg: #1d4b23;
     --artman-status-delivered-border: #b7d4ba;
 
+    --artman-status-success-bg: #e7f3e8;
+    --artman-status-success-fg: #1d4b23;
+    --artman-status-success-border: #b7d4ba;
+
     --artman-status-danger-bg: #fbe9e7;
     --artman-status-danger-fg: #8b1e16;
     --artman-status-danger-border: #e6b8b3;
+
+    --artman-status-error-bg: #fbe9e7;
+    --artman-status-error-fg: #8b1e16;
+    --artman-status-error-border: #e6b8b3;
 
     --artman-status-warning-bg: #fef3c7;
     --artman-status-warning-fg: #78350f;
@@ -92,9 +122,9 @@
     --artman-radius-lg: 20px;
     --artman-radius-xl: 24px;
 
-    --artman-shadow-soft: 0 2px 12px rgba(17, 15, 19, 0.045);
-    --artman-shadow-card: 0 12px 30px rgba(17, 15, 19, 0.075);
-    --artman-shadow-elevated: 0 18px 44px rgba(17, 15, 19, 0.12);
+    --artman-shadow-soft: 0 2px 12px rgba(30, 28, 31, 0.045);
+    --artman-shadow-card: 0 12px 30px rgba(30, 28, 31, 0.075);
+    --artman-shadow-elevated: 0 18px 44px rgba(30, 28, 31, 0.12);
   }
 
   /* Unified Dark Theme (storefront + admin) */
@@ -103,55 +133,75 @@
   [data-admin-theme="dark"],
   .artman-surface[data-admin-theme="dark"] {
     color-scheme: dark;
-    --brand-primary: #f5f3ee;
-    --brand-secondary: #d4ba20;
-    --brand-bg: #110f13;
-    --brand-text: #f5f3ee;
-    --brand-card: #1b1920;
-    --brand-button: #d4ba20;
-    --brand-button-text: #110f13;
-    --brand-border: #2e2b36;
-    --brand-accent: #d4ba20;
-    --brand-line: #2e2b36;
+    --brand-primary: #f7f6f2;
+    --brand-secondary: #f5c518;
+    --brand-bg: #121114;
+    --brand-text: #f7f6f2;
+    --brand-card: #1e1c21;
+    --brand-button: #f5c518;
+    --brand-button-text: #1e1c1f;
+    --brand-border: #39363f;
+    --brand-accent: #f5c518;
+    --brand-line: #39363f;
 
-    --artman-bg: #110f13;
-    --artman-surface: #110f13;
-    --artman-card: #1b1920;
-    --artman-white: #1b1920;
-    --artman-soft: #1a181e;
-    --artman-border: #2e2b36;
-    --artman-ivory: #110f13;
-    --artman-ivory-elevated: #24212a;
-    --artman-sand: #25222a;
-    --artman-sand-soft: #1a181e;
-    --artman-sand-strong: #49464e;
-    --artman-ink: #f5f3ee;
-    --artman-ink-muted: #b1aea9;
-    --artman-charcoal: #f5f3ee;
-    --artman-charcoal-soft: #f7f5f1;
-    --artman-primary-ink: #110f13;
-    --artman-gold: #d4ba20;
-    --artman-gold-median: #d4ba20;
-    --artman-gold-hover: #dac33b;
-    --artman-gold-soft: rgba(212, 186, 32, 0.16);
-    --artman-gold-border: rgba(212, 186, 32, 0.42);
-    --artman-gold-ink: #e0cc58;
-    --artman-btn-bg: #d4ba20;
-    --artman-btn-fg: #110f13;
-    --artman-btn-hover: #dac33b;
-    --artman-forest: #f5f3ee;
-    --artman-forest-hover: #f7f5f1;
-    --artman-forest-soft: rgba(212, 186, 32, 0.16);
-    --artman-forest-border: rgba(212, 186, 32, 0.42);
-    --artman-inverse-bg: #0d0c10;
-    --artman-inverse-fg: #ffffff;
-    --artman-header-bg: rgba(17, 15, 19, 0.94);
-    --artman-bottom-nav-bg: rgba(17, 15, 19, 0.95);
-    --artman-media-bg: #29262d;
+    --artman-bg: #121114;
+    --artman-surface: #121114;
+    --artman-card: #1e1c21;
+    --artman-white: #1e1c21;
+    --artman-soft: #242228;
+    --artman-border: #39363f;
+    --artman-ivory: #121114;
+    --artman-ivory-elevated: #28262c;
+    --artman-sand: #272529;
+    --artman-sand-soft: #242228;
+    --artman-sand-strong: #545158;
+    --artman-ink: #f7f6f2;
+    --artman-ink-muted: #b9b7c1;
+    --artman-charcoal: #f7f6f2;
+    --artman-charcoal-soft: #f8f7f4;
+    --artman-primary-ink: #1e1c1f;
+    --artman-gold: #f5c518;
+    --artman-gold-median: #f5c518;
+    --artman-gold-hover: #ffd43b;
+    --artman-gold-soft: rgba(245, 197, 24, 0.16);
+    --artman-gold-border: rgba(245, 197, 24, 0.42);
+    --artman-gold-ink: #f8d452;
+    --artman-btn-bg: #f5c518;
+    --artman-btn-fg: #1e1c1f;
+    --artman-btn-hover: #ffd43b;
 
-    --artman-status-pending-bg: rgba(212, 186, 32, 0.18);
-    --artman-status-pending-fg: #f2dc68;
-    --artman-status-pending-border: rgba(212, 186, 32, 0.42);
+    --artman-action-bg: #f7f6f2;
+    --artman-action-fg: #1e1c1f;
+    --artman-action-hover: #f8f7f4;
+    --artman-focus-ring: #f5c518;
+    --artman-disabled-bg: #2d2b31;
+    --artman-disabled-fg: #878491;
+    --artman-selected-bg: rgba(245, 197, 24, 0.16);
+    --artman-selected-fg: #f7f6f2;
+    --artman-selected-border: #f5c518;
+
+    --artman-pastel-peach: #3b2d2a;
+    --artman-pastel-lavender: #322b3b;
+    --artman-pastel-blue: #26313e;
+    --artman-pastel-sage: #29342b;
+    --artman-pastel-gray: #2d2b31;
+    --artman-pastel-cream: #373028;
+
+    --artman-forest: #f7f6f2;
+    --artman-forest-hover: #f8f7f4;
+    --artman-forest-soft: rgba(245, 197, 24, 0.16);
+    --artman-forest-border: rgba(245, 197, 24, 0.42);
+    --artman-inverse-bg: #1e1c21;
+    --artman-inverse-fg: #f7f6f2;
+    --artman-header-bg: rgba(18, 17, 20, 0.94);
+    --artman-bottom-nav-bg: rgba(18, 17, 20, 0.95);
+    --artman-media-bg: #e2dfd8;
+    --artman-hero-frame-bg: #28262c;
+    --artman-hero-stage-bg: #e2dfd8;
+
+    --artman-status-pending-bg: rgba(245, 197, 24, 0.18);
+    --artman-status-pending-fg: #ffd859;
+    --artman-status-pending-border: rgba(245, 197, 24, 0.42);
     --artman-status-confirmed-bg: rgba(59, 130, 246, 0.18);
     --artman-status-confirmed-fg: #93c5fd;
     --artman-status-confirmed-border: rgba(59, 130, 246, 0.36);
@@ -164,71 +214,97 @@
     --artman-status-delivered-bg: rgba(34, 197, 94, 0.18);
     --artman-status-delivered-fg: #86efac;
     --artman-status-delivered-border: rgba(34, 197, 94, 0.36);
+    --artman-status-success-bg: rgba(34, 197, 94, 0.18);
+    --artman-status-success-fg: #86efac;
+    --artman-status-success-border: rgba(34, 197, 94, 0.36);
     --artman-status-danger-bg: rgba(239, 68, 68, 0.18);
     --artman-status-danger-fg: #fca5a5;
     --artman-status-danger-border: rgba(239, 68, 68, 0.38);
+    --artman-status-error-bg: rgba(239, 68, 68, 0.18);
+    --artman-status-error-fg: #fca5a5;
+    --artman-status-error-border: rgba(239, 68, 68, 0.38);
     --artman-status-warning-bg: rgba(245, 158, 11, 0.18);
     --artman-status-warning-fg: #fcd34d;
     --artman-status-warning-border: rgba(245, 158, 11, 0.38);
 
-    --artman-shadow-soft: 0 2px 14px rgba(0, 0, 0, 0.32);
-    --artman-shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
-    --artman-shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.56);
+    --artman-shadow-soft: 0 2px 14px rgba(0, 0, 0, 0.34);
+    --artman-shadow-card: 0 12px 32px rgba(0, 0, 0, 0.46);
+    --artman-shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.58);
   }
 
   /* OS dark-mode fallback before JS hydration when user has not explicitly picked light */
   @media (prefers-color-scheme: dark) {
     html:not([data-theme="light"]) {
       color-scheme: dark;
-      --brand-primary: #f5f3ee;
-      --brand-secondary: #d4ba20;
-      --brand-bg: #110f13;
-      --brand-text: #f5f3ee;
-      --brand-card: #1b1920;
-      --brand-button: #d4ba20;
-      --brand-button-text: #110f13;
-      --brand-border: #2e2b36;
-      --brand-accent: #d4ba20;
-      --brand-line: #2e2b36;
+      --brand-primary: #f7f6f2;
+      --brand-secondary: #f5c518;
+      --brand-bg: #121114;
+      --brand-text: #f7f6f2;
+      --brand-card: #1e1c21;
+      --brand-button: #f5c518;
+      --brand-button-text: #1e1c1f;
+      --brand-border: #39363f;
+      --brand-accent: #f5c518;
+      --brand-line: #39363f;
 
-      --artman-bg: #110f13;
-      --artman-surface: #110f13;
-      --artman-card: #1b1920;
-      --artman-white: #1b1920;
-      --artman-soft: #1a181e;
-      --artman-border: #2e2b36;
-      --artman-ivory: #110f13;
-      --artman-ivory-elevated: #24212a;
-      --artman-sand: #25222a;
-      --artman-sand-soft: #1a181e;
-      --artman-sand-strong: #49464e;
-      --artman-ink: #f5f3ee;
-      --artman-ink-muted: #b1aea9;
-      --artman-charcoal: #f5f3ee;
-      --artman-charcoal-soft: #f7f5f1;
-      --artman-primary-ink: #110f13;
-      --artman-gold: #d4ba20;
-      --artman-gold-median: #d4ba20;
-      --artman-gold-hover: #dac33b;
-      --artman-gold-soft: rgba(212, 186, 32, 0.16);
-      --artman-gold-border: rgba(212, 186, 32, 0.42);
-      --artman-gold-ink: #e0cc58;
-      --artman-btn-bg: #d4ba20;
-      --artman-btn-fg: #110f13;
-      --artman-btn-hover: #dac33b;
-      --artman-forest: #f5f3ee;
-      --artman-forest-hover: #f7f5f1;
-      --artman-forest-soft: rgba(212, 186, 32, 0.16);
-      --artman-forest-border: rgba(212, 186, 32, 0.42);
-      --artman-inverse-bg: #0d0c10;
-      --artman-inverse-fg: #ffffff;
-      --artman-header-bg: rgba(17, 15, 19, 0.94);
-      --artman-bottom-nav-bg: rgba(17, 15, 19, 0.95);
-      --artman-media-bg: #29262d;
+      --artman-bg: #121114;
+      --artman-surface: #121114;
+      --artman-card: #1e1c21;
+      --artman-white: #1e1c21;
+      --artman-soft: #242228;
+      --artman-border: #39363f;
+      --artman-ivory: #121114;
+      --artman-ivory-elevated: #28262c;
+      --artman-sand: #272529;
+      --artman-sand-soft: #242228;
+      --artman-sand-strong: #545158;
+      --artman-ink: #f7f6f2;
+      --artman-ink-muted: #b9b7c1;
+      --artman-charcoal: #f7f6f2;
+      --artman-charcoal-soft: #f8f7f4;
+      --artman-primary-ink: #1e1c1f;
+      --artman-gold: #f5c518;
+      --artman-gold-median: #f5c518;
+      --artman-gold-hover: #ffd43b;
+      --artman-gold-soft: rgba(245, 197, 24, 0.16);
+      --artman-gold-border: rgba(245, 197, 24, 0.42);
+      --artman-gold-ink: #f8d452;
+      --artman-btn-bg: #f5c518;
+      --artman-btn-fg: #1e1c1f;
+      --artman-btn-hover: #ffd43b;
 
-      --artman-status-pending-bg: rgba(212, 186, 32, 0.18);
-      --artman-status-pending-fg: #f2dc68;
-      --artman-status-pending-border: rgba(212, 186, 32, 0.42);
+      --artman-action-bg: #f7f6f2;
+      --artman-action-fg: #1e1c1f;
+      --artman-action-hover: #f8f7f4;
+      --artman-focus-ring: #f5c518;
+      --artman-disabled-bg: #2d2b31;
+      --artman-disabled-fg: #878491;
+      --artman-selected-bg: rgba(245, 197, 24, 0.16);
+      --artman-selected-fg: #f7f6f2;
+      --artman-selected-border: #f5c518;
+
+      --artman-pastel-peach: #3b2d2a;
+      --artman-pastel-lavender: #322b3b;
+      --artman-pastel-blue: #26313e;
+      --artman-pastel-sage: #29342b;
+      --artman-pastel-gray: #2d2b31;
+      --artman-pastel-cream: #373028;
+
+      --artman-forest: #f7f6f2;
+      --artman-forest-hover: #f8f7f4;
+      --artman-forest-soft: rgba(245, 197, 24, 0.16);
+      --artman-forest-border: rgba(245, 197, 24, 0.42);
+      --artman-inverse-bg: #1e1c21;
+      --artman-inverse-fg: #f7f6f2;
+      --artman-header-bg: rgba(18, 17, 20, 0.94);
+      --artman-bottom-nav-bg: rgba(18, 17, 20, 0.95);
+      --artman-media-bg: #e2dfd8;
+      --artman-hero-frame-bg: #28262c;
+      --artman-hero-stage-bg: #e2dfd8;
+
+      --artman-status-pending-bg: rgba(245, 197, 24, 0.18);
+      --artman-status-pending-fg: #ffd859;
+      --artman-status-pending-border: rgba(245, 197, 24, 0.42);
       --artman-status-confirmed-bg: rgba(59, 130, 246, 0.18);
       --artman-status-confirmed-fg: #93c5fd;
       --artman-status-confirmed-border: rgba(59, 130, 246, 0.36);
@@ -241,16 +317,22 @@
       --artman-status-delivered-bg: rgba(34, 197, 94, 0.18);
       --artman-status-delivered-fg: #86efac;
       --artman-status-delivered-border: rgba(34, 197, 94, 0.36);
+      --artman-status-success-bg: rgba(34, 197, 94, 0.18);
+      --artman-status-success-fg: #86efac;
+      --artman-status-success-border: rgba(34, 197, 94, 0.36);
       --artman-status-danger-bg: rgba(239, 68, 68, 0.18);
       --artman-status-danger-fg: #fca5a5;
       --artman-status-danger-border: rgba(239, 68, 68, 0.38);
+      --artman-status-error-bg: rgba(239, 68, 68, 0.18);
+      --artman-status-error-fg: #fca5a5;
+      --artman-status-error-border: rgba(239, 68, 68, 0.38);
       --artman-status-warning-bg: rgba(245, 158, 11, 0.18);
       --artman-status-warning-fg: #fcd34d;
       --artman-status-warning-border: rgba(245, 158, 11, 0.38);
 
-      --artman-shadow-soft: 0 2px 14px rgba(0, 0, 0, 0.32);
-      --artman-shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
-      --artman-shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.56);
+      --artman-shadow-soft: 0 2px 14px rgba(0, 0, 0, 0.34);
+      --artman-shadow-card: 0 12px 32px rgba(0, 0, 0, 0.46);
+      --artman-shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.58);
     }
   }
 }
@@ -261,7 +343,7 @@ html.dark select.artman-select,
   background-color: var(--artman-ivory-elevated);
   border-color: var(--artman-sand-strong);
   color: var(--artman-ink);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F5F3EE' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F7F6F2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
@@ -269,17 +351,52 @@ html.dark select.artman-select,
     background-color: var(--artman-ivory-elevated);
     border-color: var(--artman-sand-strong);
     color: var(--artman-ink);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F5F3EE' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F7F6F2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 }
 
 .artman-surface {
   background-color: var(--artman-bg);
   color: var(--artman-ink);
-  font-family: "Shabnam", "Vazirmatn", system-ui, -apple-system, sans-serif;
+  font-family: "Vazirmatn", "Shabnam", system-ui, -apple-system, sans-serif;
   overflow-x: clip;
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
+}
+
+.artman-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .artman-container {
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .artman-container {
+    padding-inline: 32px;
+  }
+}
+
+/* Soft cutout blending ONLY in light mode; natural un-inverted framing in dark mode */
+.artman-photo-blend {
+  mix-blend-mode: multiply;
+}
+
+html.dark .artman-photo-blend,
+[data-theme="dark"] .artman-photo-blend {
+  mix-blend-mode: normal;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .artman-photo-blend {
+    mix-blend-mode: normal;
+  }
 }
 
 .artman-surface *,
@@ -299,7 +416,7 @@ html.dark select.artman-select,
 }
 
 .artman-surface :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--artman-charcoal);
+  outline: 2px solid var(--artman-focus-ring);
   outline-offset: 2px;
 }
 
@@ -327,20 +444,20 @@ html.dark select.artman-select,
 }
 
 .artman-btn-primary:disabled {
-  background-color: var(--artman-sand-strong);
-  color: var(--artman-ink-muted);
+  background-color: var(--artman-disabled-bg);
+  color: var(--artman-disabled-fg);
   cursor: not-allowed;
 }
 
 .artman-btn-dark {
-  background-color: var(--artman-charcoal);
-  color: var(--artman-primary-ink);
+  background-color: var(--artman-action-bg);
+  color: var(--artman-action-fg);
   font-weight: 600;
   border: 1px solid transparent;
 }
 
 .artman-btn-dark:hover:not(:disabled) {
-  background-color: var(--artman-charcoal-soft);
+  background-color: var(--artman-action-hover);
 }
 
 .artman-btn-dark:active:not(:disabled) {
@@ -348,8 +465,8 @@ html.dark select.artman-select,
 }
 
 .artman-btn-dark:disabled {
-  background-color: var(--artman-sand-strong);
-  color: var(--artman-ink-muted);
+  background-color: var(--artman-disabled-bg);
+  color: var(--artman-disabled-fg);
   cursor: not-allowed;
 }
 
@@ -473,7 +590,7 @@ html.dark select.artman-select,
   border: 1px solid var(--artman-sand-strong);
   border-radius: 14px;
   background-color: var(--artman-white);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23110F13' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231E1C1F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: left 14px center;
   background-size: 16px 16px;
@@ -491,8 +608,8 @@ html.dark select.artman-select,
 
 .artman-surface select.artman-select:focus-visible {
   outline: none;
-  border-color: var(--artman-charcoal);
-  box-shadow: 0 0 0 3px rgba(201, 175, 15, 0.28);
+  border-color: var(--artman-focus-ring);
+  box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.32);
 }
 
 .artman-surface select.artman-select.is-invalid {
@@ -661,7 +778,7 @@ html.dark select.artman-select,
 
   .artman-card-lift:hover {
     transform: translateY(-4px);
-    box-shadow: 0 14px 32px rgba(17, 15, 19, 0.11);
+    box-shadow: var(--artman-shadow-card);
     border-color: var(--artman-gold-border);
   }
 }
@@ -682,7 +799,7 @@ html.dark select.artman-select,
   background: radial-gradient(
     420px circle at var(--glare-x, 50%) var(--glare-y, 50%),
     rgba(255, 255, 255, 0.34) 0%,
-    rgba(201, 175, 15, 0.2) 32%,
+    rgba(245, 197, 24, 0.2) 32%,
     transparent 68%
   );
   transition: opacity 0.28s ease;
@@ -877,66 +994,8 @@ html.dark select.artman-select,
 }
 
 /* =====================================================================
- * Modern Editorial Motion Enhancements (MWG Patterns:
- * parallax-scroll-effects, interactive-content-reveal,
- * anchor-positioning-tab-underline)
+ * Modern Editorial Motion Enhancements
  * ===================================================================== */
-
-@property --spot-inner {
-  syntax: "<length-percentage>";
-  inherits: true;
-  initial-value: 0px;
-}
-
-@property --spot-outer {
-  syntax: "<length-percentage>";
-  inherits: true;
-  initial-value: 0px;
-}
-
-.artman-spot-container {
-  --spot-x: 50%;
-  --spot-y: 50%;
-  --spot-inner: 0px;
-  --spot-outer: 0px;
-}
-
-.artman-spot-layer {
-  background: radial-gradient(
-    circle at var(--spot-x) var(--spot-y),
-    rgba(201, 175, 15, 0.24) 0%,
-    rgba(201, 175, 15, 0.08) 45%,
-    transparent 72%
-  );
-  -webkit-mask-image: radial-gradient(
-    circle at var(--spot-x) var(--spot-y),
-    black var(--spot-inner, 0%),
-    transparent var(--spot-outer, 0%)
-  );
-  mask-image: radial-gradient(
-    circle at var(--spot-x) var(--spot-y),
-    black var(--spot-inner, 0%),
-    transparent var(--spot-outer, 0%)
-  );
-  mask-repeat: no-repeat;
-  transition:
-    --spot-inner 0.25s ease-out,
-    --spot-outer 0.25s ease-out;
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .artman-spot-container:hover {
-    --spot-inner: 110px;
-    --spot-outer: 260px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .artman-spot-layer {
-    transition: none !important;
-    display: none;
-  }
-}
 
 .artman-marquee-fade {
   -webkit-mask-image: linear-gradient(
@@ -1053,39 +1112,6 @@ html.dark select.artman-select,
       animation: artman-watermark-drift auto linear both;
       animation-timeline: scroll(root block);
       animation-range: 0px 640px;
-    }
-  }
-
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes artman-story-parallax {
-      from {
-        opacity: 0.45;
-        transform: translate3d(0, var(--story-offset, 20px), 0);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
-    }
-
-    .artman-story-grid {
-      view-timeline: --artman-story;
-    }
-
-    .artman-story-card:nth-of-type(1) {
-      --story-offset: 16px;
-    }
-    .artman-story-card:nth-of-type(2) {
-      --story-offset: 28px;
-    }
-    .artman-story-card:nth-of-type(3) {
-      --story-offset: 40px;
-    }
-
-    .artman-story-card {
-      animation: artman-story-parallax auto linear both;
-      animation-timeline: --artman-story;
-      animation-range: entry 0% entry 55%;
     }
   }
 }

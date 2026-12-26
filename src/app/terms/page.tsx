@@ -43,78 +43,81 @@ const SECTIONS = [
 
 export default function TermsPage() {
   return (
-    <main
+    <div
       dir="rtl"
       className="min-h-screen overflow-x-clip bg-[var(--artman-bg)] text-[var(--artman-ink)]"
     >
-      <div
-        aria-hidden="true"
-        className="h-[3px] w-full"
-        style={{
-          backgroundImage:
-            "linear-gradient(120deg, var(--artman-inverse-bg) 0%, var(--artman-inverse-bg) 58%, var(--artman-gold) 58%, var(--artman-gold) 84%, var(--artman-gold-border) 84%, var(--artman-inverse-bg) 86%, var(--artman-inverse-bg) 100%)",
-        }}
-      />
-
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-        <nav aria-label="مسیر صفحه" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[var(--artman-ink-muted)]">
-          <Link href="/" className="font-medium hover:text-[var(--artman-ink)]">
-            صفحهٔ اصلی
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="font-semibold text-[var(--artman-ink)]">قوانین و شرایط فروش عمده</span>
-        </nav>
-
-        <header className="rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-6 sm:p-8">
-          <span className="inline-flex items-center rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-3 py-1 text-xs font-bold text-[var(--artman-gold-ink)]">
-            ضوابط خرید عمده و کارتنی
-          </span>
-          <h1 className="mt-4 text-2xl font-extrabold leading-snug text-[var(--artman-ink)] sm:text-3xl">
-            قوانین و شرایط فروش عمده
-          </h1>
-          <p className="mt-3 text-sm leading-8 text-[var(--artman-ink-muted)] sm:text-base">
-            این صفحه قواعد اصلی انتخاب کارتن، موجودی رنگ‌ها، شرایط فروش نقدی و
-            چکی و نحوهٔ تخصیص امتیاز در آرتمن شوز را به‌صورت شفاف توضیح می‌دهد.
-          </p>
-        </header>
-
-        <div className="mt-8 space-y-4">
-          {SECTIONS.map((section) => (
-            <section
-              key={section.title}
-              className="rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-5 sm:p-6"
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        <div className="mx-auto max-w-4xl">
+          <nav
+            aria-label="مسیر صفحه"
+            className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[var(--artman-ink-muted)]"
+          >
+            <Link
+              href="/"
+              className="rounded-full px-1.5 py-1 font-medium transition-colors hover:text-[var(--artman-ink)]"
             >
-              <h2 className="text-base font-bold text-[var(--artman-ink)] sm:text-lg">
-                {section.title}
-              </h2>
-              <p className="mt-2 text-sm leading-8 text-[var(--artman-ink-muted)]">
-                {section.body}
-              </p>
-            </section>
-          ))}
-        </div>
+              صفحهٔ اصلی
+            </Link>
+            <span aria-hidden="true" className="text-[var(--artman-ink-muted)]">
+              /
+            </span>
+            <span className="font-semibold text-[var(--artman-ink)]">
+              قوانین و شرایط فروش عمده
+            </span>
+          </nav>
 
-        <section className="mt-8 flex flex-wrap gap-3 text-xs font-semibold text-[var(--artman-ink)]">
-          <Link
-            href="/shipping"
-            className="inline-flex min-h-[42px] items-center rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-card)] px-4 transition-colors hover:bg-[var(--artman-soft)]"
-          >
-            ارسال و پیگیری مرسوله
-          </Link>
-          <Link
-            href="/faq"
-            className="inline-flex min-h-[42px] items-center rounded-[12px] border border-[var(--artman-border)] bg-[var(--artman-card)] px-4 transition-colors hover:bg-[var(--artman-soft)]"
-          >
-            سوالات متداول
-          </Link>
-          <Link
-            href="/products"
-            className="inline-flex min-h-[42px] items-center rounded-[12px] bg-[var(--artman-btn-bg)] px-4 font-bold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
-          >
-            بازگشت به کاتالوگ عمده
-          </Link>
-        </section>
+          <header className="rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-6 sm:p-8 lg:p-10">
+            <span className="inline-flex items-center rounded-full bg-[var(--artman-btn-bg)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--artman-btn-fg)]">
+              ضوابط خرید عمده و کارتنی
+            </span>
+            <h1 className="mt-4 text-2xl font-extrabold leading-snug tracking-tight text-[var(--artman-ink)] sm:text-3xl lg:text-4xl">
+              قوانین و شرایط فروش عمده
+            </h1>
+            <p className="mt-4 text-sm leading-8 text-[var(--artman-ink-muted)] sm:text-base">
+              این صفحه قواعد اصلی انتخاب کارتن، موجودی رنگ‌ها، شرایط فروش نقدی و
+              چکی و نحوهٔ تخصیص امتیاز در آرتمن شوز را به‌صورت شفاف توضیح می‌دهد.
+            </p>
+          </header>
+
+          <div className="mt-8 space-y-4">
+            {SECTIONS.map((section) => (
+              <section
+                key={section.title}
+                className="rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-5 sm:p-6"
+              >
+                <h2 className="text-base font-bold text-[var(--artman-ink)] sm:text-lg">
+                  {section.title}
+                </h2>
+                <p className="mt-2.5 text-sm leading-8 text-[var(--artman-ink-muted)]">
+                  {section.body}
+                </p>
+              </section>
+            ))}
+          </div>
+
+          <section className="mt-8 flex flex-wrap gap-3 text-xs font-semibold text-[var(--artman-ink)]">
+            <Link
+              href="/shipping"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-5 transition-colors hover:bg-[var(--artman-soft)]"
+            >
+              ارسال و پیگیری مرسوله
+            </Link>
+            <Link
+              href="/faq"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-5 transition-colors hover:bg-[var(--artman-soft)]"
+            >
+              سوالات متداول
+            </Link>
+            <Link
+              href="/products"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--artman-btn-bg)] px-5 font-extrabold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
+            >
+              بازگشت به کاتالوگ عمده
+            </Link>
+          </section>
+        </div>
       </div>
-    </main>
+    </div>
   );
 }

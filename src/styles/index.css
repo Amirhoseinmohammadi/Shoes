@@ -91,7 +91,7 @@
   }
 
   body {
-    font-family: "Shabnam", sans-serif;
+    font-family: "Vazirmatn", "Shabnam", system-ui, -apple-system, sans-serif;
     padding: env(safe-area-inset-top) env(safe-area-inset-right)
       env(safe-area-inset-bottom) env(safe-area-inset-left);
     background-color: var(--artman-bg);

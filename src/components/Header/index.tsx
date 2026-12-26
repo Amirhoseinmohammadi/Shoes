@@ -16,22 +16,14 @@ export default function BottomNavigation() {
 
   const navItems = useMemo(
     () => [
-      { id: "home", href: "/", icon: Home, label: "خانه", badge: 0, center: false },
-      {
-        id: "shop",
-        href: "/products",
-        icon: Store,
-        label: "مدل‌ها",
-        badge: 0,
-        center: false,
-      },
+      { id: "home", href: "/", icon: Home, label: "خانه", badge: 0 },
+      { id: "shop", href: "/products", icon: Store, label: "مدل‌ها", badge: 0 },
       {
         id: "cart",
         href: "/cart",
         icon: ShoppingBag,
         label: "سبد",
         badge: totalItems,
-        center: true,
       },
       {
         id: "orders",
@@ -39,24 +31,19 @@ export default function BottomNavigation() {
         icon: Package,
         label: "سفارش‌ها",
         badge: 0,
-        center: false,
       },
-      { id: "profile", href: "/profile", icon: User, label: "حساب", badge: 0, center: false },
+      { id: "profile", href: "/profile", icon: User, label: "حساب", badge: 0 },
     ],
     [totalItems],
   );
 
   return (
     <nav
-      className="artman-bottom-nav fixed right-0 bottom-0 left-0 z-40 border-t border-[var(--artman-border)] shadow-[0_-10px_28px_rgba(17,15,19,0.12)] backdrop-blur-lg md:hidden"
-      style={{
-        paddingBottom: "env(safe-area-inset-bottom)",
-        backgroundColor: "var(--artman-bottom-nav-bg)",
-      }}
+      className="artman-floating-nav fixed right-4 bottom-[calc(12px+env(safe-area-inset-bottom))] left-4 z-40 mx-auto max-w-[460px] rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)]/95 p-1.5 backdrop-blur-md md:hidden"
       role="navigation"
       aria-label="ناوبری موبایل"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-5 items-end gap-1 px-2 pt-1.5 pb-1.5">
+      <div className="grid grid-cols-5 items-center gap-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -64,82 +51,44 @@ export default function BottomNavigation() {
               ? pathname === "/"
               : pathname.startsWith(item.href);
 
-          if (item.center) {
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                prefetch={false}
-                aria-label={`سبد خرید${item.badge > 0 ? ` (${toFaDigits(item.badge)} کارتن)` : ""}`}
-                aria-current={isActive ? "page" : undefined}
-                className="group relative -mt-4 flex min-h-[58px] flex-col items-center justify-center gap-0.5 transition-transform duration-200 active:scale-[0.95] motion-reduce:transition-none"
-              >
-                <span
-                  className={`relative flex h-12 w-12 items-center justify-center rounded-[18px] border-2 border-[var(--artman-bg)] shadow-[var(--artman-shadow-card)] transition-colors duration-200 ${
-                    isActive
-                      ? "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
-                      : "bg-[var(--artman-charcoal)] text-[var(--artman-gold)]"
-                  }`}
-                  style={
-                    isActive
-                      ? undefined
-                      : { color: "var(--artman-gold)" }
-                  }
-                >
-                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  {item.badge > 0 && (
-                    <span
-                      className="artman-tabular artman-badge-pop absolute -top-1.5 -left-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-[var(--artman-bg)] bg-[var(--artman-btn-bg)] px-1 text-[10px] leading-none font-bold text-[var(--artman-btn-fg)]"
-                    >
-                      {item.badge > 9 ? "۹+" : toFaDigits(item.badge)}
-                    </span>
-                  )}
-                </span>
-                <span
-                  className={`text-[10px] font-semibold ${
-                    isActive
-                      ? "text-[var(--artman-ink)]"
-                      : "text-[var(--artman-ink-muted)]"
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </Link>
-            );
-          }
-
           return (
             <Link
               key={item.id}
               href={item.href}
               prefetch={false}
               aria-current={isActive ? "page" : undefined}
-              className={`relative flex min-h-[50px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-[16px] px-1 py-1 text-[11px] transition-all duration-200 active:scale-[0.96] motion-reduce:transition-none ${
+              aria-label={
+                item.badge > 0
+                  ? `${item.label} (${toFaDigits(item.badge)} کارتن)`
+                  : item.label
+              }
+              className={`relative flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 py-1.5 transition-colors duration-200 motion-reduce:transition-none ${
                 isActive
-                  ? "font-bold text-[var(--artman-ink)]"
-                  : "font-medium text-[var(--artman-ink-muted)] hover:text-[var(--artman-ink)]"
+                  ? "artman-floating-nav-item-active font-extrabold"
+                  : "artman-floating-nav-item-idle font-medium"
               }`}
             >
-              <span
-                className={`relative flex h-7 w-9 items-center justify-center rounded-full transition-colors duration-200 ${
-                  isActive
-                    ? "bg-[var(--artman-gold-soft)] text-[var(--artman-gold-ink)]"
-                    : ""
-                }`}
-              >
+              <span className="relative inline-flex shrink-0 items-center justify-center">
                 <Icon
-                  className="h-[19px] w-[19px] shrink-0"
-                  style={{ color: isActive ? "var(--artman-gold-ink)" : undefined }}
+                  className="h-[18px] w-[18px] shrink-0"
+                  strokeWidth={isActive ? 2.25 : 1.9}
                   aria-hidden="true"
                 />
+                {item.badge > 0 && (
+                  <span
+                    className={`absolute -top-2 -left-2.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-black tabular-nums ${
+                      isActive
+                        ? "bg-[var(--artman-inverse-bg)] text-[var(--artman-inverse-fg)]"
+                        : "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                    }`}
+                  >
+                    {item.badge > 9 ? "۹+" : toFaDigits(item.badge)}
+                  </span>
+                )}
               </span>
-              <span className="max-w-full truncate">{item.label}</span>
-              {isActive && (
-                <span
-                  className="h-1 w-4 rounded-full bg-[var(--artman-gold)]"
-                  aria-hidden="true"
-                />
-              )}
+              <span className="max-w-full truncate text-[10.5px] leading-tight">
+                {item.label}
+              </span>
             </Link>
           );
         })}

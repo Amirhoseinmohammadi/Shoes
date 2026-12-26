@@ -3,27 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Home,
-  LayoutDashboard,
-  LogIn,
-  Package,
-  ShoppingBag,
-  Store,
-  User,
-} from "lucide-react";
+import { LayoutDashboard, LogIn, ShoppingBag, User } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
-import { ArtmanScrollProgress } from "@/components/artman/ArtmanMotion";
 import { ThemeToggleButton } from "@/components/Theme/ThemeToggleButton";
-
-const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
-const toFaDigits = (n: number) =>
-  String(n).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+import { toFaDigits } from "@/lib/home-catalog";
 
 export default function ArtmanTopBar() {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const { totalItems } = useCart();
   const { user, isAdmin, isAuthenticated } = useAuth();
   const [scrolled, setScrolled] = useState(false);
@@ -46,26 +34,28 @@ export default function ArtmanTopBar() {
     prevTotalItemsRef.current = totalItems;
   }, [totalItems]);
 
+  const isHome = pathname === "/";
+
   const navLinks = [
-    { href: "/", label: "خانه", icon: Home, match: (p: string) => p === "/" },
     {
-      href: "/products",
-      label: "فروشگاه",
-      icon: Store,
-      match: (p: string) => p.startsWith("/products"),
+      href: isHome ? "#catalog" : "/products",
+      label: "کاتالوگ",
+      active: pathname.startsWith("/products"),
     },
     {
-      href: "/cart",
-      label: "سبد خرید",
-      icon: ShoppingBag,
-      badge: totalItems,
-      match: (p: string) => p.startsWith("/cart"),
+      href: isHome ? "#purchase-steps" : "/#purchase-steps",
+      label: "روند خرید",
+      active: false,
     },
     {
       href: "/orders",
       label: "سفارش‌ها",
-      icon: Package,
-      match: (p: string) => p.startsWith("/orders"),
+      active: pathname.startsWith("/orders"),
+    },
+    {
+      href: "#contact-footer",
+      label: "تماس",
+      active: false,
     },
   ];
 
@@ -75,158 +65,134 @@ export default function ArtmanTopBar() {
     user?.authEmail ||
     "حساب کاربری";
 
+  const cartAriaLabel =
+    totalItems > 0
+      ? `سبد خرید، ${toFaDigits(totalItems)} کارتن`
+      : "سبد خرید";
+
   return (
     <header
-      className={`relative z-30 border-b backdrop-blur-md transition-[shadow,background-color,border-color] duration-300 sm:sticky sm:top-0 sm:z-30 ${
-        scrolled ? "shadow-[var(--artman-shadow-soft)]" : "shadow-none"
+      className={`sticky top-0 z-30 w-full border-b bg-[var(--artman-bg)]/95 backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-200 ${
+        scrolled
+          ? "border-[var(--artman-border)] shadow-[var(--artman-shadow-soft)]"
+          : "border-transparent"
       }`}
-      style={{
-        backgroundColor: "var(--artman-header-bg)",
-        borderBottomColor: "var(--artman-border)",
-      }}
     >
-      <div className="artman-gold-bar artman-gold-sheen" aria-hidden="true" />
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-2.5 py-2 sm:gap-3 sm:px-6 sm:py-2.5">
+      <div className="mx-auto flex min-h-[60px] w-full max-w-[1200px] items-center justify-between gap-2 px-4 py-2 sm:min-h-[68px] sm:gap-4 sm:px-6 lg:px-8">
+        {/* Right (RTL start): Official Artman Shoes Logo */}
         <Link
           href="/"
-          className="flex min-h-[44px] min-w-0 shrink items-center gap-2 rounded-[12px] text-[var(--artman-charcoal)]"
-          style={{ color: "var(--artman-charcoal)" }}
+          className="inline-flex min-h-[44px] shrink-0 items-center rounded-2xl transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-gold)]"
         >
-          <span className="hidden sm:flex sm:items-center">
-            <ArtmanLogo
-              variant="full"
-              decorative
-              className="h-10 w-auto shrink-0"
-            />
-            <span className="sr-only">آرتمن شوز — صفحه اصلی</span>
-          </span>
-          <span className="flex min-w-0 items-center gap-1.5 sm:hidden">
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border p-0.5"
-              style={{
-                backgroundColor: "var(--artman-soft)",
-                borderColor: "var(--artman-border)",
-              }}
-            >
-              <ArtmanLogo variant="mark" decorative className="h-7 w-7" />
-            </span>
-            <span className="flex min-w-0 flex-col leading-tight">
-              <span
-                className="truncate text-[13px] font-bold tracking-tight text-[var(--artman-charcoal)]"
-                style={{ color: "var(--artman-charcoal)" }}
-              >
-                آرتمن شوز
-              </span>
-              <span
-                className="truncate text-[10px] text-[var(--artman-ink-muted)]"
-                style={{ color: "var(--artman-ink-muted)" }}
-              >
-                پخش عمده کارتنی
-              </span>
-            </span>
-          </span>
+          <ArtmanLogo
+            variant="full"
+            decorative
+            className="h-8 w-auto min-[400px]:h-9 sm:h-11"
+          />
+          <span className="sr-only">آرتمن شوز — صفحه اصلی</span>
         </Link>
 
+        {/* Center (Desktop md+): Clean minimal navigation links */}
         <nav
           aria-label="ناوبری اصلی"
-          className="hidden items-center gap-1.5 md:flex"
+          className="hidden items-center gap-1 md:flex lg:gap-2"
         >
-          {navLinks.map(({ href, label, icon: Icon, badge, match }) => {
-            const active = match(pathname);
+          {navLinks.map(({ href, label, active }) => {
+            const isHash = href.startsWith("#");
+            const linkClass = active
+              ? "relative inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full bg-[var(--artman-soft)] px-3 text-[14px] font-bold text-[var(--artman-ink)] transition-colors duration-200 after:absolute after:right-3 after:bottom-1.5 after:left-3 after:h-[2.5px] after:rounded-full after:bg-[var(--artman-btn-bg)] lg:px-4 lg:text-[15px]"
+              : "relative inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-3 text-[14px] font-medium text-[var(--artman-ink-muted)] transition-colors duration-200 hover:bg-[var(--artman-soft)]/70 hover:text-[var(--artman-ink)] lg:px-4 lg:text-[15px]";
+
+            if (isHash) {
+              return (
+                <a key={href} href={href} className={linkClass}>
+                  {label}
+                </a>
+              );
+            }
+
             return (
               <Link
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={
-                  active
-                    ? "artman-nav-active relative inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[14px] px-3.5 py-2 text-sm font-semibold transition-colors"
-                    : "artman-nav-idle relative inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[14px] px-3.5 py-2 text-sm font-medium transition-colors"
-                }
+                className={linkClass}
               >
-                <span className="relative inline-flex shrink-0">
-                  <Icon
-                    className="h-4 w-4 shrink-0"
-                    style={{
-                      color: active ? "var(--artman-gold)" : undefined,
-                    }}
-                    aria-hidden="true"
-                  />
-                  {typeof badge === "number" && badge > 0 && (
-                    <span
-                      key={badgePopKey}
-                      className={`artman-badge-gold artman-tabular absolute -top-2 -left-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border px-1 text-[10px] leading-none font-bold shadow-xs ${
-                        badgePopKey > 0 ? "artman-badge-pop" : ""
-                      }`}
-                      style={{
-                        backgroundColor: "var(--artman-btn-bg)",
-                        color: "var(--artman-btn-fg)",
-                        borderColor: "var(--artman-btn-hover)",
-                      }}
-                    >
-                      {toFaDigits(badge)}
-                    </span>
-                  )}
-                </span>
-                <span>{label}</span>
+                {label}
               </Link>
             );
           })}
         </nav>
 
+        {/* Left (RTL end): Theme toggle, Admin (if admin), Account, Cart pill */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggleButton variant="compact" />
 
           {isAdmin && (
             <Link
               href="/admin"
+              aria-label="پنل مدیریت"
+              aria-current={pathname.startsWith("/admin") ? "page" : undefined}
               className={
                 pathname.startsWith("/admin")
-                  ? "artman-nav-admin-active inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-[14px] px-2 py-2 text-xs font-semibold transition-colors sm:gap-1.5 sm:px-3 sm:text-sm"
-                  : "artman-nav-admin inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-[14px] px-2 py-2 text-xs font-semibold transition-colors sm:gap-1.5 sm:px-3 sm:text-sm"
+                  ? "hidden min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-transparent bg-[var(--artman-btn-bg)] px-2.5 text-[13px] font-bold text-[var(--artman-btn-fg)] transition-colors duration-200 hover:bg-[var(--artman-btn-hover)] sm:inline-flex lg:px-3.5"
+                  : "hidden min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-2.5 text-[13px] font-semibold text-[var(--artman-ink)] transition-colors duration-200 hover:border-[var(--artman-gold)] sm:inline-flex lg:px-3.5"
               }
             >
               <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">پنل مدیریت</span>
-              <span className="hidden xs:inline sm:hidden">مدیریت</span>
+              <span className="hidden lg:inline">مدیریت</span>
             </Link>
           )}
 
           {isAuthenticated ? (
             <Link
               href="/profile"
+              aria-label={`حساب کاربری ${userDisplay}`}
+              aria-current={pathname.startsWith("/profile") ? "page" : undefined}
               className={
                 pathname.startsWith("/profile")
-                  ? "inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[14px] border px-2.5 py-2 text-xs font-semibold sm:px-3 sm:text-sm"
-                  : "artman-btn-outline inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[14px] px-2.5 py-2 text-xs font-medium transition-colors sm:px-3 sm:text-sm"
-              }
-              style={
-                pathname.startsWith("/profile")
-                  ? {
-                      backgroundColor: "var(--artman-soft)",
-                      color: "var(--artman-charcoal)",
-                      borderColor: "var(--artman-charcoal)",
-                    }
-                  : undefined
+                  ? "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--artman-charcoal)] bg-[var(--artman-soft)] px-2.5 text-[13px] font-semibold text-[var(--artman-ink)] transition-colors duration-200 sm:px-3.5"
+                  : "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-2.5 text-[13px] font-medium text-[var(--artman-ink)] transition-colors duration-200 hover:border-[var(--artman-gold)] sm:px-3.5"
               }
             >
               <User className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="max-w-[54px] truncate xs:max-w-[78px] sm:max-w-[110px]">
+              <span className="hidden max-w-[96px] truncate sm:inline md:hidden lg:inline">
                 {userDisplay}
               </span>
             </Link>
           ) : (
             <Link
               href={`/login?next=${encodeURIComponent(pathname === "/login" ? "/" : pathname)}`}
-              className="artman-btn-primary inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[14px] px-3 py-2 text-xs font-bold transition-colors sm:px-3.5 sm:text-sm"
+              aria-label="ورود به حساب کاربری"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-2.5 text-[13px] font-medium text-[var(--artman-ink)] transition-colors duration-200 hover:border-[var(--artman-gold)] sm:px-3.5"
             >
               <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>ورود</span>
+              <span className="hidden sm:inline md:hidden lg:inline">ورود</span>
             </Link>
           )}
+
+          <Link
+            href="/cart"
+            aria-label={cartAriaLabel}
+            aria-current={pathname.startsWith("/cart") ? "page" : undefined}
+            className="relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--artman-charcoal)] px-2.5 py-2 text-[13px] font-bold text-[var(--artman-primary-ink)] transition-opacity duration-200 hover:opacity-90 min-[380px]:px-4 sm:px-5 sm:text-[14px]"
+          >
+            <ShoppingBag
+              className="h-4 w-4 shrink-0 min-[380px]:hidden"
+              aria-hidden="true"
+            />
+            <span className="hidden min-[380px]:inline">سبد خرید</span>
+            {totalItems > 0 && (
+              <span
+                key={badgePopKey}
+                className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-1.5 text-[11px] leading-none font-black text-[var(--artman-btn-fg)] tabular-nums max-[379px]:absolute max-[379px]:-top-1 max-[379px]:-left-1"
+              >
+                {toFaDigits(totalItems)}
+              </span>
+            )}
+          </Link>
         </div>
       </div>
-      <ArtmanScrollProgress />
     </header>
   );
 }

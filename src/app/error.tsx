@@ -18,26 +18,17 @@ export default function ErrorBoundary({
   return (
     <section
       dir="rtl"
-      className="flex min-h-[65vh] items-center justify-center bg-[var(--artman-bg)] px-4 py-12 text-[var(--artman-ink)]"
+      className="mx-auto flex min-h-[65vh] w-full max-w-[1200px] items-center justify-center px-4 py-12 text-[var(--artman-ink)] sm:px-6 lg:px-8"
     >
-      <div className="relative w-full max-w-lg overflow-hidden rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-6 text-center shadow-[var(--artman-shadow-card)] sm:p-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[4px]"
-          style={{
-            background:
-              "linear-gradient(110deg, var(--artman-gold) 0%, var(--artman-gold) 58%, var(--artman-charcoal) 58%, var(--artman-charcoal) 100%)",
-          }}
-        />
-
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] text-[var(--artman-gold-ink)]">
+      <div className="w-full max-w-lg rounded-[28px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-6 text-center sm:p-10">
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-[18px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] text-[var(--artman-status-danger-fg)]">
           <AlertTriangle className="h-8 w-8" aria-hidden="true" />
         </div>
 
-        <h1 className="mb-2 text-xl font-extrabold text-[var(--artman-ink)] sm:text-2xl">
+        <h1 className="mb-3 text-xl font-extrabold leading-snug text-[var(--artman-ink)] sm:text-2xl">
           مشکلی در بارگذاری صفحه رخ داد
         </h1>
-        <p className="mx-auto mb-7 max-w-md text-sm leading-7 text-[var(--artman-ink-muted)]">
+        <p className="mx-auto mb-8 max-w-md text-sm leading-8 text-[var(--artman-ink-muted)]">
           دریافت اطلاعات این صفحه انجام نشد. لطفاً دوباره تلاش کنید یا به صفحهٔ
           اصلی برگردید.
         </p>
@@ -46,7 +37,7 @@ export default function ErrorBoundary({
           <button
             type="button"
             onClick={() => reset()}
-            className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-[var(--artman-btn-bg)] px-6 py-3 text-sm font-bold text-[var(--artman-btn-fg)] shadow-[var(--artman-shadow-soft)] transition-colors hover:bg-[var(--artman-btn-hover)]"
+            className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-btn-bg)] px-6 py-2.5 text-sm font-extrabold text-[var(--artman-btn-fg)] transition-colors hover:bg-[var(--artman-btn-hover)]"
           >
             <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>تلاش مجدد</span>
@@ -54,7 +45,7 @@ export default function ErrorBoundary({
 
           <Link
             href="/"
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[14px] border border-[var(--artman-border)] bg-[var(--artman-soft)] px-6 py-3 text-sm font-semibold text-[var(--artman-ink)] transition-colors hover:border-[var(--artman-charcoal)] hover:bg-[var(--artman-charcoal)] hover:text-[var(--artman-primary-ink)]"
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[var(--artman-charcoal)] px-6 py-2.5 text-sm font-bold text-[var(--artman-primary-ink)] transition-opacity hover:opacity-90"
           >
             <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>صفحهٔ اصلی</span>

@@ -21,10 +21,12 @@ export function applyPaletteToRoot(
   if (typeof document === "undefined") return;
   const sanitized = sanitizeThemeConfig(palette) ?? DEFAULT_THEME_CONFIG;
   const root = document.documentElement;
-  root.style.setProperty("--brand-accent", sanitized.light.button);
-  root.style.setProperty("--brand-bg", sanitized.light.bg);
-  root.style.setProperty("--brand-card", sanitized.light.card);
-  root.style.setProperty("--brand-line", sanitized.light.border);
+  const active =
+    root.getAttribute("data-theme") === "dark" ? sanitized.dark : sanitized.light;
+  root.style.setProperty("--brand-accent", active.button);
+  root.style.setProperty("--brand-bg", active.bg);
+  root.style.setProperty("--brand-card", active.card);
+  root.style.setProperty("--brand-line", active.border);
 }
 
 export default function ThemePaletteApplier() {
