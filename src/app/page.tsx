@@ -80,7 +80,7 @@ export default async function Home() {
         />
         <HomeCatalogSection initialProducts={initialProducts} />
         <HomePurchaseSteps />
-        <HomeDesignServices />
+        <HomeDesignServices telHref={storeSettings.telHref} />
       </div>
       <HomeWelcomeToast />
     </>

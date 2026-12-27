@@ -13,12 +13,14 @@ import {
   Plus,
   ShoppingBag,
   AlertTriangle,
+  ImageOff,
   Package,
   X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import { validMix } from "@/lib/cartons";
+import { resolveTransparentProductImage } from "@/lib/product-images";
 import {
   calculateEffectivePairPrice,
   canPurchaseVariantCarton,
@@ -32,7 +34,6 @@ import {
   ArtmanBadge,
   ArtmanEmptyState,
   COLOR_SWATCH_MAP,
-  ProductImage,
   SizeMixTable,
   formatFaNumber,
   formatMillionsLabel,
@@ -84,6 +85,12 @@ export default function ProductPage() {
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isLightboxZoomed, setIsLightboxZoomed] = useState(false);
   const [lightboxOrigin, setLightboxOrigin] = useState({ x: 50, y: 50 });
+  const [failedTransparentUrls, setFailedTransparentUrls] = useState<
+    Record<string, boolean>
+  >({});
+  const [failedOriginalUrls, setFailedOriginalUrls] = useState<
+    Record<string, boolean>
+  >({});
   const [addedFeedback, setAddedFeedback] = useState<{
     cartons: number;
     pairs: number;
@@ -129,6 +136,40 @@ export default function ProductPage() {
   const safeImageIndex =
     currentImageIndex < images.length ? currentImageIndex : 0;
   const displayImage = images[safeImageIndex] || null;
+
+  const getProductImageState = (rawUrl: string | null | undefined) => {
+    if (!rawUrl) {
+      return { src: null, isTransparent: false, failed: false };
+    }
+    const transparentUrl = resolveTransparentProductImage(rawUrl);
+    const canUseTransparent =
+      Boolean(transparentUrl) &&
+      transparentUrl !== rawUrl &&
+      !failedTransparentUrls[rawUrl];
+    return {
+      src: canUseTransparent ? transparentUrl! : rawUrl,
+      isTransparent: canUseTransparent,
+      failed: !canUseTransparent && Boolean(failedOriginalUrls[rawUrl]),
+    };
+  };
+
+  const handleProductImageError = (
+    rawUrl: string | null | undefined,
+    isTransparent: boolean,
+  ) => {
+    if (!rawUrl) return;
+    if (isTransparent) {
+      setFailedTransparentUrls((prev) =>
+        prev[rawUrl] ? prev : { ...prev, [rawUrl]: true },
+      );
+    } else {
+      setFailedOriginalUrls((prev) =>
+        prev[rawUrl] ? prev : { ...prev, [rawUrl]: true },
+      );
+    }
+  };
+
+  const displayImageState = getProductImageState(displayImage);
 
   const closeLightbox = useCallback(() => {
     setIsLightboxOpen(false);
@@ -530,19 +571,44 @@ export default function ProductPage() {
                     colorKey={`${currentVariant?.id ?? safeColorIndex}-${safeImageIndex}`}
                     duration={0.26}
                   >
-                    <ProductImage
-                      src={displayImage}
-                      alt={
-                        selectedColorName
-                          ? `${product.name} — رنگ ${selectedColorName}`
-                          : product.name
-                      }
-                      aspectClass="aspect-[4/3] min-h-[240px]"
-                      fit="contain"
-                      priority
-                      className="min-h-[240px] rounded-[20px] bg-[var(--artman-media-bg)] sm:rounded-[24px]"
-                      imgClassName="artman-home-photo-blend p-2 sm:p-4"
-                    />
+                    <div className="relative aspect-[4/3] min-h-[240px] w-full overflow-hidden rounded-[20px] bg-[var(--artman-media-bg)] sm:rounded-[24px]">
+                      {displayImageState.src && !displayImageState.failed ? (
+                        <img
+                          src={displayImageState.src}
+                          alt={
+                            selectedColorName
+                              ? `${product.name} — رنگ ${selectedColorName}`
+                              : product.name
+                          }
+                          width={960}
+                          height={720}
+                          loading="eager"
+                          decoding="sync"
+                          fetchPriority="high"
+                          onError={() =>
+                            handleProductImageError(
+                              displayImage,
+                              displayImageState.isTransparent,
+                            )
+                          }
+                          className={`h-full w-full object-contain object-center p-2 transition-transform duration-300 motion-reduce:transition-none sm:p-4 ${
+                            displayImageState.isTransparent
+                              ? ""
+                              : "artman-home-photo-blend"
+                          }`}
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[var(--artman-media-bg)] px-3 pt-8 pb-3 text-center text-[var(--artman-ink-muted)] sm:pt-6">
+                          <ImageOff
+                            className="h-6 w-6 opacity-70 sm:h-7 sm:w-7"
+                            aria-hidden="true"
+                          />
+                          <span className="text-[11px] font-medium sm:text-xs">
+                            تصویر این مدل ثبت نشده
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </ColorCrossfade>
                 </div>
 
@@ -600,11 +666,26 @@ export default function ProductPage() {
                             : "border-[var(--artman-border)] opacity-80 hover:opacity-100"
                         }`}
                       >
-                        <img
-                          src={img}
-                          alt=""
-                          className="artman-home-photo-blend h-full w-full object-contain object-center"
-                        />
+                        {(() => {
+                          const thumbState = getProductImageState(img);
+                          return (
+                            <img
+                              src={thumbState.src ?? img}
+                              alt=""
+                              onError={() =>
+                                handleProductImageError(
+                                  img,
+                                  thumbState.isTransparent,
+                                )
+                              }
+                              className={`h-full w-full object-contain object-center ${
+                                thumbState.isTransparent
+                                  ? ""
+                                  : "artman-home-photo-blend"
+                              }`}
+                            />
+                          );
+                        })()}
                       </button>
                     );
                   })}
@@ -1305,13 +1386,23 @@ export default function ProductPage() {
                 }}
               >
                 <img
-                  src={displayImage}
+                  src={displayImageState.src ?? displayImage}
                   alt={
                     selectedColorName
                       ? `${product.name} — رنگ ${selectedColorName}`
                       : product.name
                   }
-                  className="artman-home-photo-blend h-full w-full object-contain object-center p-4 transition-transform duration-200 ease-out motion-reduce:transition-none sm:p-6"
+                  onError={() =>
+                    handleProductImageError(
+                      displayImage,
+                      displayImageState.isTransparent,
+                    )
+                  }
+                  className={`h-full w-full object-contain object-center p-4 transition-transform duration-200 ease-out motion-reduce:transition-none sm:p-6 ${
+                    displayImageState.isTransparent
+                      ? ""
+                      : "artman-home-photo-blend"
+                  }`}
                   style={{
                     transformOrigin: `${lightboxOrigin.x.toFixed(1)}% ${lightboxOrigin.y.toFixed(1)}%`,
                     transform: isLightboxZoomed ? "scale(1.9)" : "scale(1)",

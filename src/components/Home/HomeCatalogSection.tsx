@@ -10,6 +10,7 @@ import {
   type HomeAgeCategoryKey,
   type HomeProduct,
 } from "@/lib/home-catalog";
+import { resolveTransparentProductImage } from "@/lib/product-images";
 import HomeProductCard from "./HomeProductCard";
 
 interface HomeCatalogSectionProps {
@@ -34,6 +35,9 @@ export default function HomeCatalogSection({
   const [selectedCategory, setSelectedCategory] =
     useState<HomeAgeCategoryKey | null>(null);
   const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [failedTileImages, setFailedTileImages] = useState<
+    Record<string, boolean>
+  >({});
 
   const products = useMemo(() => {
     const fetched = normalizeProductListPayload(data);
@@ -107,17 +111,42 @@ export default function HomeCatalogSection({
                         </span>
                       )}
                     </div>
-                    {tile.imageUrl && (
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[12px] bg-[var(--artman-media-bg)] p-1 sm:h-16 sm:w-16 sm:rounded-[16px] sm:p-1.5">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={tile.imageUrl}
-                          alt={`نمونه محصول دسته ${tile.label}`}
-                          loading="lazy"
-                          className="artman-photo-blend h-full w-full object-contain"
-                        />
-                      </div>
-                    )}
+                    {tile.imageUrl &&
+                      (() => {
+                        const transparentUrl = resolveTransparentProductImage(
+                          tile.imageUrl,
+                        );
+                        const isUsingTransparent =
+                          Boolean(transparentUrl) &&
+                          transparentUrl !== tile.imageUrl &&
+                          !failedTileImages[tile.key];
+                        const resolvedSrc = isUsingTransparent
+                          ? transparentUrl!
+                          : tile.imageUrl;
+                        return (
+                          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[12px] bg-[var(--artman-media-bg)] p-1 sm:h-16 sm:w-16 sm:rounded-[16px] sm:p-1.5">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={resolvedSrc}
+                              alt={`نمونه محصول دسته ${tile.label}`}
+                              loading="lazy"
+                              onError={() => {
+                                if (isUsingTransparent) {
+                                  setFailedTileImages((prev) => ({
+                                    ...prev,
+                                    [tile.key]: true,
+                                  }));
+                                }
+                              }}
+                              className={
+                                isUsingTransparent
+                                  ? "h-full w-full object-contain"
+                                  : "artman-photo-blend h-full w-full object-contain"
+                              }
+                            />
+                          </div>
+                        );
+                      })()}
                   </button>
                 );
               })}

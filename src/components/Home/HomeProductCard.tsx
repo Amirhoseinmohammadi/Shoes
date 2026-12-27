@@ -3,14 +3,16 @@
 import { memo, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ImageOff } from "lucide-react";
+import { ArrowLeft, ImageOff } from "lucide-react";
 import { COLOR_SWATCH_MAP } from "@/components/artman/ui";
 import {
   formatFaPrice,
   getHomeVariantSnapshot,
   getPastelBackground,
+  toFaDigits,
   type HomeProduct,
 } from "@/lib/home-catalog";
+import { resolveTransparentProductImage } from "@/lib/product-images";
 
 interface HomeProductCardProps {
   product: HomeProduct;
@@ -21,11 +23,12 @@ interface HomeProductCardProps {
 export default memo(function HomeProductCard({
   product,
   index,
-  showColorSwatches = false,
+  showColorSwatches = true,
 }: HomeProductCardProps) {
   const [selectedVariantIndex, setSelectedVariantIndex] = useState<number | null>(
     null,
   );
+  const [transparentFailed, setTransparentFailed] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
 
   const variants = useMemo(
@@ -60,27 +63,41 @@ export default memo(function HomeProductCard({
   if (!product?.id) return null;
 
   const pastelBg = getPastelBackground(index);
-  const showImage = Boolean(snapshot.imageUrl) && !imageFailed;
+  const transparentUrl = resolveTransparentProductImage(snapshot.imageUrl);
+  const usingTransparent =
+    Boolean(transparentUrl) &&
+    transparentUrl !== snapshot.imageUrl &&
+    !transparentFailed;
+  const resolvedImageUrl = usingTransparent
+    ? transparentUrl
+    : snapshot.imageUrl;
+  const showImage = Boolean(resolvedImageUrl) && !imageFailed;
   const altText = `${product.name}${snapshot.color ? ` - رنگ ${snapshot.color}` : ""}`;
 
   return (
-    <article className="group flex h-full min-w-0 flex-col rounded-[24px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-2.5 transition-[border-color,box-shadow] duration-200 hover:border-[var(--artman-sand-strong)] hover:shadow-[var(--artman-shadow-soft)] sm:rounded-[28px] sm:p-4">
+    <article className="group flex h-full min-w-0 flex-col rounded-[22px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-2 transition-[border-color,box-shadow] duration-200 hover:border-[var(--artman-sand-strong)] hover:shadow-[var(--artman-shadow-soft)] sm:rounded-[28px] sm:p-3.5">
       {/* Pastel product image frame (decorative background only) */}
       <Link
         href={`/products/${product.id}`}
         aria-label={`مشاهده جزئیات ${product.name}`}
-        className="artman-product-media relative block aspect-[1/0.9] min-h-[140px] w-full overflow-hidden rounded-[18px] sm:aspect-[1/0.86] sm:min-h-[190px] sm:rounded-[22px]"
+        className="artman-product-media relative block aspect-[1/0.88] min-h-[144px] w-full overflow-hidden rounded-[16px] sm:aspect-[1/0.84] sm:min-h-[196px] sm:rounded-[22px]"
         style={{ backgroundColor: pastelBg }}
       >
         {showImage ? (
           <Image
-            src={snapshot.imageUrl!}
+            src={resolvedImageUrl!}
             alt={altText}
             fill
             loading="lazy"
             sizes="(max-width: 767px) 44vw, (max-width: 1200px) 30vw, 340px"
-            onError={() => setImageFailed(true)}
-            className="artman-home-photo-blend object-contain p-2 transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transform-none sm:p-4"
+            onError={() => {
+              if (usingTransparent) {
+                setTransparentFailed(true);
+              } else {
+                setImageFailed(true);
+              }
+            }}
+            className="scale-[1.12] object-contain p-1.5 drop-shadow-[0_10px_16px_rgba(0,0,0,0.16)] transition-transform duration-300 ease-out group-hover:scale-[1.18] motion-reduce:transform-none dark:drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] sm:p-3"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-2 text-center text-[var(--artman-ink-muted)]">
@@ -91,6 +108,12 @@ export default memo(function HomeProductCard({
           </div>
         )}
 
+        {snapshot.cartonCapacity !== null && (
+          <span className="pointer-events-none absolute top-2 left-2 z-10 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)]/90 px-2 py-0.5 text-[10px] font-bold text-[var(--artman-ink)] backdrop-blur-sm tabular-nums sm:top-2.5 sm:left-2.5 sm:px-2.5 sm:text-[11px]">
+            {toFaDigits(snapshot.cartonCapacity)} جفت
+          </span>
+        )}
+
         {!snapshot.isOrderable && (
           <span className="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-[var(--artman-charcoal)] px-2 py-0.5 text-[10px] font-bold text-[var(--artman-primary-ink)] sm:top-2.5 sm:right-2.5 sm:px-2.5 sm:text-[11px]">
             ناموجود
@@ -99,8 +122,8 @@ export default memo(function HomeProductCard({
       </Link>
 
       {/* Card body: single-variant data only */}
-      <div className="flex min-w-0 flex-1 flex-col pt-3 sm:pt-4">
-        <h3 className="line-clamp-2 min-w-0 text-[14px] leading-snug font-black break-words text-[var(--artman-ink)] sm:text-[20px]">
+      <div className="flex min-w-0 flex-1 flex-col pt-2.5 sm:pt-3.5">
+        <h3 className="line-clamp-2 min-w-0 text-[14px] leading-snug font-black break-words text-[var(--artman-ink)] sm:text-[19px]">
           <Link
             href={`/products/${product.id}`}
             className="transition-colors duration-150 hover:text-[var(--artman-ink-muted)]"
@@ -117,7 +140,7 @@ export default memo(function HomeProductCard({
 
         {showColorSwatches && variants.length > 0 && (
           <div
-            className="mt-1.5 flex flex-wrap items-center"
+            className="mt-2 flex flex-wrap items-center gap-1"
             role="group"
             aria-label={`انتخاب رنگ برای ${product.name}`}
           >
@@ -132,6 +155,7 @@ export default memo(function HomeProductCard({
                   type="button"
                   onClick={() => {
                     if (vIdx !== activeVariantIndex) {
+                      setTransparentFailed(false);
                       setImageFailed(false);
                       setSelectedVariantIndex(vIdx);
                     }
@@ -139,30 +163,26 @@ export default memo(function HomeProductCard({
                   aria-label={`انتخاب رنگ ${colorName}`}
                   aria-pressed={isActive}
                   title={colorName}
-                  className="flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 hover:bg-[var(--artman-soft)]/70"
+                  className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--artman-focus-ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--artman-card)] motion-reduce:transition-none ${
+                    isActive
+                      ? "ring-2 ring-[var(--artman-focus-ring)] ring-offset-1 ring-offset-[var(--artman-card)]"
+                      : "hover:scale-105"
+                  }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`flex h-6 w-6 items-center justify-center rounded-full transition-[transform,box-shadow] duration-150 motion-reduce:transition-none ${
-                      isActive
-                        ? "scale-105 ring-2 ring-[var(--artman-focus-ring)] ring-offset-1 ring-offset-[var(--artman-card)]"
-                        : "hover:scale-105"
-                    }`}
-                  >
-                    <span
-                      className="h-5 w-5 rounded-full border border-[var(--artman-border)]"
-                      style={{ backgroundColor: swatchColor }}
-                    />
-                  </span>
+                    className="h-5 w-5 rounded-full border border-[var(--artman-border)]"
+                    style={{ backgroundColor: swatchColor }}
+                  />
                 </button>
               );
             })}
           </div>
         )}
 
-        <div className="mt-auto pt-2.5 sm:pt-3.5">
+        <div className="mt-auto pt-3 sm:pt-4">
           <div className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5 tabular-nums">
-            <span className="text-[15px] leading-tight font-black text-[var(--artman-ink)] sm:text-[23px]">
+            <span className="break-words text-[16px] leading-tight font-black text-[var(--artman-ink)] sm:text-[22px]">
               {formatFaPrice(snapshot.effectivePairPrice)}
             </span>
             <span className="text-[10px] font-medium whitespace-nowrap text-[var(--artman-ink-muted)] sm:text-[12px]">
@@ -183,18 +203,19 @@ export default memo(function HomeProductCard({
               {formatFaPrice(snapshot.cartonPrice)} تومان
             </p>
           )}
-        </div>
 
-        <Link
-          href={`/products/${product.id}`}
-          className={`mt-2.5 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-2.5 py-2 text-center text-[12px] font-bold transition-colors duration-200 sm:mt-3.5 sm:text-[14px] ${
-            snapshot.isOrderable
-              ? "artman-btn-dark artman-product-cta bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)] hover:bg-[var(--artman-charcoal-soft)]"
-              : "artman-product-cta-muted border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] hover:bg-[var(--artman-sand)]"
-          }`}
-        >
-          {snapshot.isOrderable ? "انتخاب کارتن" : "مشاهده موجودی"}
-        </Link>
+          <Link
+            href={`/products/${product.id}`}
+            className={`mt-2.5 inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-center text-[12px] font-bold transition-colors duration-200 sm:mt-3.5 sm:min-h-[44px] sm:text-[14px] ${
+              snapshot.isOrderable
+                ? "artman-btn-dark artman-product-cta bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)] hover:bg-[var(--artman-charcoal-soft)]"
+                : "artman-product-cta-muted border border-[var(--artman-border)] bg-[var(--artman-soft)] text-[var(--artman-ink)] hover:bg-[var(--artman-sand)]"
+            }`}
+          >
+            <span>{snapshot.isOrderable ? "انتخاب کارتن" : "مشاهده موجودی"}</span>
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none sm:h-4 sm:w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </article>
   );
