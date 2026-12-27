@@ -91,19 +91,32 @@ export default function HomeCatalogSection({
                       )
                     }
                     style={{ backgroundColor: tile.bg }}
-                    className={`flex min-h-[96px] cursor-pointer flex-col items-center justify-center rounded-[22px] border px-3 py-4 text-center transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 motion-reduce:transform-none sm:min-h-[120px] sm:rounded-[26px] sm:px-4 sm:py-6 ${
+                    className={`flex min-h-[96px] cursor-pointer items-center justify-between gap-2 rounded-[22px] border px-3 py-3.5 text-right transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 motion-reduce:transform-none sm:min-h-[120px] sm:gap-3 sm:rounded-[26px] sm:px-5 sm:py-5 ${
                       isSelected
                         ? "border-[var(--artman-focus-ring)] ring-2 ring-[var(--artman-focus-ring)] ring-offset-2 ring-offset-[var(--artman-bg)]"
                         : "border-[var(--artman-border)]"
                     }`}
                   >
-                    <span className="text-[22px] leading-tight font-black text-[var(--artman-ink)] sm:text-[26px]">
-                      {tile.label}
-                    </span>
-                    {tile.sizeRangeLabel && (
-                      <span className="mt-1.5 text-[12px] font-medium text-[var(--artman-ink-muted)] tabular-nums sm:text-[13px]">
-                        {tile.sizeRangeLabel}
+                    <div className="min-w-0 flex-1">
+                      <span className="block text-[20px] leading-tight font-black text-[var(--artman-ink)] sm:text-[26px]">
+                        {tile.label}
                       </span>
+                      {tile.sizeRangeLabel && (
+                        <span className="mt-1 block text-[12px] font-medium text-[var(--artman-ink-muted)] tabular-nums sm:mt-1.5 sm:text-[13px]">
+                          {tile.sizeRangeLabel}
+                        </span>
+                      )}
+                    </div>
+                    {tile.imageUrl && (
+                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[12px] bg-[var(--artman-media-bg)] p-1 sm:h-16 sm:w-16 sm:rounded-[16px] sm:p-1.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={tile.imageUrl}
+                          alt={`نمونه محصول دسته ${tile.label}`}
+                          loading="lazy"
+                          className="artman-photo-blend h-full w-full object-contain"
+                        />
+                      </div>
                     )}
                   </button>
                 );

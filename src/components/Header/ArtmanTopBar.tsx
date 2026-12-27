@@ -78,7 +78,7 @@ export default function ArtmanTopBar() {
           : "border-transparent"
       }`}
     >
-      <div className="mx-auto flex min-h-[60px] w-full max-w-[1200px] items-center justify-between gap-2 px-4 py-2 sm:min-h-[68px] sm:gap-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-[60px] w-full max-w-[1200px] items-center justify-between gap-2 px-4 py-1.5 sm:min-h-[68px] sm:gap-4 sm:px-6 lg:px-8">
         {/* Right (RTL start): Official Artman Shoes Logo */}
         <Link
           href="/"
@@ -87,7 +87,7 @@ export default function ArtmanTopBar() {
           <ArtmanLogo
             variant="full"
             decorative
-            className="h-8 w-auto min-[400px]:h-9 sm:h-11"
+            className="h-[42px] w-auto max-w-[140px] object-contain min-[400px]:h-[46px] min-[400px]:max-w-[165px] sm:h-[56px] sm:max-w-none"
           />
           <span className="sr-only">آرتمن شوز — صفحه اصلی</span>
         </Link>

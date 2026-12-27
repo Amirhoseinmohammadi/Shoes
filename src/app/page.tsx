@@ -8,6 +8,7 @@ import { HomeWelcomeToast } from "@/components/Home/WelcomeToast";
 import {
   formatTelHref,
   pickHomeHeroProduct,
+  resolveHomeHeroImage,
   resolveHomeSupportPhone,
   type HomeProduct,
 } from "@/lib/home-catalog";
@@ -62,8 +63,9 @@ export default async function Home() {
   ]);
 
   const featuredHero = pickHomeHeroProduct(initialProducts);
-  if (featuredHero?.snapshot.imageUrl) {
-    preload(featuredHero.snapshot.imageUrl, {
+  const { imageUrl: heroImageUrl } = resolveHomeHeroImage(featuredHero);
+  if (heroImageUrl) {
+    preload(heroImageUrl, {
       as: "image",
       fetchPriority: "high",
     });

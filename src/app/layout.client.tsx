@@ -75,7 +75,7 @@ export default function RootLayoutClient({
                   id="main-content"
                   className={
                     showBottomNav && !showFooter
-                      ? "w-full flex-1 pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-0"
+                      ? "w-full flex-1 pb-[calc(116px+env(safe-area-inset-bottom,0px))] md:pb-0"
                       : "w-full flex-1"
                   }
                 >

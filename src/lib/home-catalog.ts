@@ -97,6 +97,7 @@ export interface HomeCategoryTile {
   bg: string;
   count: number;
   sizeRangeLabel: string | null;
+  imageUrl: string | null;
 }
 
 export interface HomeStoreInfo {
@@ -365,7 +366,16 @@ export function buildHomeAgeCategoryTiles(products: HomeProduct[]): HomeCategory
     let minSize = Number.POSITIVE_INFINITY;
     let maxSize = Number.NEGATIVE_INFINITY;
 
+    let orderableImageUrl: string | null = null;
+    let fallbackImageUrl: string | null = null;
+
     for (const product of matched) {
+      const snap = getHomeVariantSnapshot(product);
+      if (snap.imageUrl) {
+        if (!fallbackImageUrl) fallbackImageUrl = snap.imageUrl;
+        if (!orderableImageUrl && snap.isOrderable) orderableImageUrl = snap.imageUrl;
+      }
+
       const variants = Array.isArray(product.variants) ? product.variants : [];
       for (const variant of variants) {
         for (const row of getValidSizes(variant)) {
@@ -391,6 +401,7 @@ export function buildHomeAgeCategoryTiles(products: HomeProduct[]): HomeCategory
       bg: cfg.bg,
       count: matched.length,
       sizeRangeLabel,
+      imageUrl: orderableImageUrl ?? fallbackImageUrl,
     });
   }
 
@@ -425,6 +436,34 @@ export function pickHomeHeroProduct(
   if (anyWithImage) return anyWithImage;
 
   return enriched[0] ?? null;
+}
+
+export const HOME_JORDAN_CREAM_SOURCE_IMAGE =
+  "/images/products/jordan/jordan-kerem.webp";
+export const HOME_JORDAN_CREAM_TRANSPARENT_HERO =
+  "/images/hero/jordan-transparent.webp";
+
+export function resolveHomeHeroImage(
+  featured: { product: HomeProduct; snapshot: HomeVariantSnapshot } | null,
+): { imageUrl: string | null; isTransparentCutout: boolean } {
+  const sourceUrl = featured?.snapshot.imageUrl?.trim() || null;
+  if (!sourceUrl) {
+    return { imageUrl: null, isTransparentCutout: false };
+  }
+
+  const normalizedSource = sourceUrl.split("?")[0].toLowerCase();
+  const isJordanCream =
+    normalizedSource === HOME_JORDAN_CREAM_SOURCE_IMAGE ||
+    normalizedSource.endsWith("/jordan-kerem.webp");
+
+  if (isJordanCream) {
+    return {
+      imageUrl: HOME_JORDAN_CREAM_TRANSPARENT_HERO,
+      isTransparentCutout: true,
+    };
+  }
+
+  return { imageUrl: sourceUrl, isTransparentCutout: false };
 }
 
 export function normalizeProductListPayload(input: unknown): HomeProduct[] {

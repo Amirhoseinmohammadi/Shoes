@@ -26,7 +26,7 @@ const Footer = ({
       role="contentinfo"
       className="mt-8 w-full scroll-mt-20 rounded-t-[28px] border-t border-[var(--artman-border)] bg-[var(--artman-inverse-bg)] text-[var(--artman-inverse-fg)] sm:mt-12 sm:rounded-t-[36px]"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-4 pt-9 pb-[calc(116px+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pt-12 md:pb-12 lg:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-9 pb-[calc(132px+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pt-12 md:pb-12 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div className="space-y-2">
             <h2 className="text-[26px] leading-tight font-black text-[var(--artman-inverse-fg)] sm:text-[32px]">
