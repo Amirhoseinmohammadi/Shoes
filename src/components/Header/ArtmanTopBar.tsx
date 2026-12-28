@@ -94,7 +94,7 @@ export default function ArtmanTopBar() {
           <ArtmanLogo
             variant="full"
             decorative
-            className="h-[52px] w-auto max-w-[168px] object-contain min-[400px]:h-[60px] min-[400px]:max-w-[196px] sm:h-[72px] sm:max-w-none"
+            className="artman-header-logo h-[52px] w-auto max-w-[168px] object-contain min-[400px]:h-[60px] min-[400px]:max-w-[196px] sm:h-[72px] sm:max-w-none"
           />
           <span className="sr-only">آرتمن شوز</span>
         </Link>

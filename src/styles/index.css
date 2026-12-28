@@ -1,10 +1,7 @@
 @import "tailwindcss";
+/* Keep @source explicit so Tailwind v4 always scans live app & component files on clean builds. */
 @source "../app";
 @source "../components";
-@source "../components/Home";
-@source "../components/Header";
-@source "../components/Products";
-@source "../components/Theme";
 @source "../contexts";
 @source "../lib";
 
