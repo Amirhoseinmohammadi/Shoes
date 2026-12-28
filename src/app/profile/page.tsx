@@ -19,6 +19,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import OtpAuthForm from "@/components/Auth/OtpAuthForm";
 import RecoveryRequestForm from "@/components/Auth/RecoveryRequestForm";
+import SecurityPasswordSection from "@/components/Auth/SecurityPasswordSection";
 import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
 import {
   AnimatedNumber,
@@ -61,6 +62,7 @@ interface ProfileCreditData {
   hasTelegramLink?: boolean;
   isLegacyAccount?: boolean;
   legacyMigratedAt?: string | null;
+  hasPassword?: boolean;
   isVerified: boolean;
   creditLimit: number;
   creditUsed: number;
@@ -1360,6 +1362,23 @@ const ProfilePage = () => {
                 </div>
               )}
             </section>
+
+            {/* Section 2.5: Security & Password */}
+            {account && (
+              <SecurityPasswordSection
+                hasPassword={Boolean(account.hasPassword)}
+                authPhone={account.authPhone}
+                phoneVerified={account.phoneVerified}
+                authEmail={account.authEmail}
+                emailVerified={account.emailVerified}
+                smsEnabled={authConfig.smsEnabled}
+                emailEnabled={authConfig.emailEnabled}
+                onPasswordUpdated={async () => {
+                  await fetchProfileData();
+                  await refreshSession();
+                }}
+              />
+            )}
 
             {/* Section 3: Order Summary & Offline Settlement Note */}
             <section

@@ -8,6 +8,7 @@ import { ArrowRight, CheckCircle2, ChevronDown, KeyRound, UserPlus } from "lucid
 import { useAuth } from "@/contexts/AuthContext";
 import OtpAuthForm from "@/components/Auth/OtpAuthForm";
 import PasswordAuthForm from "@/components/Auth/PasswordAuthForm";
+import ForgotPasswordForm from "@/components/Auth/ForgotPasswordForm";
 import RecoveryRequestForm from "@/components/Auth/RecoveryRequestForm";
 import { ArtmanLogo } from "@/components/artman/ArtmanLogo";
 import { ARTMAN_EASE } from "@/components/artman/ArtmanMotion";
@@ -47,7 +48,18 @@ function LoginPageContent() {
     emailEnabled: false,
     legacyTelegramEnabled: false,
   });
-  const [authMode, setAuthMode] = useState<"OTP" | "PASSWORD" | "REGISTER">("PASSWORD");
+  const initialModeParam = searchParams.get("mode");
+  const [authMode, setAuthMode] = useState<
+    "OTP" | "PASSWORD" | "REGISTER" | "FORGOT"
+  >(
+    initialModeParam === "forgot"
+      ? "FORGOT"
+      : initialModeParam === "register"
+        ? "REGISTER"
+        : "PASSWORD",
+  );
+  const [forgotInitialPhone, setForgotInitialPhone] = useState("");
+  const [loginNotice, setLoginNotice] = useState<string | null>(null);
 
   const [showRecovery, setShowRecovery] = useState(false);
   const [recoverySeed, setRecoverySeed] = useState<{
@@ -206,16 +218,35 @@ function LoginPageContent() {
                   </Link>
                 </div>
               </div>
+            ) : authMode === "FORGOT" ? (
+              <ForgotPasswordForm
+                initialPhone={forgotInitialPhone}
+                onBackToLogin={(message) => {
+                  setAuthMode("PASSWORD");
+                  setLoginNotice(message ?? null);
+                }}
+              />
             ) : (
               <div className="space-y-5">
                 <div className="text-center sm:text-right">
                   <h1 className="text-xl font-bold text-[var(--artman-ink)]">
-                    ورود یا ثبت‌نام
+                    {authMode === "REGISTER" ? "ساخت حساب کاربری" : "ورود به حساب کاربری"}
                   </h1>
                   <p className="mt-1 text-xs text-[var(--artman-ink-muted)]">
-                    با شماره موبایل یا کد یک‌بارمصرف وارد حساب عمده خود شوید.
+                    {authMode === "REGISTER"
+                      ? "مشخصات خود را وارد کنید تا حساب مشتری عمده ساخته شود."
+                      : "با شماره موبایل و رمز عبور یا کد یک‌بارمصرف وارد حساب خود شوید."}
                   </p>
                 </div>
+
+                {loginNotice && (
+                  <p
+                    role="status"
+                    className="rounded-[12px] border border-[var(--artman-status-delivered-border)] bg-[var(--artman-status-delivered-bg)] px-3 py-2.5 text-xs font-medium text-[var(--artman-status-delivered-fg)]"
+                  >
+                    {loginNotice}
+                  </p>
+                )}
 
                 {/* Clean studio pill segmented toggle */}
                 <div
@@ -247,7 +278,10 @@ function LoginPageContent() {
                         type="button"
                         role="tab"
                         aria-selected={active}
-                        onClick={() => setAuthMode(tab.id)}
+                        onClick={() => {
+                          setAuthMode(tab.id);
+                          setLoginNotice(null);
+                        }}
                         className={`relative flex min-h-[44px] min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))] ${
                           active
                             ? "text-[var(--artman-btn-fg)]"
@@ -292,22 +326,29 @@ function LoginPageContent() {
                     <PasswordAuthForm
                       key={authMode}
                       registering={authMode === "REGISTER"}
+                      smsEnabled={config.smsEnabled}
                       onSuccess={handleSuccess}
+                      onForgotPassword={(phoneValue) => {
+                        setForgotInitialPhone(phoneValue);
+                        setLoginNotice(null);
+                        setAuthMode("FORGOT");
+                      }}
                     />
                   )}
-                  {(config.smsEnabled || config.emailEnabled) && (
-                    <button
-                      type="button"
-                      className="mt-3 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-4 text-xs font-bold text-[var(--artman-gold-ink)] transition-colors hover:bg-[var(--artman-btn-bg)] hover:text-[var(--artman-btn-fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))]"
-                      onClick={() =>
-                        setAuthMode(authMode === "OTP" ? "PASSWORD" : "OTP")
-                      }
-                    >
-                      {authMode === "OTP"
-                        ? "ورود با رمز عبور"
-                        : "ورود با کد یک‌بارمصرف"}
-                    </button>
-                  )}
+                  {(config.smsEnabled || config.emailEnabled) &&
+                    authMode !== "REGISTER" && (
+                      <button
+                        type="button"
+                        className="mt-3 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-full border border-[var(--artman-gold-border)] bg-[var(--artman-gold-soft)] px-4 text-xs font-bold text-[var(--artman-gold-ink)] transition-colors hover:bg-[var(--artman-btn-bg)] hover:text-[var(--artman-btn-fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-focus-ring,var(--artman-gold))]"
+                        onClick={() =>
+                          setAuthMode(authMode === "OTP" ? "PASSWORD" : "OTP")
+                        }
+                      >
+                        {authMode === "OTP"
+                          ? "ورود با رمز عبور"
+                          : "ورود با کد یک‌بارمصرف"}
+                      </button>
+                    )}
                 </div>
 
                 <div className="border-t border-[var(--artman-border)] pt-4">

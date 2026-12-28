@@ -81,12 +81,58 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (existingOwner && (channel !== "PHONE" || session.user.phoneVerified)) {
+      const alreadyVerified =
+        channel === "PHONE"
+          ? session.user.phoneVerified
+          : session.user.emailVerified;
+      if (existingOwner && alreadyVerified) {
         return errorResponse(
           channel === "PHONE"
             ? "این شماره موبایل هم‌اکنون به حساب شما متصل و تأیید شده است"
             : "این ایمیل هم‌اکنون به حساب شما متصل و تأیید شده است",
           400,
+        );
+      }
+    } else {
+      // LOGIN OTP must never bypass mandatory registration or allow unverified identifiers.
+      const existingUser =
+        channel === "PHONE"
+          ? await prisma.user.findUnique({
+              where: { authPhone: identifier },
+              select: { id: true, phoneVerifiedAt: true, emailVerifiedAt: true },
+            })
+          : await prisma.user.findUnique({
+              where: { authEmail: identifier },
+              select: { id: true, phoneVerifiedAt: true, emailVerifiedAt: true },
+            });
+
+      if (!existingUser) {
+        return Response.json(
+          {
+            success: false,
+            code: "ACCOUNT_NOT_FOUND",
+            error:
+              "حساب کاربری با این مشخصات یافت نشد. لطفاً ابتدا از بخش ثبت‌نام حساب جدید بسازید.",
+          },
+          { status: 404 },
+        );
+      }
+
+      const isVerified =
+        channel === "PHONE"
+          ? Boolean(existingUser.phoneVerifiedAt)
+          : Boolean(existingUser.emailVerifiedAt);
+      if (!isVerified) {
+        return Response.json(
+          {
+            success: false,
+            code: "PASSWORD_REQUIRED",
+            error:
+              channel === "PHONE"
+                ? "این شماره موبایل هنوز تأیید نشده است. ابتدا با رمز عبور وارد شوید و آن را در حساب کاربری تأیید کنید."
+                : "این ایمیل هنوز تأیید نشده است. ابتدا با رمز عبور وارد شوید و آن را در حساب کاربری تأیید کنید.",
+          },
+          { status: 403 },
         );
       }
     }

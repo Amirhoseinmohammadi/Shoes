@@ -657,7 +657,7 @@ export default function AdminTelegramNotificationsPage() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen overflow-x-clip bg-[var(--artman-white)] py-6 text-[var(--artman-charcoal)] sm:py-8"
+      className="min-h-full overflow-x-clip bg-[var(--artman-white)] py-6 text-[var(--artman-charcoal)] sm:py-8"
     >
       <div className="mx-auto w-full max-w-[1280px] px-3 sm:px-5 lg:px-6">
         {/* Page Header */}

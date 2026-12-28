@@ -175,7 +175,7 @@ export default function AdminProductsPage() {
   }
 
   return (
-    <div dir="rtl" className="min-h-screen overflow-x-clip bg-[var(--artman-soft)] p-4 text-[var(--artman-ink)] sm:p-6">
+    <div dir="rtl" className="min-h-full overflow-x-clip bg-[var(--artman-soft)] p-4 text-[var(--artman-ink)] sm:p-6">
       <div className="mx-auto max-w-7xl">
         <div className="mb-6 flex flex-col justify-between gap-4 sm:mb-8 md:flex-row md:items-center">
           <div>

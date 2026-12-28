@@ -174,7 +174,7 @@ export default function AdminSettingsPage() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen overflow-x-clip bg-[var(--artman-bg)] py-6 text-[var(--artman-ink)] sm:py-8"
+      className="min-h-full overflow-x-clip bg-[var(--artman-bg)] py-6 text-[var(--artman-ink)] sm:py-8"
     >
       <div className="mx-auto w-full max-w-4xl px-3 sm:px-5">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3">

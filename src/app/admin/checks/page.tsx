@@ -139,7 +139,7 @@ export default function AdminChecksPage() {
   if (!isAdmin) return <AccessDenied />;
 
   return (
-    <div dir="rtl" className="min-h-screen overflow-x-clip bg-[var(--artman-soft)] py-6 text-[var(--artman-ink)] sm:py-8">
+    <div dir="rtl" className="min-h-full overflow-x-clip bg-[var(--artman-soft)] py-6 text-[var(--artman-ink)] sm:py-8">
       <div className="container mx-auto max-w-5xl px-4">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">

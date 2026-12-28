@@ -39,7 +39,7 @@ interface ProductForm {
 
 function LoadingSkeleton() {
   return (
-    <div className="min-h-screen bg-[var(--artman-soft)] p-4 text-[var(--artman-ink)] sm:p-6">
+    <div className="min-h-full bg-[var(--artman-soft)] p-4 text-[var(--artman-ink)] sm:p-6">
       <div className="mx-auto max-w-4xl">
         <div className="rounded-[20px] border border-[var(--artman-border)] bg-[var(--artman-card)] p-8 text-center shadow-[var(--artman-shadow-soft)]">
           <div className="flex flex-col items-center justify-center">
@@ -312,7 +312,7 @@ export default function NewProductPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--artman-soft)] p-4 text-[var(--artman-ink)] sm:p-6">
+    <div className="min-h-full bg-[var(--artman-soft)] p-4 text-[var(--artman-ink)] sm:p-6">
       <div className="mx-auto max-w-4xl">
         <div className="mb-6">
           <Link

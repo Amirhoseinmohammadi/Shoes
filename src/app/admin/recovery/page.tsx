@@ -261,7 +261,7 @@ export default function AdminRecoveryPage() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen overflow-x-hidden bg-[var(--artman-soft)] py-6 text-[var(--artman-ink)] sm:py-8"
+      className="min-h-full overflow-x-hidden bg-[var(--artman-soft)] py-6 text-[var(--artman-ink)] sm:py-8"
     >
       <div className="container mx-auto max-w-5xl px-4">
         {/* Header */}

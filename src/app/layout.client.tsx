@@ -43,8 +43,8 @@ export default function RootLayoutClient({
   const isAdminRoute = pathname?.startsWith("/admin") ?? false;
   const isLoginRoute = pathname?.startsWith("/login") ?? false;
   const showBottomNav = !isRedesignPreview && !isAdminRoute && !isLoginRoute;
-  const showTopBar = !isRedesignPreview && !isLoginRoute;
-  const showFooter = !isRedesignPreview && !isLoginRoute;
+  const showTopBar = !isRedesignPreview && !isAdminRoute && !isLoginRoute;
+  const showFooter = !isRedesignPreview && !isAdminRoute && !isLoginRoute;
   const resolvedPhone = resolveHomeSupportPhone(
     initialSupportPhone ?? HOME_CONTACT_FALLBACK_PHONE,
   );

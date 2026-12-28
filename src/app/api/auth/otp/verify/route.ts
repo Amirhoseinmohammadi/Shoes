@@ -260,8 +260,11 @@ export async function POST(req: NextRequest) {
                 select: AUTH_USER_SELECT,
               });
 
-        // An unverified number is a password login name, not proof of ownership.
+        // An unverified phone or email is NEVER proof of ownership for OTP login.
         if (existingUser && channel === "PHONE" && !existingUser.phoneVerifiedAt) {
+          return { status: "PASSWORD_REQUIRED" as const };
+        }
+        if (existingUser && channel === "EMAIL" && !existingUser.emailVerifiedAt) {
           return { status: "PASSWORD_REQUIRED" as const };
         }
         if (existingUser) {
@@ -273,30 +276,8 @@ export async function POST(req: NextRequest) {
           return { status: "OK" as const, user: updated, isNewUser: false };
         }
 
-        // Public registration ALWAYS gets role CUSTOMER (never ADMIN).
-        const created = await tx.user.create({
-          data: {
-            telegramId: null,
-            role: "CUSTOMER",
-            isVerified: false,
-            creditLimit: 0,
-            creditUsed: 0,
-            lastLoginAt: now,
-            ...(channel === "PHONE"
-              ? {
-                  authPhone: identifier,
-                  phoneVerifiedAt: now,
-                  phone: identifier,
-                }
-              : {
-                  authEmail: identifier,
-                  emailVerifiedAt: now,
-                }),
-          },
-          select: AUTH_USER_SELECT,
-        });
-
-        return { status: "OK" as const, user: created, isNewUser: true };
+        // OTP login MUST NOT create new accounts or bypass mandatory registration fields.
+        return { status: "ACCOUNT_NOT_FOUND" as const };
       },
       { isolationLevel: "Serializable" },
     );
@@ -327,7 +308,24 @@ export async function POST(req: NextRequest) {
     }
 
     if (txResult.status === "PASSWORD_REQUIRED") {
-      return errorResponse("ابتدا با رمز وارد شوید و شماره را در حساب کاربری تأیید کنید.", 403);
+      return errorResponse(
+        channel === "PHONE"
+          ? "ابتدا با رمز عبور وارد شوید و شماره موبایل را در حساب کاربری تأیید کنید."
+          : "ابتدا با رمز عبور وارد شوید و ایمیل را در حساب کاربری تأیید کنید.",
+        403,
+      );
+    }
+
+    if (txResult.status === "ACCOUNT_NOT_FOUND") {
+      return Response.json(
+        {
+          success: false,
+          code: "ACCOUNT_NOT_FOUND",
+          error:
+            "حساب کاربری با این مشخصات یافت نشد. لطفاً ابتدا از بخش ثبت‌نام حساب جدید بسازید.",
+        },
+        { status: 404 },
+      );
     }
 
     if (txResult.status === "USER_NOT_FOUND") {

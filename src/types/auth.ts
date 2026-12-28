@@ -4,7 +4,7 @@
 export type UserRole = "CUSTOMER" | "ADMIN";
 export type AuthChannel = "PHONE" | "EMAIL";
 export type AuthMethod = AuthChannel | "TELEGRAM" | "PASSWORD";
-export type OtpPurpose = "LOGIN" | "LINK";
+export type OtpPurpose = "LOGIN" | "LINK" | "RESET_PASSWORD";
 export type MigrationStatus = "MIGRATED" | "LEGACY_PENDING" | "WEB_ONLY";
 export type RecoveryStatus = "PENDING" | "APPROVED" | "REJECTED" | "RESOLVED";
 
@@ -36,6 +36,7 @@ export interface AuthUser {
   legacyMigratedAt?: string | null;
   /** تأیید تجاری مشتری برای خرید اعتباری (مستقل از تأیید موبایل/ایمیل) */
   isVerified?: boolean;
+  hasPassword?: boolean;
   authMethod?: AuthMethod;
 }
 

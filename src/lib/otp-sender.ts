@@ -30,10 +30,39 @@ function isRealSendEnabled(): boolean {
 }
 
 function isMockAllowed(): boolean {
+  if (process.env.VERCEL_ENV === "production") {
+    return false;
+  }
   return (
     process.env.NODE_ENV !== "production" ||
     process.env.OTP_ALLOW_TEST_OUTBOX === "1"
   );
+}
+
+function buildSmsText(payload: OtpSendPayload): string {
+  const minutesFa = Math.ceil(payload.expiresInSeconds / 60).toLocaleString("fa-IR");
+  if (payload.purpose === "RESET_PASSWORD") {
+    return [
+      "آرتمن شوز",
+      `کد بازیابی رمز عبور شما: ${payload.code}`,
+      `اعتبار: ${minutesFa} دقیقه`,
+      "این کد را در اختیار دیگران قرار ندهید.",
+    ].join("\n");
+  }
+  if (payload.purpose === "LINK") {
+    return [
+      "آرتمن شوز",
+      `کد تأیید شماره موبایل شما: ${payload.code}`,
+      `اعتبار: ${minutesFa} دقیقه`,
+      "این کد را در اختیار دیگران قرار ندهید.",
+    ].join("\n");
+  }
+  return [
+    "آرتمن شوز",
+    `کد ورود شما: ${payload.code}`,
+    `اعتبار: ${minutesFa} دقیقه`,
+    "این کد را در اختیار دیگران قرار ندهید.",
+  ].join("\n");
 }
 
 export function getOtpChannelStatus() {
@@ -102,7 +131,10 @@ function writeMockOutbox(payload: OtpSendPayload): OtpSendResult {
 
 async function sendViaKavenegar(payload: OtpSendPayload): Promise<OtpSendResult> {
   const apiKey = process.env.KAVENEGAR_API_KEY?.trim();
-  const template = process.env.KAVENEGAR_OTP_TEMPLATE?.trim();
+  const template =
+    (payload.purpose === "RESET_PASSWORD"
+      ? process.env.KAVENEGAR_RESET_TEMPLATE?.trim()
+      : undefined) || process.env.KAVENEGAR_OTP_TEMPLATE?.trim();
   if (!apiKey || !template) {
     return {
       ok: false,
@@ -136,7 +168,13 @@ async function sendViaKavenegar(payload: OtpSendPayload): Promise<OtpSendResult>
 
 async function sendViaSmsIr(payload: OtpSendPayload): Promise<OtpSendResult> {
   const apiKey = process.env.SMS_IR_API_KEY?.trim();
-  const templateId = Number(process.env.SMS_IR_TEMPLATE_ID);
+  const resetTemplateId = process.env.SMS_IR_RESET_TEMPLATE_ID
+    ? Number(process.env.SMS_IR_RESET_TEMPLATE_ID)
+    : 0;
+  const templateId =
+    payload.purpose === "RESET_PASSWORD" && Number.isInteger(resetTemplateId) && resetTemplateId > 0
+      ? resetTemplateId
+      : Number(process.env.SMS_IR_TEMPLATE_ID);
   const paramName = process.env.SMS_IR_PARAM_NAME?.trim() || "CODE";
   if (!apiKey || !Number.isInteger(templateId) || templateId <= 0) {
     return {
@@ -180,7 +218,12 @@ async function sendViaResend(payload: OtpSendPayload): Promise<OtpSendResult> {
     };
   }
   const minutes = Math.ceil(payload.expiresInSeconds / 60);
-  const actionLabel = payload.purpose === "LINK" ? "اتصال روش ورود" : "ورود به حساب کاربری";
+  const actionLabel =
+    payload.purpose === "RESET_PASSWORD"
+      ? "بازیابی رمز عبور"
+      : payload.purpose === "LINK"
+        ? "تأیید روش ورود"
+        : "ورود به حساب کاربری";
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -190,8 +233,8 @@ async function sendViaResend(payload: OtpSendPayload): Promise<OtpSendResult> {
     body: JSON.stringify({
       from,
       to: [payload.identifier],
-      subject: `کد تأیید ${actionLabel}`,
-      text: `کد یک‌بارمصرف شما: ${payload.code}\nاین کد تا ${minutes} دقیقه معتبر است. آن را در اختیار دیگران قرار ندهید.`,
+      subject: `آرتمن شوز — کد تأیید ${actionLabel}`,
+      text: `آرتمن شوز\nکد یک‌بارمصرف ${actionLabel} شما: ${payload.code}\nاعتبار: ${minutes} دقیقه\nاین کد را در اختیار دیگران قرار ندهید.`,
     }),
     signal: AbortSignal.timeout(10_000),
   });
@@ -232,6 +275,7 @@ async function sendViaWebhook(
       code: payload.code,
       purpose: payload.purpose,
       expiresInSeconds: payload.expiresInSeconds,
+      ...(payload.channel === "PHONE" ? { message: buildSmsText(payload) } : {}),
     }),
     signal: AbortSignal.timeout(10_000),
   });

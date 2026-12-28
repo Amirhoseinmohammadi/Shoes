@@ -11,6 +11,44 @@ export const OTP_RESEND_COOLDOWN_SECONDS = 60;
 export const OTP_WINDOW_MINUTES = 15;
 export const OTP_MAX_PER_IDENTIFIER_WINDOW = 5;
 export const OTP_MAX_PER_IP_WINDOW = 20;
+export const RESET_TOKEN_TTL_SECONDS = 5 * 60; // 5 minutes
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_BYTES = 72; // bcrypt limit
+
+export function validatePasswordStrength(password: string): string | null {
+  if (typeof password !== "string" || password.length === 0) {
+    return "لطفاً رمز عبور را وارد کنید.";
+  }
+  if (password.length < PASSWORD_MIN_LENGTH || password.trim().length < PASSWORD_MIN_LENGTH) {
+    return "رمز عبور باید حداقل ۸ کاراکتر باشد.";
+  }
+  if (Buffer.byteLength(password, "utf8") > PASSWORD_MAX_BYTES) {
+    return "طول رمز عبور بیش از حد مجاز است (حداکثر ۷۲ بایت).";
+  }
+  return null;
+}
+
+export function validatePersonName(raw: unknown, label: string): { value: string | null; error: string | null } {
+  if (typeof raw !== "string") {
+    return { value: null, error: `لطفاً ${label} را وارد کنید.` };
+  }
+  const cleaned = raw.trim().replace(/\s+/g, " ");
+  if (cleaned.length < 2) {
+    return { value: null, error: `${label} باید حداقل ۲ کاراکتر باشد.` };
+  }
+  if (cleaned.length > 80) {
+    return { value: null, error: `${label} نباید بیشتر از ۸۰ کاراکتر باشد.` };
+  }
+  return { value: cleaned, error: null };
+}
+
+export function generateResetToken(): string {
+  return crypto.randomBytes(32).toString("base64url");
+}
+
+export function hashResetToken(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
 
 export function toAsciiDigits(value: string): string {
   return value.replace(/[۰-۹٠-٩]/g, (digit) => {

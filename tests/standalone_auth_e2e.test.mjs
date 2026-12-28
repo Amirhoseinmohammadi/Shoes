@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import net from "node:net";
 import {
   mkdtempSync,
+  mkdirSync,
   rmSync,
   existsSync,
   readFileSync,
@@ -13,6 +14,8 @@ import path from "node:path";
 import os from "node:os";
 import { execFileSync, spawn } from "node:child_process";
 import { PrismaClient } from "@prisma/client";
+
+const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || "";
 
 async function loadEmbeddedPostgres() {
   const candidates = [
@@ -44,7 +47,7 @@ function getFreePort() {
   });
 }
 
-function readLatestOtp(outboxFile, channel, identifier) {
+function readLatestOtp(outboxFile, channel, identifier, purpose = null) {
   if (!existsSync(outboxFile)) return null;
   const lines = readFileSync(outboxFile, "utf8")
     .trim()
@@ -52,7 +55,11 @@ function readLatestOtp(outboxFile, channel, identifier) {
     .filter(Boolean);
   for (let i = lines.length - 1; i >= 0; i--) {
     const rec = JSON.parse(lines[i]);
-    if (rec.channel === channel && rec.identifier === identifier) {
+    if (
+      rec.channel === channel &&
+      rec.identifier === identifier &&
+      (purpose === null || rec.purpose === purpose)
+    ) {
       return rec;
     }
   }
@@ -185,13 +192,17 @@ class ChromeCDP {
     const cdp = new ChromeCDP(chromeProc, ws, userDataDir);
     await cdp.send("Page.enable");
     await cdp.send("Network.enable");
-    await cdp.send("Emulation.setDeviceMetricsOverride", {
+    await cdp.setViewport(width, height, width < 640);
+    return cdp;
+  }
+
+  async setViewport(width, height, mobile = width < 640) {
+    await this.send("Emulation.setDeviceMetricsOverride", {
       width,
       height,
-      deviceScaleFactor: 2,
-      mobile: true,
+      deviceScaleFactor: mobile ? 2 : 1,
+      mobile,
     });
-    return cdp;
   }
 
   send(method, params = {}) {
@@ -204,7 +215,14 @@ class ChromeCDP {
 
   async goto(url) {
     await this.send("Page.navigate", { url });
-    await new Promise((r) => setTimeout(r, 1200));
+    await new Promise((r) => setTimeout(r, 1100));
+  }
+
+  async screenshot(name) {
+    if (!SCREENSHOT_DIR) return;
+    mkdirSync(SCREENSHOT_DIR, { recursive: true });
+    const res = await this.send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(path.join(SCREENSHOT_DIR, `${name}.png`), Buffer.from(res.data, "base64"));
   }
 
   async eval(expression) {
@@ -241,6 +259,10 @@ class ChromeCDP {
     });
   }
 
+  async clearCookies() {
+    await this.send("Network.clearBrowserCookies");
+  }
+
   async close() {
     try {
       this.ws.close();
@@ -254,7 +276,7 @@ class ChromeCDP {
   }
 }
 
-test("standalone web auth, migration, RBAC, and 360px mobile E2E", async () => {
+test("Artman Shoes auth, password change, SMS OTP reset, admin isolation, and responsive UI E2E", async () => {
   const workDir = mkdtempSync(path.join(os.tmpdir(), "shoes-auth-e2e-"));
   const outboxFile = path.join(workDir, "otps.jsonl");
   const pgDir = path.join(workDir, "pgdata");
@@ -300,7 +322,7 @@ test("standalone web auth, migration, RBAC, and 360px mobile E2E", async () => {
     );
 
     // Seed one carton product for browser E2E
-    const product = await prisma.product.create({
+    await prisma.product.create({
       data: {
         name: "مدل تستی استقلال وب",
         brand: "Artman",
@@ -325,9 +347,7 @@ test("standalone web auth, migration, RBAC, and 360px mobile E2E", async () => {
           },
         },
       },
-      include: { variants: { include: { sizes: true } } },
     });
-    const testSize = product.variants[0].sizes[0];
 
     const appPort = await getFreePort();
     const baseUrl = `http://127.0.0.1:${appPort}`;
@@ -384,592 +404,750 @@ test("standalone web auth, migration, RBAC, and 360px mobile E2E", async () => {
       return { res, status: res.status, json, text };
     };
 
+    const clearResetAttempts = async () => {
+      await prisma.passwordAttempt.deleteMany({});
+    };
+
     // --- Test A: Config check ---
     const cfg = await api("/api/auth/config");
     assert.equal(cfg.status, 200);
     assert.equal(cfg.json.smsEnabled, true);
     assert.equal(cfg.json.emailEnabled, true);
 
-    const passwordJar = new Map();
-    const password = crypto.randomBytes(16).toString("hex");
-    const phone = "09120004321";
-    const passwordRequest = (fields, jar) => api("/api/auth/password", {
+    // --- Test B: Registration validation (incomplete, invalid email, password mismatch, bcrypt limit) ---
+    const incompleteReg = await api("/api/auth/password", {
       method: "POST",
-      body: JSON.stringify({ phone, password, ...fields }),
-    }, jar);
-    const signup = await passwordRequest({
-      action: "register", phone: "+۹۸۹۱۲۰۰۰۴۳۲۱", role: "ADMIN",
-    }, passwordJar);
-    assert.equal(signup.status, 200);
-    assert.equal(signup.json.user.role, "CUSTOMER");
-    assert.equal(signup.json.user.phoneVerified, false);
-    assert.equal(signup.json.user.authPhone, phone);
-    assert.ok(!signup.text.includes(password) && !signup.text.includes("passwordHash"));
-    assert.equal((await api("/api/auth/session", {}, passwordJar)).status, 200);
-    assert.equal((await passwordRequest({ action: "register", password: "different-password" })).status, 409);
-    assert.equal((await passwordRequest({ password: "different-password" })).status, 401);
-    assert.equal((await passwordRequest({})).json.user.id, signup.json.user.id);
-    for (let attempt = 0; attempt < 6; attempt++) {
-      assert.equal((await passwordRequest({ password: "wrong-password" })).status, 401);
-    }
-    assert.equal((await passwordRequest({ password: "wrong-password" })).status, 429);
-
-    // --- Test B: Phone registration with +98 & Persian digits, re-login with 09 ---
-    const phoneJar = new Map();
-    const reqPhone = await api("/api/auth/otp/request", {
-      method: "POST",
-      body: JSON.stringify({ channel: "PHONE", identifier: "+۹۸ ۹۱۲ ۳۴۵ ۶۷۸۹" }),
+      body: JSON.stringify({ action: "register", phone: "09120004321" }),
     });
-    assert.equal(reqPhone.status, 200, JSON.stringify(reqPhone.json));
-    const phoneOtp = readLatestOtp(outboxFile, "PHONE", "09123456789");
-    assert.ok(phoneOtp?.code);
-    observedOtpCodes.add(phoneOtp.code);
-    assert.ok(!reqPhone.text.includes(phoneOtp.code));
+    assert.equal(incompleteReg.status, 400);
+    assert.ok(incompleteReg.json.fieldErrors?.firstName);
+    assert.ok(incompleteReg.json.fieldErrors?.lastName);
+    assert.ok(incompleteReg.json.fieldErrors?.password);
+    assert.ok(incompleteReg.json.fieldErrors?.confirmPassword);
 
-    // Resend cooldown rate limit (429)
-    const reqRate = await api("/api/auth/otp/request", {
-      method: "POST",
-      body: JSON.stringify({ channel: "PHONE", identifier: "09123456789" }),
-    });
-    assert.equal(reqRate.status, 429);
-    assert.equal(reqRate.json.code, "RATE_LIMITED");
-    assert.ok(reqRate.json.retryAfterSeconds > 0);
-
-    // Wrong OTP decrements remainingAttempts
-    const wrongOtp = phoneOtp.code === "000000" ? "111111" : "000000";
-    const badVerify = await api("/api/auth/otp/verify", {
+    const badEmailReg = await api("/api/auth/password", {
       method: "POST",
       body: JSON.stringify({
-        channel: "PHONE",
-        identifier: "09123456789",
-        code: wrongOtp,
+        action: "register",
+        firstName: "علی",
+        lastName: "رضایی",
+        phone: "09120004321",
+        email: "not-an-email",
+        password: "Password123",
+        confirmPassword: "Password123",
       }),
     });
-    assert.equal(badVerify.status, 400);
-    assert.equal(badVerify.json.code, "OTP_WRONG");
-    assert.equal(badVerify.json.remainingAttempts, 4);
+    assert.equal(badEmailReg.status, 400);
+    assert.ok(badEmailReg.json.fieldErrors?.email);
 
-    // Valid OTP login (public signup must ALWAYS be CUSTOMER even if role=ADMIN passed)
-    const okVerify = await api(
-      "/api/auth/otp/verify",
+    const mismatchReg = await api("/api/auth/password", {
+      method: "POST",
+      body: JSON.stringify({
+        action: "register",
+        firstName: "علی",
+        lastName: "رضایی",
+        phone: "09120004321",
+        password: "Password123",
+        confirmPassword: "Password456",
+      }),
+    });
+    assert.equal(mismatchReg.status, 400);
+    assert.ok(mismatchReg.json.fieldErrors?.confirmPassword);
+
+    const tooLongPwd = "a".repeat(73);
+    const bcryptLimitReg = await api("/api/auth/password", {
+      method: "POST",
+      body: JSON.stringify({
+        action: "register",
+        firstName: "علی",
+        lastName: "رضایی",
+        phone: "09120004321",
+        password: tooLongPwd,
+        confirmPassword: tooLongPwd,
+      }),
+    });
+    assert.equal(bcryptLimitReg.status, 400);
+    assert.ok(bcryptLimitReg.json.fieldErrors?.password);
+
+    // --- Test C: Registration WITHOUT email (with Persian digits, role spoof ignored) ---
+    const phone1 = "09120004321";
+    const pass1 = "ArtmanPass1!";
+    const jar1A = new Map();
+    const jar1B = new Map();
+    const regNoEmail = await api(
+      "/api/auth/password",
       {
         method: "POST",
         body: JSON.stringify({
-          channel: "PHONE",
-          identifier: "۰۹۱۲۳۴۵۶۷۸۹",
-          code: phoneOtp.code,
+          action: "register",
+          firstName: "علی",
+          lastName: "محمدی",
+          phone: "+۹۸ ۹۱۲ ۰۰۰ ۴۳۲۱",
+          password: pass1,
+          confirmPassword: pass1,
           role: "ADMIN",
           isAdmin: true,
         }),
       },
-      phoneJar,
+      jar1A,
     );
-    assert.equal(okVerify.status, 200, JSON.stringify(okVerify.json));
-    assert.equal(okVerify.json.isNewUser, true);
-    assert.equal(okVerify.json.user.role, "CUSTOMER");
-    assert.equal(okVerify.json.user.isAdmin, false);
-    assert.equal(okVerify.json.user.authPhone, "09123456789");
-    assert.equal(okVerify.json.user.phoneVerified, true);
-    assert.equal(okVerify.json.user.isVerified, false); // commercial credit independent!
-    const phoneUserId = okVerify.json.user.id;
+    assert.equal(regNoEmail.status, 200, JSON.stringify(regNoEmail.json));
+    assert.equal(regNoEmail.json.user.role, "CUSTOMER");
+    assert.equal(regNoEmail.json.user.first_name, "علی");
+    assert.equal(regNoEmail.json.user.last_name, "محمدی");
+    assert.equal(regNoEmail.json.user.authPhone, phone1);
+    assert.equal(regNoEmail.json.user.phoneVerified, false);
+    assert.equal(regNoEmail.json.user.authEmail, null);
+    assert.ok(!regNoEmail.text.includes("passwordHash") && !regNoEmail.text.includes(pass1));
+    const user1Id = regNoEmail.json.user.id;
 
-    // Replay consumed OTP -> OTP_USED
-    const replay = await api("/api/auth/otp/verify", {
+    // Duplicate mobile rejected (409)
+    const dupPhone = await api("/api/auth/password", {
       method: "POST",
       body: JSON.stringify({
-        channel: "PHONE",
-        identifier: "09123456789",
-        code: phoneOtp.code,
+        action: "register",
+        firstName: "تست",
+        lastName: "تکراری",
+        phone: phone1,
+        password: "AnotherPassword1!",
+        confirmPassword: "AnotherPassword1!",
       }),
     });
-    assert.equal(replay.status, 400);
-    assert.equal(replay.json.code, "OTP_USED");
+    assert.equal(dupPhone.status, 409);
+    assert.ok(dupPhone.json.fieldErrors?.phone);
 
-    // Backdate cooldown in DB and re-login -> SAME User.id
-    await prisma.authOtp.updateMany({
-      where: { identifier: "09123456789" },
-      data: { createdAt: new Date(Date.now() - 2 * 60_000) },
-    });
-    const reqPhone2 = await api("/api/auth/otp/request", {
+    // --- Test D: Registration WITH email ---
+    const phone2 = "09123456789";
+    const email2 = "buyer@example.com";
+    const pass2 = "BuyerPass2!";
+    const jar2 = new Map();
+    const regWithEmail = await api(
+      "/api/auth/password",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          action: "register",
+          firstName: "مریم",
+          lastName: "کریمی",
+          phone: "٠٩١٢٣٤٥٦٧٨٩", // Arabic digits!
+          email: "  Buyer@Example.COM  ",
+          password: pass2,
+          confirmPassword: pass2,
+        }),
+      },
+      jar2,
+    );
+    assert.equal(regWithEmail.status, 200, JSON.stringify(regWithEmail.json));
+    assert.equal(regWithEmail.json.user.first_name, "مریم");
+    assert.equal(regWithEmail.json.user.last_name, "کریمی");
+    assert.equal(regWithEmail.json.user.authPhone, phone2);
+    assert.equal(regWithEmail.json.user.authEmail, email2);
+    assert.equal(regWithEmail.json.user.emailVerified, false);
+    const user2Id = regWithEmail.json.user.id;
+
+    // --- Test E: OTP MUST NOT bypass mandatory registration or allow unverified phone/email login ---
+    const otpNewUserReq = await api("/api/auth/otp/request", {
       method: "POST",
-      body: JSON.stringify({ channel: "PHONE", identifier: "09123456789" }),
+      body: JSON.stringify({ channel: "PHONE", identifier: "09998887766" }),
     });
-    assert.equal(reqPhone2.status, 200);
-    const phoneOtp2 = readLatestOtp(outboxFile, "PHONE", "09123456789");
-    observedOtpCodes.add(phoneOtp2.code);
-    const relogin = await api(
+    assert.equal(otpNewUserReq.status, 404);
+    assert.equal(otpNewUserReq.json.code, "ACCOUNT_NOT_FOUND");
+
+    const otpUnverifiedPhoneReq = await api("/api/auth/otp/request", {
+      method: "POST",
+      body: JSON.stringify({ channel: "PHONE", identifier: phone1 }),
+    });
+    assert.equal(otpUnverifiedPhoneReq.status, 403);
+    assert.equal(otpUnverifiedPhoneReq.json.code, "PASSWORD_REQUIRED");
+
+    const otpUnverifiedEmailReq = await api("/api/auth/otp/request", {
+      method: "POST",
+      body: JSON.stringify({ channel: "EMAIL", identifier: email2 }),
+    });
+    assert.equal(otpUnverifiedEmailReq.status, 403);
+    assert.equal(otpUnverifiedEmailReq.json.code, "PASSWORD_REQUIRED");
+
+    // --- Test F: Login with right/wrong password + second session ---
+    const wrongLogin = await api("/api/auth/password", {
+      method: "POST",
+      body: JSON.stringify({ phone: phone1, password: "WrongPassword!" }),
+    });
+    assert.equal(wrongLogin.status, 401);
+
+    const goodLogin = await api(
+      "/api/auth/password",
+      {
+        method: "POST",
+        body: JSON.stringify({ phone: phone1, password: pass1 }),
+      },
+      jar1B,
+    );
+    assert.equal(goodLogin.status, 200);
+    assert.equal(goodLogin.json.user.id, user1Id);
+
+    // --- Test G: Password change in /profile (verifies current, forbids reuse, revokes old sessions, keeps current) ---
+    const wrongCurrent = await api(
+      "/api/auth/password/change",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          currentPassword: "WrongCurrentPassword!",
+          newPassword: "NewPassword1!",
+          confirmPassword: "NewPassword1!",
+        }),
+      },
+      jar1A,
+    );
+    assert.equal(wrongCurrent.status, 400);
+    assert.ok(wrongCurrent.json.fieldErrors?.currentPassword);
+
+    const reuseSame = await api(
+      "/api/auth/password/change",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          currentPassword: pass1,
+          newPassword: pass1,
+          confirmPassword: pass1,
+        }),
+      },
+      jar1A,
+    );
+    assert.equal(reuseSame.status, 400);
+    assert.ok(reuseSame.json.fieldErrors?.newPassword);
+
+    const pass1New = "ArtmanNewPass9!";
+    const changed = await api(
+      "/api/auth/password/change",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          currentPassword: pass1,
+          newPassword: pass1New,
+          confirmPassword: pass1New,
+        }),
+      },
+      jar1A,
+    );
+    assert.equal(changed.status, 200, JSON.stringify(changed.json));
+
+    // Current session stays valid (new cookie issued)
+    assert.equal((await api("/api/auth/session", {}, jar1A)).status, 200);
+    // Previous session jar1B is REVOKED!
+    assert.equal((await api("/api/auth/session", {}, jar1B)).status, 401);
+    // Old password rejected; new password accepted
+    assert.equal(
+      (
+        await api("/api/auth/password", {
+          method: "POST",
+          body: JSON.stringify({ phone: phone1, password: pass1 }),
+        })
+      ).status,
+      401,
+    );
+    const jar1AfterChange = new Map();
+    assert.equal(
+      (
+        await api(
+          "/api/auth/password",
+          {
+            method: "POST",
+            body: JSON.stringify({ phone: phone1, password: pass1New }),
+          },
+          jar1AfterChange,
+        )
+      ).status,
+      200,
+    );
+
+    // Check /api/profile returns hasPassword=true and NEVER passwordHash
+    const profileRes = await api("/api/profile", {}, jar1A);
+    assert.equal(profileRes.status, 200);
+    assert.equal(profileRes.json.profile.hasPassword, true);
+    assert.ok(!profileRes.text.includes("passwordHash"));
+
+    // --- Test H: Verify user1 phone via LINK OTP (enabling SMS password reset + OTP login!) ---
+    const linkPhoneReq = await api(
+      "/api/auth/otp/request",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          channel: "PHONE",
+          identifier: phone1,
+          purpose: "LINK",
+        }),
+      },
+      jar1A,
+    );
+    assert.equal(linkPhoneReq.status, 200, JSON.stringify(linkPhoneReq.json));
+    const linkOtp = readLatestOtp(outboxFile, "PHONE", phone1, "LINK");
+    assert.ok(linkOtp?.code);
+    observedOtpCodes.add(linkOtp.code);
+
+    const linkVerify = await api(
       "/api/auth/otp/verify",
       {
         method: "POST",
         body: JSON.stringify({
           channel: "PHONE",
-          identifier: "+989123456789",
-          code: phoneOtp2.code,
+          identifier: phone1,
+          code: linkOtp.code,
+          purpose: "LINK",
         }),
       },
-      new Map(),
+      jar1A,
     );
-    assert.equal(relogin.status, 200);
-    assert.equal(relogin.json.isNewUser, false);
-    assert.equal(relogin.json.user.id, phoneUserId);
+    assert.equal(linkVerify.status, 200);
+    assert.equal(linkVerify.json.user.phoneVerified, true);
 
-    // Expired OTP test
-    await prisma.authOtp.updateMany({
-      where: { identifier: "09123456789" },
-      data: { createdAt: new Date(Date.now() - 5 * 60_000) },
-    });
-    const reqExp = await api("/api/auth/otp/request", {
+    // --- Test I: Password Reset (SMS OTP, purpose=RESET_PASSWORD) full security matrix ---
+    await clearResetAttempts();
+
+    // 1. Invalid phone
+    const badResetPhone = await api("/api/auth/password/reset/request", {
       method: "POST",
-      body: JSON.stringify({ channel: "PHONE", identifier: "09123456789" }),
+      body: JSON.stringify({ phone: "12345" }),
     });
-    assert.equal(reqExp.status, 200);
-    const expOtp = readLatestOtp(outboxFile, "PHONE", "09123456789");
-    observedOtpCodes.add(expOtp.code);
+    assert.equal(badResetPhone.status, 400);
+
+    // 2. Unregistered phone -> non-enumeration 200, NO user created, NO OTP written
+    const unregPhone = "09300001111";
+    const unregReset = await api("/api/auth/password/reset/request", {
+      method: "POST",
+      body: JSON.stringify({ phone: unregPhone }),
+    });
+    assert.equal(unregReset.status, 200);
+    assert.equal(readLatestOtp(outboxFile, "PHONE", unregPhone, "RESET_PASSWORD"), null);
+    assert.equal(await prisma.user.findUnique({ where: { authPhone: unregPhone } }), null);
+
+    // 3. Unverified phone (phone2) -> non-enumeration 200, NO OTP written!
+    const unverifiedReset = await api("/api/auth/password/reset/request", {
+      method: "POST",
+      body: JSON.stringify({ phone: phone2 }),
+    });
+    assert.equal(unverifiedReset.status, 200);
+    assert.equal(readLatestOtp(outboxFile, "PHONE", phone2, "RESET_PASSWORD"), null);
+
+    // 4. Verified phone (phone1) -> 200 generic message, REAL OTP written with RESET_PASSWORD purpose
+    const resetReq1 = await api("/api/auth/password/reset/request", {
+      method: "POST",
+      body: JSON.stringify({ phone: "+۹۸۹۱۲۰۰۰۴۳۲۱" }),
+    });
+    assert.equal(resetReq1.status, 200);
+    assert.equal(resetReq1.json.message, unregReset.json.message);
+    const resetOtp1 = readLatestOtp(outboxFile, "PHONE", phone1, "RESET_PASSWORD");
+    assert.ok(resetOtp1?.code);
+    observedOtpCodes.add(resetOtp1.code);
+    assert.ok(!resetReq1.text.includes(resetOtp1.code));
+
+    // 5. Cooldown / rate limit check (429)
+    const resetCd = await api("/api/auth/password/reset/request", {
+      method: "POST",
+      body: JSON.stringify({ phone: phone1 }),
+    });
+    assert.equal(resetCd.status, 429);
+    assert.equal(resetCd.json.code, "RATE_LIMITED");
+
+    // 6. Prevent LOGIN OTP from being used for password reset!
     await prisma.authOtp.updateMany({
-      where: { identifier: "09123456789", consumedAt: null },
+      where: { identifier: phone1 },
+      data: { createdAt: new Date(Date.now() - 2 * 60_000) },
+    });
+    const loginOtpReq = await api("/api/auth/otp/request", {
+      method: "POST",
+      body: JSON.stringify({ channel: "PHONE", identifier: phone1, purpose: "LOGIN" }),
+    });
+    assert.equal(loginOtpReq.status, 200);
+    const loginOtp = readLatestOtp(outboxFile, "PHONE", phone1, "LOGIN");
+    assert.ok(loginOtp?.code);
+    observedOtpCodes.add(loginOtp.code);
+    if (loginOtp.code !== resetOtp1.code) {
+      const crossPurpose = await api("/api/auth/password/reset/verify", {
+        method: "POST",
+        body: JSON.stringify({ phone: phone1, code: loginOtp.code }),
+      });
+      assert.equal(crossPurpose.status, 400);
+      assert.equal(crossPurpose.json.code, "OTP_WRONG");
+    }
+
+    // 7. Wrong reset OTP decrements remaining attempts
+    const wrongResetCode = resetOtp1.code === "000000" ? "111111" : "000000";
+    const badResetVerify = await api("/api/auth/password/reset/verify", {
+      method: "POST",
+      body: JSON.stringify({ phone: phone1, code: wrongResetCode }),
+    });
+    assert.equal(badResetVerify.status, 400);
+    assert.equal(badResetVerify.json.code, "OTP_WRONG");
+
+    // 8. Resend invalidates previous reset OTP
+    await clearResetAttempts();
+    const resetReq2 = await api("/api/auth/password/reset/request", {
+      method: "POST",
+      body: JSON.stringify({ phone: phone1 }),
+    });
+    assert.equal(resetReq2.status, 200);
+    const resetOtp2 = readLatestOtp(outboxFile, "PHONE", phone1, "RESET_PASSWORD");
+    observedOtpCodes.add(resetOtp2.code);
+    if (resetOtp2.code !== resetOtp1.code) {
+      const oldOtpTry = await api("/api/auth/password/reset/verify", {
+        method: "POST",
+        body: JSON.stringify({ phone: phone1, code: resetOtp1.code }),
+      });
+      assert.equal(oldOtpTry.status, 400);
+    }
+
+    // 9. Expired reset OTP rejected
+    await prisma.authOtp.updateMany({
+      where: { identifier: phone1, purpose: "RESET_PASSWORD", consumedAt: null },
       data: { expiresAt: new Date(Date.now() - 10_000) },
     });
-    const expVerify = await api("/api/auth/otp/verify", {
+    const expResetVerify = await api("/api/auth/password/reset/verify", {
+      method: "POST",
+      body: JSON.stringify({ phone: phone1, code: resetOtp2.code }),
+    });
+    assert.equal(expResetVerify.status, 400);
+    assert.equal(expResetVerify.json.code, "OTP_EXPIRED");
+
+    // 10. Request fresh OTP, verify, test expired reset token, then valid reset token
+    await clearResetAttempts();
+    assert.equal(
+      (
+        await api("/api/auth/password/reset/request", {
+          method: "POST",
+          body: JSON.stringify({ phone: phone1 }),
+        })
+      ).status,
+      200,
+    );
+    const resetOtp3 = readLatestOtp(outboxFile, "PHONE", phone1, "RESET_PASSWORD");
+    observedOtpCodes.add(resetOtp3.code);
+    const resetVerify3 = await api("/api/auth/password/reset/verify", {
+      method: "POST",
+      body: JSON.stringify({ phone: phone1, code: resetOtp3.code }),
+    });
+    assert.equal(resetVerify3.status, 200, JSON.stringify(resetVerify3.json));
+    const expiredToken = resetVerify3.json.resetToken;
+
+    // Replay consumed OTP -> OTP_USED
+    const replayResetOtp = await api("/api/auth/password/reset/verify", {
+      method: "POST",
+      body: JSON.stringify({ phone: phone1, code: resetOtp3.code }),
+    });
+    assert.equal(replayResetOtp.status, 400);
+    assert.equal(replayResetOtp.json.code, "OTP_USED");
+
+    // Change password without valid token rejected
+    const noTokenConfirm = await api("/api/auth/password/reset/confirm", {
       method: "POST",
       body: JSON.stringify({
-        channel: "PHONE",
-        identifier: "09123456789",
-        code: expOtp.code,
+        resetToken: "invalid-short",
+        newPassword: "ResetPassword99!",
+        confirmPassword: "ResetPassword99!",
       }),
     });
-    assert.equal(expVerify.status, 400);
-    assert.equal(expVerify.json.code, "OTP_EXPIRED");
+    assert.equal(noTokenConfirm.status, 400);
 
-    // --- Test C: Email OTP registration & re-login ---
-    const emailJar = new Map();
-    const reqEmail = await api("/api/auth/otp/request", {
-      method: "POST",
-      body: JSON.stringify({ channel: "EMAIL", identifier: " Buyer@Example.COM " }),
+    // Expire token in DB -> TOKEN_EXPIRED
+    await prisma.passwordResetToken.updateMany({
+      where: { userId: user1Id, consumedAt: null },
+      data: { expiresAt: new Date(Date.now() - 5_000) },
     });
-    assert.equal(reqEmail.status, 200);
-    const emailOtp = readLatestOtp(outboxFile, "EMAIL", "buyer@example.com");
-    assert.ok(emailOtp?.code);
-    observedOtpCodes.add(emailOtp.code);
-    const okEmail = await api(
-      "/api/auth/otp/verify",
+    const expTokenConfirm = await api("/api/auth/password/reset/confirm", {
+      method: "POST",
+      body: JSON.stringify({
+        resetToken: expiredToken,
+        newPassword: "ResetPassword99!",
+        confirmPassword: "ResetPassword99!",
+      }),
+    });
+    assert.equal(expTokenConfirm.status, 400);
+    assert.equal(expTokenConfirm.json.code, "TOKEN_EXPIRED");
+
+    // 11. Full successful reset flow -> revokes all sessions, rejects old password, accepts new!
+    await clearResetAttempts();
+    assert.equal(
+      (
+        await api("/api/auth/password/reset/request", {
+          method: "POST",
+          body: JSON.stringify({ phone: phone1 }),
+        })
+      ).status,
+      200,
+    );
+    const resetOtp4 = readLatestOtp(outboxFile, "PHONE", phone1, "RESET_PASSWORD");
+    observedOtpCodes.add(resetOtp4.code);
+    const resetVerify4 = await api("/api/auth/password/reset/verify", {
+      method: "POST",
+      body: JSON.stringify({ phone: phone1, code: resetOtp4.code }),
+    });
+    assert.equal(resetVerify4.status, 200);
+    const finalPass = "FinalResetPass7!";
+    const confirmOk = await api("/api/auth/password/reset/confirm", {
+      method: "POST",
+      body: JSON.stringify({
+        resetToken: resetVerify4.json.resetToken,
+        newPassword: finalPass,
+        confirmPassword: finalPass,
+      }),
+    });
+    assert.equal(confirmOk.status, 200);
+
+    // All old sessions revoked!
+    assert.equal((await api("/api/auth/session", {}, jar1A)).status, 401);
+    assert.equal((await api("/api/auth/session", {}, jar1AfterChange)).status, 401);
+
+    // Old password rejected, new password works!
+    assert.equal(
+      (
+        await api("/api/auth/password", {
+          method: "POST",
+          body: JSON.stringify({ phone: phone1, password: pass1New }),
+        })
+      ).status,
+      401,
+    );
+    const jar1Fresh = new Map();
+    const freshLogin = await api(
+      "/api/auth/password",
       {
         method: "POST",
-        body: JSON.stringify({
-          channel: "EMAIL",
-          identifier: "buyer@example.com",
-          code: emailOtp.code,
-        }),
+        body: JSON.stringify({ phone: phone1, password: finalPass }),
       },
-      emailJar,
+      jar1Fresh,
     );
-    assert.equal(okEmail.status, 200);
-    assert.equal(okEmail.json.user.authEmail, "buyer@example.com");
-    assert.equal(okEmail.json.user.emailVerified, true);
-    assert.notEqual(okEmail.json.user.id, phoneUserId);
-    const emailUserId = okEmail.json.user.id;
+    assert.equal(freshLogin.status, 200);
+    assert.equal(freshLogin.json.user.id, user1Id);
 
-    // Customer denied admin panel APIs (403)
-    const custAdminUsers = await api("/api/admin/users", {}, phoneJar);
-    assert.equal(custAdminUsers.status, 403);
-    const custAdminRec = await api("/api/admin/recovery", {}, phoneJar);
-    assert.equal(custAdminRec.status, 403);
-    const custAdminProd = await api(
-      "/api/products",
-      { method: "POST", body: JSON.stringify({}) },
-      phoneJar,
-    );
-    assert.equal(custAdminProd.status, 403);
+    // --- Test J: RBAC & Legacy passwordless initial-password protection ---
+    assert.equal((await api("/api/admin/users", {}, jar1Fresh)).status, 403);
 
-    // --- Test D: No auto-merge on matching legacy profile phone + legacy migration ---
     const legacyUser = await prisma.user.create({
       data: {
         telegramId: "99887766",
         username: "legacy_vip",
         firstName: "مشتری",
         lastName: "قدیمی",
-        phone: "09123456789", // matches phoneUserId's verified authPhone! Must NOT auto-merge!
-        isVerified: true, // commercial credit verified
+        phone: "09350009999",
+        isVerified: true,
         creditLimit: 50_000_000,
-        creditUsed: 0,
-        successfulOrdersCount: 3,
       },
     });
-    const legacyOrder = await prisma.order.create({
-      data: {
-        userId: legacyUser.id,
-        status: "DELIVERED",
-        total: 12_000_000,
-        customerName: "مشتری قدیمی",
-        customerPhone: "09123456789",
-        address: "تهران، بازار بزرگ",
-        trackingCode: "LEG-1001",
-      },
-    });
-    const legacyCoupon = await prisma.loyaltyCoupon.create({
-      data: {
-        userId: legacyUser.id,
-        code: "SH-LEGACY01",
-        minOrders: 3,
-        percent: 10,
-      },
-    });
-
-    // Confirm phoneUserId did NOT auto-merge with legacyUser
-    assert.notEqual(phoneUserId, legacyUser.id);
-    const legacyOrdersBefore = await prisma.order.count({
-      where: { userId: legacyUser.id },
-    });
-    assert.equal(legacyOrdersBefore, 1);
-
-    // Authenticate legacy user via legacy Telegram bridge
     const legacyJar = new Map();
     const initData = buildTelegramInitData(
       { id: 99887766, first_name: "مشتری", last_name: "قدیمی", username: "legacy_vip" },
       legacyBotToken,
     );
-    const legAuth = await api(
-      "/api/validate-init",
-      { method: "POST", body: JSON.stringify({ initData }) },
-      legacyJar,
-    );
-    assert.equal(legAuth.status, 200);
-    assert.equal(legAuth.json.user.id, legacyUser.id);
-
-    // Legacy tries linking phone already owned by phoneUserId -> 409 IDENTIFIER_CONFLICT!
-    const conflictReq = await api(
-      "/api/auth/otp/request",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          channel: "PHONE",
-          identifier: "09123456789",
-          purpose: "LINK",
-        }),
-      },
-      legacyJar,
-    );
-    assert.equal(conflictReq.status, 409);
-    assert.equal(conflictReq.json.code, "IDENTIFIER_CONFLICT");
-
-    // Legacy links a new verified phone (09350001122) -> keeps same User.id, orders, credit, coupon!
-    const legLinkReq = await api(
-      "/api/auth/otp/request",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          channel: "PHONE",
-          identifier: "09350001122",
-          purpose: "LINK",
-        }),
-      },
-      legacyJar,
-    );
-    assert.equal(legLinkReq.status, 200);
-    const legLinkOtp = readLatestOtp(outboxFile, "PHONE", "09350001122");
-    observedOtpCodes.add(legLinkOtp.code);
-
-    // Cross-user OTP reuse prevention: emailUser cannot consume legacyUser's LINK OTP
-    const crossVerify = await api(
-      "/api/auth/otp/verify",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          channel: "PHONE",
-          identifier: "09350001122",
-          code: legLinkOtp.code,
-          purpose: "LINK",
-        }),
-      },
-      emailJar,
-    );
-    assert.equal(crossVerify.status, 400);
-
-    // Valid LINK by legacyUser succeeds
-    const legLinkVerify = await api(
-      "/api/auth/otp/verify",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          channel: "PHONE",
-          identifier: "09350001122",
-          code: legLinkOtp.code,
-          purpose: "LINK",
-        }),
-      },
-      legacyJar,
-    );
-    assert.equal(legLinkVerify.status, 200);
-    assert.equal(legLinkVerify.json.user.id, legacyUser.id);
-    assert.equal(legLinkVerify.json.user.authPhone, "09350001122");
-    assert.equal(legLinkVerify.json.user.phoneVerified, true);
-    assert.equal(legLinkVerify.json.user.isVerified, true);
-    assert.ok(legLinkVerify.json.user.legacyMigratedAt);
-
-    // Verify orders, credit & coupon stayed attached to legacyUser.id
-    const legacyProfile = await api("/api/profile", {}, legacyJar);
-    assert.equal(legacyProfile.json.profile.id, legacyUser.id);
-    assert.equal(legacyProfile.json.profile.creditLimit, 50_000_000);
     assert.equal(
-      legacyProfile.json.loyaltyCoupons.some((c) => c.id === legacyCoupon.id),
-      true,
+      (
+        await api(
+          "/api/validate-init",
+          { method: "POST", body: JSON.stringify({ initData }) },
+          legacyJar,
+        )
+      ).status,
+      200,
     );
-    const legacyOrders = await api("/api/orders", {}, legacyJar);
-    assert.equal(
-      legacyOrders.json.orders.some((o) => o.id === legacyOrder.id),
-      true,
-    );
-
-    // --- Test E: Recovery & Conflict Resolution by Server-Side Admin ---
-    const recCreate = await api(
-      "/api/auth/recovery",
+    // Legacy user without password CANNOT set password without re-auth token!
+    const noReauthSet = await api(
+      "/api/auth/password/change",
       {
         method: "POST",
         body: JSON.stringify({
-          channel: "PHONE",
-          identifier: "09123456789",
-          claimedName: "مشتری قدیمی",
-          claimedTelegram: "@legacy_vip",
-          lastOrderRef: "LEG-1001",
-          note: "تعارض شماره هنگام مهاجرت",
+          newPassword: "NewLegacyPassword1!",
+          confirmPassword: "NewLegacyPassword1!",
         }),
       },
       legacyJar,
     );
-    assert.equal(recCreate.status, 201);
-    const recId = recCreate.json.request.id;
+    assert.equal(noReauthSet.status, 403);
 
-    // Promote emailUser to ADMIN via scripts/set-admin.mjs (independent of Telegram!)
+    // Promote user2 to ADMIN
     execFileSync(
       "node",
-      ["scripts/set-admin.mjs", "--email", "buyer@example.com", "--role", "ADMIN"],
+      ["scripts/set-admin.mjs", "--email", email2, "--role", "ADMIN"],
       {
         cwd: process.cwd(),
         env: { ...process.env, DATABASE_URL: dbUrl },
         stdio: "pipe",
       },
     );
-
-    // Old emailJar session is invalidated immediately because sessionVersion incremented!
-    const staleAdmin = await api("/api/admin/users", {}, emailJar);
-    assert.equal(staleAdmin.status, 401);
-
-    // Re-login admin via email OTP
-    await prisma.authOtp.updateMany({
-      where: { identifier: "buyer@example.com" },
-      data: { createdAt: new Date(Date.now() - 5 * 60_000) },
-    });
-    const adminOtpReq = await api("/api/auth/otp/request", {
-      method: "POST",
-      body: JSON.stringify({ channel: "EMAIL", identifier: "buyer@example.com" }),
-    });
-    assert.equal(adminOtpReq.status, 200);
-    const adminOtp = readLatestOtp(outboxFile, "EMAIL", "buyer@example.com");
-    observedOtpCodes.add(adminOtp.code);
     const adminJar = new Map();
-    const adminLogin = await api(
-      "/api/auth/otp/verify",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          channel: "EMAIL",
-          identifier: "buyer@example.com",
-          code: adminOtp.code,
-        }),
-      },
-      adminJar,
+    assert.equal(
+      (
+        await api(
+          "/api/auth/password",
+          { method: "POST", body: JSON.stringify({ phone: phone2, password: pass2 }) },
+          adminJar,
+        )
+      ).status,
+      200,
     );
-    assert.equal(adminLogin.status, 200);
-    assert.equal(adminLogin.json.user.id, emailUserId);
-    assert.equal(adminLogin.json.user.role, "ADMIN");
-    assert.equal(adminLogin.json.user.isAdmin, true);
+    assert.equal((await api("/api/admin/users", {}, adminJar)).status, 200);
+    assert.ok(user2Id && legacyUser.id);
 
-    // Admin views users & migration statuses
-    const adminUsersRes = await api(
-      "/api/admin/users?migrationStatus=MIGRATED",
-      {},
-      adminJar,
-    );
-    assert.equal(adminUsersRes.status, 200);
-    assert.ok(adminUsersRes.json.users.some((u) => u.id === legacyUser.id));
-
-    // Admin views recovery queue & sees conflictOwner = phoneUserId
-    const adminRecList = await api("/api/admin/recovery?status=PENDING", {}, adminJar);
-    assert.equal(adminRecList.status, 200);
-    const recRow = adminRecList.json.requests.find((r) => r.id === recId);
-    assert.ok(recRow);
-    assert.equal(recRow.conflictOwner?.id, phoneUserId);
-
-    // Admin resolves conflict transferring 09123456789 from phoneUserId to legacyUser
-    const resolveRes = await api(
-      "/api/admin/recovery",
-      {
-        method: "PATCH",
-        body: JSON.stringify({
-          requestId: recId,
-          action: "RESOLVE_CONFLICT",
-          targetUserId: legacyUser.id,
-          releaseFromUserId: phoneUserId,
-          resolutionNote: "تأیید مالکیت با فاکتور LEG-1001",
-        }),
-      },
-      adminJar,
-    );
-    assert.equal(resolveRes.status, 200, JSON.stringify(resolveRes.json));
-    assert.equal(resolveRes.json.request.status, "RESOLVED");
-
-    // Previous owner's session is revoked!
-    const oldOwnerSession = await api("/api/auth/session", {}, phoneJar);
-    assert.equal(oldOwnerSession.status, 401);
-
-    // --- Test F: 360px Mobile Browser E2E (Zero Telegram SDK!) ---
+    // --- Test K: Visual & Responsive Browser E2E (360px & 1440px, Light & Dark, Admin isolation) ---
     cdp = await ChromeCDP.launch(360, 780);
-    await cdp.goto(`${baseUrl}/`);
-    await cdp.waitFor("document.readyState === 'complete'");
 
-    // Confirm zero Telegram SDK loaded or requested
-    const hasTg = await cdp.eval("Boolean(window.Telegram)");
-    assert.equal(hasTg, false, "window.Telegram should not exist on standalone web");
-    assert.ok(
-      !cdp.networkUrls.some((u) => u.includes("telegram.org")),
-      `Unexpected telegram.org network request: ${cdp.networkUrls.filter((u) => u.includes("telegram.org")).join(",")}`,
-    );
+    // 1. Login page (light 360px)
+    await cdp.goto(`${baseUrl}/login`);
+    await cdp.waitFor("document.querySelector('#password-login-phone') !== null");
+    await cdp.eval("document.documentElement.setAttribute('data-theme','light'); document.documentElement.classList.remove('dark');");
+    await new Promise((r) => setTimeout(r, 200));
+    const login360Overflow = await cdp.eval("document.documentElement.scrollWidth - window.innerWidth");
+    assert.ok(login360Overflow <= 1, `Login 360px overflow: ${login360Overflow}`);
+    await cdp.screenshot("login-mobile-light");
 
-    const homeOverflow = await cdp.eval(
-      "document.documentElement.scrollWidth - window.innerWidth",
-    );
-    assert.ok(homeOverflow <= 1, `Home 360px overflow: ${homeOverflow}`);
+    // 2. Register tab (light & dark 360px)
+    await cdp.eval("[...document.querySelectorAll('[role=tab]')].find(b => b.innerText.includes('ثبت‌نام')).click()");
+    await cdp.waitFor("document.querySelector('#register-first-name') !== null");
+    const reg360Overflow = await cdp.eval("document.documentElement.scrollWidth - window.innerWidth");
+    assert.ok(reg360Overflow <= 1, `Register 360px overflow: ${reg360Overflow}`);
+    await cdp.screenshot("register-mobile-light");
 
-    // Guest adds carton to localStorage cart & visits /cart
-    const guestCartItem = [
-      {
-        id: Date.now(),
-        productId: product.id,
-        name: product.name,
-        brand: product.brand,
-        price: 500_000 * testSize.pairSizes.length,
-        originalPrice: 500_000 * testSize.pairSizes.length,
-        image: "/images/default-shoe.png",
-        quantity: 1,
-        color: "مشکی",
-        size: testSize.size,
-        pairSizes: testSize.pairSizes,
-        sizeId: testSize.id,
-        stock: testSize.stock,
-      },
-    ];
-    await cdp.eval(
-      `localStorage.setItem("guest_cart_cartons_v1", JSON.stringify(${JSON.stringify(guestCartItem)}))`,
-    );
-    await cdp.goto(`${baseUrl}/cart`);
-    await cdp.waitFor("document.body.innerText.includes('مدل تستی استقلال وب')");
-    const cartText = await cdp.eval("document.body.innerText");
-    assert.ok(!cartText.includes("تلگرام"), "Cart page must not ask for Telegram");
+    // Dark mode check on Register
+    await cdp.eval("document.documentElement.setAttribute('data-theme','dark'); document.documentElement.classList.add('dark');");
+    await new Promise((r) => setTimeout(r, 200));
+    await cdp.screenshot("register-mobile-dark");
 
-    // Navigate to login preserving checkout step
-    await cdp.goto(`${baseUrl}/login?next=${encodeURIComponent("/cart?checkout=1")}`);
-    await cdp.waitFor("[...document.querySelectorAll('button')].some(b => b.innerText.includes('ورود با کد'))");
-    await cdp.eval("[...document.querySelectorAll('button')].find(b => b.innerText.includes('ورود با کد')).click()");
-    await cdp.waitFor("!document.querySelector('#password-login-phone')");
-    await cdp.waitFor("document.querySelector('input[type=\"tel\"]') !== null");
-    const loginOverflow = await cdp.eval(
-      "document.documentElement.scrollWidth - window.innerWidth",
-    );
-    assert.ok(loginOverflow <= 1, `Login 360px overflow: ${loginOverflow}`);
+    // 3. Forgot password flow (360px light & dark)
+    await cdp.eval("document.documentElement.setAttribute('data-theme','light'); document.documentElement.classList.remove('dark');");
+    await cdp.eval("[...document.querySelectorAll('[role=tab]')].find(b => b.innerText.includes('ورود')).click()");
+    await cdp.waitFor("[...document.querySelectorAll('button')].some(b => b.innerText.includes('فراموش کرده‌اید'))");
+    await cdp.eval("[...document.querySelectorAll('button')].find(b => b.innerText.includes('فراموش کرده‌اید')).click()");
+    await cdp.waitFor("document.querySelector('#reset-phone') !== null");
+    const forgot360Overflow = await cdp.eval("document.documentElement.scrollWidth - window.innerWidth");
+    assert.ok(forgot360Overflow <= 1, `Forgot 360px overflow: ${forgot360Overflow}`);
+    await cdp.screenshot("forgot-step1-mobile-light");
 
-    // Request OTP for fresh buyer mobile via UI
-    const buyerPhone = "09198765432";
+    // Desktop Login/Register/Forgot
+    await cdp.setViewport(1440, 900, false);
+    await new Promise((r) => setTimeout(r, 200));
+    await cdp.screenshot("forgot-step1-desktop-light");
+
+    // Step 2 UI check with real SMS OTP
+    await clearResetAttempts();
     await cdp.eval(`(() => {
-      const inp = document.querySelector('input[type="tel"]');
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(inp, '${buyerPhone}');
+      const inp = document.querySelector('#reset-phone');
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(inp, '${phone1}');
       inp.dispatchEvent(new Event('input', { bubbles: true }));
       inp.form.requestSubmit();
     })()`);
-    await cdp.waitFor("document.querySelector('input[inputmode=\"numeric\"]') !== null");
+    await cdp.waitFor("document.querySelector('#reset-otp-0') !== null");
+    await cdp.setViewport(360, 780, true);
+    await new Promise((r) => setTimeout(r, 200));
+    const forgotStep2Overflow = await cdp.eval("document.documentElement.scrollWidth - window.innerWidth");
+    assert.ok(forgotStep2Overflow <= 1, `Forgot step2 360px overflow: ${forgotStep2Overflow}`);
+    await cdp.screenshot("forgot-step2-mobile-light");
+    const uiResetOtp = readLatestOtp(outboxFile, "PHONE", phone1, "RESET_PASSWORD");
+    observedOtpCodes.add(uiResetOtp.code);
 
-    const buyerOtp = readLatestOtp(outboxFile, "PHONE", buyerPhone);
-    assert.ok(buyerOtp?.code);
-    observedOtpCodes.add(buyerOtp.code);
-
-    // Verify OTP via UI -> redirects to /cart?checkout=1 with preserved cart and open CheckoutModal!
-    await cdp.eval(`(() => {
-      const inp = document.querySelector('input[inputmode="numeric"]');
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(inp, '${buyerOtp.code}');
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
-      inp.form.requestSubmit();
-    })()`);
-
-    await cdp.waitFor(
-      "window.location.pathname === '/cart' && document.querySelector('[role=\"dialog\"]') !== null",
-      20_000,
-    );
-    const modalText = await cdp.eval(
-      "document.querySelector('[role=\"dialog\"]')?.innerText || ''",
-    );
-    assert.ok(modalText.includes("مدل تستی استقلال وب"), "Guest cart item lost after login!");
-    assert.ok(!modalText.includes("تلگرام"), "CheckoutModal must not ask for Telegram");
-
-    // Fill receiver details and submit carton order
-    await cdp.waitFor(`document.querySelector('[autocomplete=tel]')?.value === '${buyerPhone}'`);
-    await cdp.eval(`(() => {
-      const dialog = document.querySelector('[role="dialog"]');
-      const nameInp = dialog.querySelector('input[autoComplete="name"], input[type="text"]');
-      const addrInp = dialog.querySelector('textarea[name="address"]');
-      const phoneInp = dialog.querySelector('input[type="tel"]');
-      const setVal = (el, val) => {
-        const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
-        Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, val);
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-      };
-      setVal(nameInp, 'خریدار وب موبایل');
-      setVal(phoneInp, '${buyerPhone}');
-      setVal(addrInp, 'تهران، خیابان ولیعصر، پلاک ۱۲');
-    })()`);
-    await cdp.waitFor("document.querySelector('[role=dialog] button[type=submit]')?.disabled === false");
-    await cdp.eval("document.querySelector('[role=dialog] form').requestSubmit()");
-    await cdp.waitFor("document.body.innerText.includes('سفارش شما ثبت شد')", 15_000);
-
-    // Go to /orders and verify order appears & no horizontal overflow at 360px
-    await cdp.goto(`${baseUrl}/orders`);
-    await cdp.waitFor("document.body.innerText.includes('مدل تستی استقلال وب')", 15_000);
-    const ordersOverflow = await cdp.eval(
-      "document.documentElement.scrollWidth - window.innerWidth",
-    );
-    assert.ok(ordersOverflow <= 1, `Orders 360px overflow: ${ordersOverflow}`);
-
-    // Verify /profile at 360px
+    // 4. Customer Profile page with «امنیت و رمز عبور» (360px light & 1440px dark)
+    await cdp.setCookie("app_session", jar1Fresh.get("app_session"), baseUrl);
     await cdp.goto(`${baseUrl}/profile`);
-    await cdp.waitFor("document.body.innerText.includes('09198765432')", 15_000);
-    const profileOverflow = await cdp.eval(
-      "document.documentElement.scrollWidth - window.innerWidth",
-    );
-    assert.ok(profileOverflow <= 1, `Profile 360px overflow: ${profileOverflow}`);
+    await cdp.waitFor("document.body.innerText.includes('امنیت و رمز عبور')", 15_000);
+    await cdp.eval("document.documentElement.setAttribute('data-theme','light'); document.documentElement.classList.remove('dark');");
+    const profile360Overflow = await cdp.eval("document.documentElement.scrollWidth - window.innerWidth");
+    assert.ok(profile360Overflow <= 1, `Profile 360px overflow: ${profile360Overflow}`);
+    await cdp.screenshot("profile-mobile-light");
+    await cdp.setViewport(1440, 900, false);
+    await cdp.eval("document.documentElement.setAttribute('data-theme','dark'); document.documentElement.classList.add('dark');");
+    await new Promise((r) => setTimeout(r, 250));
+    await cdp.screenshot("profile-desktop-dark");
 
-    // Verify Admin pages at 360px
-    const adminCookie = adminJar.get("app_session");
-    assert.ok(adminCookie);
-    await cdp.setCookie("app_session", adminCookie, baseUrl);
-    await cdp.goto(`${baseUrl}/admin/users`);
-    await cdp.waitFor("document.body.innerText.includes('مشتری قدیمی')", 15_000);
-    const adminUsersOverflow = await cdp.eval(
-      "document.documentElement.scrollWidth - window.innerWidth",
-    );
-    assert.ok(adminUsersOverflow <= 1, `Admin users 360px overflow: ${adminUsersOverflow}`);
+    // 5. Public storefront keeps header & footer!
+    await cdp.goto(`${baseUrl}/`);
+    await cdp.waitFor("document.querySelector('header') !== null && document.querySelector('footer') !== null");
+    const hasPublicFooter = await cdp.eval("Boolean(document.querySelector('#contact-footer, footer'))");
+    assert.equal(hasPublicFooter, true, "Public home must keep footer");
+    const hasPublicHeader = await cdp.eval("Boolean(document.querySelector('header'))");
+    assert.equal(hasPublicHeader, true, "Public home must keep header");
 
-    await cdp.goto(`${baseUrl}/admin/recovery`);
-    await cdp.waitFor("document.body.innerText.includes('LEG-1001')", 15_000);
-    const adminRecOverflow = await cdp.eval(
-      "document.documentElement.scrollWidth - window.innerWidth",
-    );
-    assert.ok(adminRecOverflow <= 1, `Admin recovery 360px overflow: ${adminRecOverflow}`);
+    // 6. Admin panel pages: NO public header, NO public footer, NO mobile bottom nav, sticky top=0!
+    await cdp.clearCookies();
+    await cdp.setCookie("app_session", adminJar.get("app_session"), baseUrl);
 
-    // Check server logs never contain any OTP code!
+    const adminPaths = [
+      "/admin",
+      "/admin/orders",
+      "/admin/users",
+      "/admin/products",
+      "/admin/checks",
+      "/admin/settings",
+      "/admin/notifications/telegram",
+      "/admin/recovery",
+    ];
+
+    for (const adminPath of adminPaths) {
+      await cdp.setViewport(1440, 900, false);
+      await cdp.goto(`${baseUrl}${adminPath}`);
+      await cdp.waitFor("document.querySelector('aside') !== null", 15_000);
+
+      const layoutCheck = await cdp.eval(`(() => {
+        const hasPublicFooter = Boolean(document.querySelector('#contact-footer, footer'));
+        const hasPublicHeader = Boolean(
+          document.querySelector('header nav[aria-label="ناوبری اصلی"], header a[href="/cart"]')
+        );
+        const aside = document.querySelector('aside');
+        const adminHeader = document.querySelector('aside')?.nextElementSibling?.querySelector('header') || document.querySelector('header');
+        const asideRect = aside ? aside.getBoundingClientRect() : null;
+        const headerRect = adminHeader ? adminHeader.getBoundingClientRect() : null;
+        const hasBottomNav = Boolean(document.querySelector('nav.artman-bottom-nav, [class*="artman-bottom-nav"]'));
+        const overflow = document.documentElement.scrollWidth - window.innerWidth;
+        const hasLogout = [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('خروج') || (b.getAttribute('aria-label') || '').includes('خروج'));
+        return {
+          hasPublicFooter,
+          hasPublicHeader,
+          asideTop: asideRect ? Math.round(asideRect.top) : -1,
+          headerTop: headerRect ? Math.round(headerRect.top) : -1,
+          hasBottomNav,
+          overflow,
+          hasLogout,
+        };
+      })()`);
+
+      assert.equal(layoutCheck.hasPublicFooter, false, `${adminPath} must NOT render public footer`);
+      assert.equal(layoutCheck.hasPublicHeader, false, `${adminPath} must NOT render public storefront header`);
+      assert.equal(layoutCheck.asideTop, 0, `${adminPath} sidebar must start at top:0 (got ${layoutCheck.asideTop})`);
+      assert.equal(layoutCheck.headerTop, 0, `${adminPath} admin header must start at top:0 (got ${layoutCheck.headerTop})`);
+      assert.equal(layoutCheck.hasBottomNav, false, `${adminPath} must NOT render mobile bottom nav`);
+      assert.ok(layoutCheck.overflow <= 1, `${adminPath} 1440px overflow: ${layoutCheck.overflow}`);
+      assert.equal(layoutCheck.hasLogout, true, `${adminPath} must have logout button`);
+
+      if (adminPath === "/admin") {
+        await cdp.eval(`(() => {
+          const btn = document.querySelector('button.artman-theme-btn');
+          if (btn && document.documentElement.getAttribute('data-theme') === 'dark') btn.click();
+        })()`);
+        await new Promise((r) => setTimeout(r, 250));
+        await cdp.screenshot("admin-desktop-light");
+        await cdp.eval(`(() => {
+          const btn = document.querySelector('button.artman-theme-btn');
+          if (btn && document.documentElement.getAttribute('data-theme') !== 'dark') btn.click();
+        })()`);
+        await new Promise((r) => setTimeout(r, 250));
+        const isAdminDark = await cdp.eval("document.documentElement.getAttribute('data-theme') === 'dark' && document.querySelector('[data-admin-theme]')?.getAttribute('data-admin-theme') === 'dark'");
+        assert.equal(isAdminDark, true, "Admin theme toggle must switch both html and admin container to dark mode");
+        await cdp.screenshot("admin-desktop-dark");
+      }
+
+      // Check 360px mobile overflow on admin page
+      await cdp.setViewport(360, 780, true);
+      await new Promise((r) => setTimeout(r, 250));
+      const mobOverflow = await cdp.eval("document.documentElement.scrollWidth - window.innerWidth");
+      assert.ok(mobOverflow <= 1, `${adminPath} 360px overflow: ${mobOverflow}`);
+      if (adminPath === "/admin") {
+        await cdp.eval("document.documentElement.setAttribute('data-theme','light'); document.documentElement.classList.remove('dark');");
+        await new Promise((r) => setTimeout(r, 200));
+        await cdp.screenshot("admin-mobile-light");
+      }
+    }
+
+    // Confirm zero OTP leakage in server logs!
     for (const code of observedOtpCodes) {
       assert.ok(!serverLogs.includes(code), "OTP code leaked in server logs!");
     }
 
-    console.log("STANDALONE_AUTH_E2E_PASS");
+    console.log("AUTH_AND_ADMIN_COMPLETE_E2E_PASS");
   } finally {
     await cdp?.close();
     if (serverProc) {

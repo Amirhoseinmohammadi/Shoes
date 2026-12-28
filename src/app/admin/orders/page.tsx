@@ -943,7 +943,7 @@ export default function AdminOrdersPage() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen bg-[var(--artman-ivory)] py-6 text-[var(--artman-ink)] sm:py-8"
+      className="min-h-full bg-[var(--artman-ivory)] py-6 text-[var(--artman-ink)] sm:py-8"
     >
       <datalist id="artman-carriers">
         {CARRIER_OPTIONS.map((carrier) => (

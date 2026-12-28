@@ -19,6 +19,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   ChevronLeft,
+  LogOut,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useArtmanTheme } from "@/contexts/ThemeContext";
@@ -109,7 +110,7 @@ function resolvePageTitle(pathname: string): string {
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/admin";
   const router = useRouter();
-  const { user, isAdmin, loading: authLoading } = useAuth();
+  const { user, isAdmin, loading: authLoading, logout } = useAuth();
   const { resolvedTheme } = useArtmanTheme();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -166,7 +167,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div
         dir="rtl"
         data-admin-theme={resolvedTheme}
-        className="artman-surface min-h-[65vh] w-full overflow-x-clip bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-colors duration-200"
+        className="artman-surface min-h-screen w-full overflow-x-clip bg-[var(--artman-soft)] text-[var(--artman-ink)] transition-colors duration-200"
       >
         {children}
       </div>
@@ -226,7 +227,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Collapsible RTL Sidebar (240px <-> 72px) */}
       <aside
         aria-label="منوی کناری مدیریت"
-        className={`hidden shrink-0 border-l border-[var(--artman-border)] bg-[var(--artman-card)] transition-[width] duration-200 ease-out lg:sticky lg:top-[69px] lg:flex lg:h-[calc(100dvh-69px)] lg:flex-col ${
+        className={`hidden shrink-0 border-l border-[var(--artman-border)] bg-[var(--artman-card)] transition-[width] duration-200 ease-out lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col ${
           collapsed ? "w-[72px]" : "w-[240px]"
         }`}
       >
@@ -279,6 +280,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             />
             {!collapsed && <span className="truncate">بازگشت به فروشگاه</span>}
           </Link>
+
+          <button
+            type="button"
+            onClick={() => void logout()}
+            title={collapsed ? "خروج از حساب" : undefined}
+            aria-label="خروج از حساب"
+            className={`flex min-h-[44px] w-full cursor-pointer items-center rounded-[14px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] text-sm font-medium text-[var(--artman-status-danger-fg)] transition-opacity hover:opacity-90 ${
+              collapsed ? "justify-center px-0" : "gap-2.5 px-3"
+            }`}
+          >
+            <LogOut
+              className="h-[18px] w-[18px] shrink-0"
+              aria-hidden="true"
+            />
+            {!collapsed && <span className="truncate">خروج از حساب</span>}
+          </button>
 
           <button
             type="button"
@@ -374,6 +391,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               />
               <span>بازگشت به فروشگاه</span>
             </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                void logout();
+              }}
+              className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] px-3 text-sm font-medium text-[var(--artman-status-danger-fg)] transition-opacity hover:opacity-90"
+            >
+              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>خروج از حساب</span>
+            </button>
           </div>
         </div>
       </SlideSheetMotion>
@@ -381,7 +410,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Admin Shell Top Header Bar */}
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[var(--artman-border)] bg-[var(--artman-card)] px-3 sm:top-[69px] sm:px-5 lg:px-6">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[var(--artman-border)] bg-[var(--artman-card)] px-3 sm:px-5 lg:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {/* Mobile Menu Trigger */}
             <button
@@ -432,6 +461,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </button>
 
             <ThemeToggleButton variant="admin" />
+
+            <button
+              type="button"
+              onClick={() => void logout()}
+              aria-label="خروج از حساب"
+              title="خروج از حساب"
+              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[12px] border border-[var(--artman-status-danger-border)] bg-[var(--artman-status-danger-bg)] px-2.5 text-xs font-semibold text-[var(--artman-status-danger-fg)] transition-opacity hover:opacity-90 sm:px-3"
+            >
+              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="hidden md:inline">خروج</span>
+            </button>
           </div>
         </header>
 
