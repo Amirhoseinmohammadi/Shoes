@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Package, ShoppingBag, Store, User } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const toFaDigits = (n: number) =>
@@ -13,6 +13,22 @@ const toFaDigits = (n: number) =>
 export default function BottomNavigation() {
   const pathname = usePathname();
   const { totalItems } = useCart();
+  const [cartBump, setCartBump] = useState(false);
+
+  useEffect(() => {
+    let rafId = 0;
+    const onCartAdded = () => {
+      setCartBump(false);
+      rafId = window.requestAnimationFrame(() => {
+        setCartBump(true);
+      });
+    };
+    window.addEventListener("artman:cart-added", onCartAdded);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("artman:cart-added", onCartAdded);
+    };
+  }, []);
 
   const navItems = useMemo(
     () => [
@@ -70,16 +86,30 @@ export default function BottomNavigation() {
             >
               <span className="relative inline-flex shrink-0 items-center justify-center">
                 <Icon
-                  className="h-[18px] w-[18px] shrink-0"
+                  onAnimationEnd={
+                    item.id === "cart" ? () => setCartBump(false) : undefined
+                  }
+                  className={`h-[18px] w-[18px] shrink-0 ${
+                    item.id === "cart" && cartBump
+                      ? "artman-cart-icon-bump"
+                      : ""
+                  }`}
                   strokeWidth={isActive ? 2.25 : 1.9}
                   aria-hidden="true"
                 />
                 {item.badge > 0 && (
                   <span
+                    onAnimationEnd={
+                      item.id === "cart" ? () => setCartBump(false) : undefined
+                    }
                     className={`absolute -top-2 -left-2.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-black tabular-nums ${
                       isActive
                         ? "bg-[var(--artman-inverse-bg)] text-[var(--artman-inverse-fg)]"
                         : "bg-[var(--artman-btn-bg)] text-[var(--artman-btn-fg)]"
+                    } ${
+                      item.id === "cart" && cartBump
+                        ? "artman-cart-badge-bump"
+                        : ""
                     }`}
                   >
                     {item.badge > 9 ? "۹+" : toFaDigits(item.badge)}

@@ -64,11 +64,10 @@ export function ArtmanLogo({
         viewBox="0 0 64 64"
         fill="none"
         role={decorative ? undefined : "img"}
-        aria-label={decorative ? undefined : "Artman Shoes"}
+        aria-label={decorative ? undefined : "آرتمن شوز"}
         aria-hidden={decorative ? true : undefined}
         className={className}
       >
-        {!decorative && <title>Artman Shoes</title>}
         <g stroke={ink} strokeLinecap="round" strokeLinejoin="round">
           {shouldDraw ? (
             <>
@@ -183,11 +182,10 @@ export function ArtmanLogo({
       viewBox="0 0 360 112"
       fill="none"
       role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : "ARTMAN Shoes Designer"}
+      aria-label={decorative ? undefined : "آرتمن شوز"}
       aria-hidden={decorative ? true : undefined}
       className={className}
     >
-      {!decorative && <title>ARTMAN Shoes Designer</title>}
 
       <g transform="translate(8, 12)" strokeLinecap="round" strokeLinejoin="round">
         {shouldDraw ? (
@@ -489,7 +487,7 @@ export function ArtmanLogo({
             fontStyle="italic"
             fontSize="16"
             letterSpacing="1.4"
-            aria-hidden={decorative ? true : undefined}
+            aria-hidden="true"
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: 0.5, ease: DRAW_EASE }}
@@ -526,7 +524,7 @@ export function ArtmanLogo({
             fontStyle="italic"
             fontSize="16"
             letterSpacing="1.4"
-            aria-hidden={decorative ? true : undefined}
+            aria-hidden="true"
           >
             Shoes Designer
           </text>

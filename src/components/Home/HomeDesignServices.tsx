@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { Layers, PenTool, Phone, Ruler } from "lucide-react";
 import {
   HOME_CONTACT_FALLBACK_PHONE,
@@ -23,9 +26,41 @@ interface HomeDesignServicesProps {
   telHref?: string;
 }
 
+type DrawState = "idle" | "pending" | "drawn";
+
 export default function HomeDesignServices({
   telHref = formatTelHref(HOME_CONTACT_FALLBACK_PHONE),
 }: HomeDesignServicesProps) {
+  const blueprintRef = useRef<SVGSVGElement>(null);
+  const [drawState, setDrawState] = useState<DrawState>("idle");
+
+  useEffect(() => {
+    const el = blueprintRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    setDrawState("pending");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setDrawState("drawn");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
       aria-labelledby="home-design-services-title"
@@ -82,7 +117,7 @@ export default function HomeDesignServices({
               <div className="mt-7 sm:mt-8">
                 <a
                   href={telHref}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#F5C518] px-6 py-2.5 text-[14px] font-extrabold text-[#1E1C1F] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#ffcf2c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5C518] sm:px-7 sm:text-[15px]"
+                  className="artman-pressable inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#F5C518] px-6 py-2.5 text-[14px] font-extrabold text-[#1E1C1F] hover:bg-[#ffcf2c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5C518] sm:px-7 sm:text-[15px]"
                 >
                   <Phone
                     className="h-[18px] w-[18px] shrink-0"
@@ -98,11 +133,13 @@ export default function HomeDesignServices({
             <div className="flex items-center justify-center md:col-span-5">
               <div className="relative flex w-full max-w-[420px] items-center justify-center rounded-[22px] border border-white/10 bg-black/20 p-4 sm:rounded-[26px] sm:p-5">
                 <svg
+                  ref={blueprintRef}
+                  data-draw-state={drawState}
                   viewBox="0 0 420 260"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                   aria-hidden="true"
-                  className="h-auto w-full max-w-[420px] select-none"
+                  className="artman-blueprint-svg h-auto w-full max-w-[420px] select-none"
                 >
                   {/* Subtle drafting grid */}
                   <g stroke="rgba(255,255,255,0.06)" strokeWidth="0.75">
@@ -180,6 +217,9 @@ export default function HomeDesignServices({
                     stroke="#F5C518"
                     strokeWidth="2"
                     strokeLinejoin="round"
+                    pathLength={1}
+                    className="artman-draw-path"
+                    style={{ ["--draw-delay" as string]: "0ms" }}
                   />
 
                   {/* Sole & toe-spring profile */}
@@ -188,6 +228,9 @@ export default function HomeDesignServices({
                     stroke="rgba(255,255,255,0.75)"
                     strokeWidth="1.25"
                     strokeLinecap="round"
+                    pathLength={1}
+                    className="artman-draw-path"
+                    style={{ ["--draw-delay" as string]: "180ms" }}
                   />
                   <path
                     d="M 88 192 C 132 195, 180 191, 228 193 C 274 195, 314 192, 342 186"
@@ -195,6 +238,9 @@ export default function HomeDesignServices({
                     strokeOpacity="0.6"
                     strokeWidth="1"
                     strokeLinecap="round"
+                    pathLength={1}
+                    className="artman-draw-path"
+                    style={{ ["--draw-delay" as string]: "260ms" }}
                   />
 
                   {/* Internal pattern / panel seam lines */}
@@ -202,12 +248,18 @@ export default function HomeDesignServices({
                     d="M 102 184 C 118 164, 134 142, 138 112"
                     stroke="rgba(255,255,255,0.4)"
                     strokeWidth="1.1"
+                    pathLength={1}
+                    className="artman-draw-path"
+                    style={{ ["--draw-delay" as string]: "340ms" }}
                   />
                   <path
                     d="M 152 184 C 166 156, 184 134, 218 122"
                     stroke="#F5C518"
                     strokeOpacity="0.65"
                     strokeWidth="1.1"
+                    pathLength={1}
+                    className="artman-draw-path"
+                    style={{ ["--draw-delay" as string]: "420ms" }}
                   />
                   <path
                     d="M 192 106 L 236 138"

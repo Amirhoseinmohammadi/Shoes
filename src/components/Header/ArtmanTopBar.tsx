@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, LogIn, ShoppingBag, User } from "lucide-react";
@@ -15,8 +15,7 @@ export default function ArtmanTopBar() {
   const { totalItems } = useCart();
   const { user, isAdmin, isAuthenticated } = useAuth();
   const [scrolled, setScrolled] = useState(false);
-  const [badgePopKey, setBadgePopKey] = useState(0);
-  const prevTotalItemsRef = useRef<number>(totalItems);
+  const [cartBump, setCartBump] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
@@ -28,11 +27,19 @@ export default function ArtmanTopBar() {
   }, []);
 
   useEffect(() => {
-    if (totalItems > 0 && totalItems !== prevTotalItemsRef.current) {
-      setBadgePopKey((k) => k + 1);
-    }
-    prevTotalItemsRef.current = totalItems;
-  }, [totalItems]);
+    let rafId = 0;
+    const onCartAdded = () => {
+      setCartBump(false);
+      rafId = window.requestAnimationFrame(() => {
+        setCartBump(true);
+      });
+    };
+    window.addEventListener("artman:cart-added", onCartAdded);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("artman:cart-added", onCartAdded);
+    };
+  }, []);
 
   const isHome = pathname === "/";
 
@@ -78,8 +85,8 @@ export default function ArtmanTopBar() {
           : "border-transparent"
       }`}
     >
-      <div className="mx-auto flex min-h-[60px] w-full max-w-[1200px] items-center justify-between gap-2 px-4 py-1.5 sm:min-h-[68px] sm:gap-4 sm:px-6 lg:px-8">
-        {/* Right (RTL start): Official Artman Shoes Logo */}
+      <div className="mx-auto flex min-h-[68px] w-full max-w-[1200px] items-center justify-between gap-2 px-3 py-1.5 min-[400px]:px-4 sm:min-h-[82px] sm:gap-4 sm:px-6 lg:px-8">
+        {/* Right (RTL start): Official Artman Shoes Logo (~30% larger & single accessible label) */}
         <Link
           href="/"
           className="inline-flex min-h-[44px] shrink-0 items-center rounded-2xl transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--artman-gold)]"
@@ -87,9 +94,9 @@ export default function ArtmanTopBar() {
           <ArtmanLogo
             variant="full"
             decorative
-            className="h-[42px] w-auto max-w-[140px] object-contain min-[400px]:h-[46px] min-[400px]:max-w-[165px] sm:h-[56px] sm:max-w-none"
+            className="h-[52px] w-auto max-w-[168px] object-contain min-[400px]:h-[60px] min-[400px]:max-w-[196px] sm:h-[72px] sm:max-w-none"
           />
-          <span className="sr-only">آرتمن شوز — صفحه اصلی</span>
+          <span className="sr-only">آرتمن شوز</span>
         </Link>
 
         {/* Center (Desktop md+): Clean minimal navigation links */}
@@ -175,17 +182,22 @@ export default function ArtmanTopBar() {
             href="/cart"
             aria-label={cartAriaLabel}
             aria-current={pathname.startsWith("/cart") ? "page" : undefined}
-            className="artman-cart-pill relative inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--artman-charcoal)] p-0 text-[13px] font-bold text-[var(--artman-primary-ink)] transition-opacity duration-200 hover:opacity-90 min-[420px]:h-auto min-[420px]:w-auto min-[420px]:min-h-[44px] min-[420px]:min-w-[44px] min-[420px]:px-4 min-[420px]:py-2 sm:px-5 sm:text-[14px]"
+            className="artman-cart-pill artman-pressable relative inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--artman-charcoal)] p-0 text-[13px] font-bold text-[var(--artman-primary-ink)] hover:opacity-90 min-[420px]:h-auto min-[420px]:w-auto min-[420px]:min-h-[44px] min-[420px]:min-w-[44px] min-[420px]:px-4 min-[420px]:py-2 sm:px-5 sm:text-[14px]"
           >
             <ShoppingBag
-              className="h-4 w-4 shrink-0 text-current min-[420px]:hidden"
+              onAnimationEnd={() => setCartBump(false)}
+              className={`h-4 w-4 shrink-0 text-current min-[420px]:hidden ${
+                cartBump ? "artman-cart-icon-bump" : ""
+              }`}
               aria-hidden="true"
             />
             <span className="hidden min-[420px]:inline">سبد خرید</span>
             {totalItems > 0 && (
               <span
-                key={badgePopKey}
-                className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-1.5 text-[11px] leading-none font-black text-[var(--artman-btn-fg)] tabular-nums max-[419px]:absolute max-[419px]:-top-1 max-[419px]:-left-1"
+                onAnimationEnd={() => setCartBump(false)}
+                className={`inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--artman-btn-bg)] px-1.5 text-[11px] leading-none font-black text-[var(--artman-btn-fg)] tabular-nums max-[419px]:absolute max-[419px]:-top-1 max-[419px]:-left-1 ${
+                  cartBump ? "artman-cart-badge-bump" : ""
+                }`}
               >
                 {toFaDigits(totalItems)}
               </span>

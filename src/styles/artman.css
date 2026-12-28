@@ -439,8 +439,10 @@ html.dark .artman-photo-blend,
   background-color: var(--artman-btn-hover);
 }
 
-.artman-btn-primary:active:not(:disabled) {
-  transform: scale(0.99);
+@media (prefers-reduced-motion: no-preference) {
+  .artman-btn-primary:active:not(:disabled) {
+    transform: scale(0.97);
+  }
 }
 
 .artman-btn-primary:disabled {
@@ -460,8 +462,10 @@ html.dark .artman-photo-blend,
   background-color: var(--artman-charcoal-soft);
 }
 
-.artman-btn-dark:active:not(:disabled) {
-  transform: scale(0.99);
+@media (prefers-reduced-motion: no-preference) {
+  .artman-btn-dark:active:not(:disabled) {
+    transform: scale(0.97);
+  }
 }
 
 .artman-btn-dark:disabled {

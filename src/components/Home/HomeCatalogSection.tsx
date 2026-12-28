@@ -95,7 +95,7 @@ export default function HomeCatalogSection({
                       )
                     }
                     style={{ backgroundColor: tile.bg }}
-                    className={`flex min-h-[96px] cursor-pointer items-center justify-between gap-2 rounded-[22px] border px-3 py-3.5 text-right transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 motion-reduce:transform-none sm:min-h-[120px] sm:gap-3 sm:rounded-[26px] sm:px-5 sm:py-5 ${
+                    className={`artman-pressable flex min-h-[96px] cursor-pointer items-center justify-between gap-2 rounded-[22px] border px-3 py-3.5 text-right sm:min-h-[120px] sm:gap-3 sm:rounded-[26px] sm:px-5 sm:py-5 ${
                       isSelected
                         ? "border-[var(--artman-focus-ring)] ring-2 ring-[var(--artman-focus-ring)] ring-offset-2 ring-offset-[var(--artman-bg)]"
                         : "border-[var(--artman-border)]"
@@ -175,7 +175,7 @@ export default function HomeCatalogSection({
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-4 text-[13px] font-bold text-[var(--artman-ink)] transition-colors duration-200 hover:bg-[var(--artman-soft)]"
+                  className="artman-pressable inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--artman-border)] bg-[var(--artman-card)] px-4 text-[13px] font-bold text-[var(--artman-ink)] hover:bg-[var(--artman-soft)]"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>نمایش همه</span>
@@ -186,7 +186,7 @@ export default function HomeCatalogSection({
                 type="button"
                 aria-pressed={onlyAvailable}
                 onClick={() => setOnlyAvailable((prev) => !prev)}
-                className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 text-[13px] font-bold transition-colors duration-200 ${
+                className={`artman-pressable inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 text-[13px] font-bold ${
                   onlyAvailable
                     ? "artman-btn-dark border-[var(--artman-charcoal)] bg-[var(--artman-charcoal)] text-[var(--artman-primary-ink)]"
                     : "border-[var(--artman-border)] bg-[var(--artman-card)] text-[var(--artman-ink)] hover:bg-[var(--artman-soft)]"
@@ -241,7 +241,7 @@ export default function HomeCatalogSection({
               <button
                 type="button"
                 onClick={() => void mutate()}
-                className="artman-btn-dark mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-charcoal)] px-6 text-[14px] font-bold text-[var(--artman-primary-ink)] transition-colors duration-200 hover:bg-[var(--artman-charcoal-soft)]"
+                className="artman-btn-dark artman-pressable mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-charcoal)] px-6 text-[14px] font-bold text-[var(--artman-primary-ink)] hover:bg-[var(--artman-charcoal-soft)]"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>تلاش مجدد</span>
@@ -264,7 +264,7 @@ export default function HomeCatalogSection({
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-btn-bg)] px-6 text-[14px] font-extrabold text-[var(--artman-btn-fg)] transition-colors duration-200 hover:bg-[var(--artman-btn-hover)]"
+                  className="artman-pressable mt-5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--artman-btn-bg)] px-6 text-[14px] font-extrabold text-[var(--artman-btn-fg)] hover:bg-[var(--artman-btn-hover)]"
                 >
                   <span>نمایش همه مدل‌ها</span>
                 </button>

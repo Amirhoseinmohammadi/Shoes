@@ -13,10 +13,16 @@
   --home-yellow-hover: var(--artman-btn-hover, #e4b60f);
   --home-border: var(--artman-border, #e4e2dc);
   --home-border-subtle: var(--artman-border, #e4e2dc);
+  --artman-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   background-color: var(--home-bg);
   color: var(--home-ink);
   font-family: "Vazirmatn", "Shabnam", system-ui, -apple-system, sans-serif;
+}
+
+/* Global shared easing token for header/bottom-nav outside .artman-home-scope */
+:root {
+  --artman-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .artman-home-scope :is(a, button, input, select, [tabindex]):focus-visible {
@@ -60,10 +66,16 @@
 }
 
 .artman-hero-title {
-  font-size: 1.875rem;
+  font-size: 1.625rem;
   line-height: 1.22;
   font-weight: 900;
   color: var(--artman-ink);
+}
+
+@media (min-width: 400px) {
+  .artman-hero-title {
+    font-size: 1.8rem;
+  }
 }
 
 @media (min-width: 640px) {
@@ -91,10 +103,10 @@
 .artman-hero-frame {
   position: relative;
   background-color: var(--artman-hero-frame-bg, #1e1c1f);
-  border-radius: 28px;
+  border-radius: 26px;
   overflow: visible;
-  min-height: 240px;
-  padding: 16px;
+  min-height: 220px;
+  padding: 12px;
 }
 
 @media (min-width: 640px) {
@@ -102,7 +114,7 @@
   .artman-hero-frame {
     border-radius: 32px;
     min-height: 370px;
-    padding: 28px;
+    padding: 24px;
   }
 }
 
@@ -110,7 +122,7 @@
   .artman-home-hero-frame,
   .artman-hero-frame {
     min-height: 430px;
-    padding: 32px;
+    padding: 28px;
   }
 }
 
@@ -155,17 +167,50 @@
 }
 
 .artman-hero-shoe-img {
-  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.26));
+  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.22));
 }
 
 html.dark .artman-hero-shoe-img,
 [data-theme="dark"] .artman-hero-shoe-img {
-  filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.42));
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) .artman-hero-shoe-img {
-    filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.45));
+    filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.42));
+  }
+}
+
+.artman-hero-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(17, 15, 19, 0.36) 0%,
+    rgba(17, 15, 19, 0.14) 52%,
+    transparent 76%
+  );
+  opacity: 0.72;
+}
+
+html.dark .artman-hero-shadow,
+[data-theme="dark"] .artman-hero-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.62) 0%,
+    rgba(0, 0, 0, 0.24) 54%,
+    transparent 78%
+  );
+  opacity: 0.85;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .artman-hero-shadow {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(0, 0, 0, 0.62) 0%,
+      rgba(0, 0, 0, 0.24) 54%,
+      transparent 78%
+    );
+    opacity: 0.85;
   }
 }
 
@@ -194,13 +239,21 @@ html.dark .artman-hero-shoe-img,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  min-height: 44px;
   border-radius: 9999px;
   background-color: var(--artman-btn-bg);
   color: var(--artman-btn-fg);
   font-weight: 800;
   padding-inline: 24px;
-  transition: background-color 200ms ease;
+  transition:
+    background-color 200ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 150ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (min-width: 640px) {
+  .artman-btn-brand {
+    min-height: 48px;
+  }
 }
 
 .artman-btn-brand:hover {
@@ -211,14 +264,23 @@ html.dark .artman-hero-shoe-img,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  min-height: 44px;
   border-radius: 9999px;
   border: 1px solid var(--artman-border);
   background-color: var(--artman-card);
   color: var(--artman-ink);
   font-weight: 700;
   padding-inline: 24px;
-  transition: background-color 200ms ease, border-color 200ms ease;
+  transition:
+    background-color 200ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 200ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 150ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (min-width: 640px) {
+  .artman-btn-outline-pill {
+    min-height: 48px;
+  }
 }
 
 .artman-btn-outline-pill:hover {
@@ -443,4 +505,222 @@ html.dark .artman-floating-nav,
 .artman-floating-nav-item-active {
   background-color: var(--artman-btn-bg, #f5c518);
   color: var(--artman-btn-fg, #1e1c1f);
+}
+
+/* =====================================================================
+ * Homepage & Shared Purposeful Motion
+ * Only transform, opacity, and stroke-dashoffset are animated.
+ * Shared easing: cubic-bezier(0.22, 1, 0.36, 1)
+ * ===================================================================== */
+
+.artman-product-card {
+  transition:
+    transform 250ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 200ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow 200ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.artman-product-shoe-hover {
+  transition: transform 250ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.artman-product-arrow {
+  transition: transform 250ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.artman-hero-shoe-hover {
+  transition: transform 250ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.artman-pressable {
+  transition:
+    transform 150ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 200ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 200ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    color 200ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 200ms var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* Hover transforms strictly on devices that support hover */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .artman-product-card:hover {
+    transform: translate3d(0, -4px, 0);
+  }
+
+  .artman-product-card:hover .artman-product-shoe-hover {
+    transform: scale(1.05) rotate(-4deg);
+  }
+
+  .artman-product-card:hover .artman-product-arrow {
+    transform: translate3d(-2px, 0, 0);
+  }
+
+  .artman-hero-stage-link:hover .artman-hero-shoe-hover {
+    transform: scale(1.03);
+  }
+}
+
+/* Active button press feedback: scale(0.97) */
+@media (prefers-reduced-motion: no-preference) {
+  .artman-pressable:active:not(:disabled):not([aria-disabled="true"]),
+  .artman-btn-brand:active:not(:disabled),
+  .artman-btn-outline-pill:active:not(:disabled),
+  .artman-product-cta:active:not(:disabled),
+  .artman-product-cta-muted:active:not(:disabled),
+  .artman-cart-pill:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* 1. Hero shoe entrance from side + shadow appearing together (~600ms) */
+  @keyframes artman-hero-shoe-in {
+    from {
+      opacity: 0.001;
+      transform: translate3d(-44px, 0, 0) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes artman-hero-shadow-in {
+    from {
+      opacity: 0.001;
+      transform: translate3d(-44px, 0, 0) scaleX(0.62);
+    }
+    to {
+      opacity: 0.78;
+      transform: translate3d(0, 0, 0) scaleX(1);
+    }
+  }
+
+  .artman-hero-shoe-enter {
+    animation: artman-hero-shoe-in 600ms
+      var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+
+  .artman-hero-shadow {
+    animation: artman-hero-shadow-in 600ms
+      var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+
+  /* 4. Cart icon & counter bump (only after successful add) */
+  @keyframes artman-cart-icon-bump-kf {
+    0% {
+      transform: scale(1) rotate(0deg);
+    }
+    25% {
+      transform: scale(1.18) rotate(-10deg);
+    }
+    55% {
+      transform: scale(1.08) rotate(8deg);
+    }
+    80% {
+      transform: scale(1.04) rotate(-3deg);
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes artman-cart-badge-bump-kf {
+    0% {
+      transform: scale(1);
+    }
+    35% {
+      transform: scale(1.26);
+    }
+    68% {
+      transform: scale(0.95);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .artman-cart-icon-bump {
+    animation: artman-cart-icon-bump-kf 420ms
+      var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+
+  .artman-cart-badge-bump {
+    animation: artman-cart-badge-bump-kf 400ms
+      var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+}
+
+/* 5. Three purchase steps connecting line (visible by default; animates once via IO) */
+.artman-steps-line-h {
+  transform-origin: right center;
+  transform: scaleX(1);
+}
+
+.artman-steps-line-v {
+  transform-origin: top center;
+  transform: scaleY(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .artman-steps-wrap[data-line-state="pending"] .artman-steps-line-h {
+    transform: scaleX(0);
+  }
+
+  .artman-steps-wrap[data-line-state="drawn"] .artman-steps-line-h {
+    transform: scaleX(1);
+    transition: transform 750ms
+      var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .artman-steps-wrap[data-line-state="pending"] .artman-steps-line-v {
+    transform: scaleY(0);
+  }
+
+  .artman-steps-wrap[data-line-state="drawn"] .artman-steps-line-v {
+    transform: scaleY(1);
+    transition: transform 750ms
+      var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+}
+
+/* 6. Design section LAST-01 SVG stroke-dashoffset draw (visible by default) */
+.artman-draw-path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .artman-blueprint-svg[data-draw-state="pending"] .artman-draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .artman-blueprint-svg[data-draw-state="drawn"] .artman-draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1150ms
+      var(--artman-ease, cubic-bezier(0.22, 1, 0.36, 1))
+      var(--draw-delay, 0ms);
+  }
+}
+
+/* Complete stop for users preferring reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .artman-hero-shoe-enter,
+  .artman-hero-shadow,
+  .artman-cart-icon-bump,
+  .artman-cart-badge-bump {
+    animation: none !important;
+  }
+
+  .artman-product-card,
+  .artman-product-shoe-hover,
+  .artman-product-arrow,
+  .artman-hero-shoe-hover,
+  .artman-pressable,
+  .artman-btn-brand,
+  .artman-btn-outline-pill,
+  .artman-steps-line-h,
+  .artman-steps-line-v,
+  .artman-draw-path {
+    transition: none !important;
+  }
 }

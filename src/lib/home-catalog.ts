@@ -5,6 +5,7 @@ import {
   VARIANT_AVAILABILITY_LABEL,
   type VariantAvailabilityStatus,
 } from "@/lib/pricing";
+import { resolveTransparentProductImage } from "@/lib/product-images";
 
 export const HOME_CONTACT_FALLBACK_PHONE = "09190605862";
 export const HOME_PLACEHOLDER_PHONE = "09120000000";
@@ -461,6 +462,11 @@ export function resolveHomeHeroImage(
       imageUrl: HOME_JORDAN_CREAM_TRANSPARENT_HERO,
       isTransparentCutout: true,
     };
+  }
+
+  const transparentUrl = resolveTransparentProductImage(sourceUrl);
+  if (transparentUrl && transparentUrl !== sourceUrl) {
+    return { imageUrl: transparentUrl, isTransparentCutout: true };
   }
 
   return { imageUrl: sourceUrl, isTransparentCutout: false };

@@ -13,7 +13,7 @@ const BASE_BENEFITS = [
   "پیگیری با کد مرسوله",
 ];
 
-const INITIAL_REPEAT_COUNT = 4;
+const INITIAL_REPEAT_COUNT = 5;
 const SCROLL_SPEED_PX_PER_SEC = 65;
 
 export default function HomeMarquee({ showCashAndCheckTerms }: HomeMarqueeProps) {
@@ -40,7 +40,8 @@ export default function HomeMarquee({ showCashAndCheckTerms }: HomeMarqueeProps)
       const cycleWidth = sampleCycle.getBoundingClientRect().width;
       if (containerWidth <= 0 || cycleWidth <= 0) return;
 
-      const needed = Math.max(2, Math.ceil(containerWidth / cycleWidth) + 1);
+      // Add +2 safety buffer so ultra-wide screens (1920px+) and font swaps never show a gap.
+      const needed = Math.max(3, Math.ceil(containerWidth / cycleWidth) + 2);
       const halfWidth = needed * cycleWidth;
       const nextDuration = Math.max(
         18,

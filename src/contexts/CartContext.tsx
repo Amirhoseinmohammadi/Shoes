@@ -404,6 +404,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
         writeGuestCart(current);
         if (mountedRef.current) setCartItems(current);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("artman:cart-added"));
+        }
         showToast({ type: "success", message: "به سبد خرید اضافه شد" });
         return true;
       } catch (err) {
@@ -447,6 +450,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         await fetchCart();
       }
 
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("artman:cart-added"));
+      }
       showToast({
         type: "success",
         message: "به سبد خرید اضافه شد",
